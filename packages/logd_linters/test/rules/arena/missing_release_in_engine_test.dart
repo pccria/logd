@@ -1,10 +1,9 @@
+// ignore_for_file: logd_linters/logd_checkout_without_release, logd_linters/logd_missing_release_in_engine
 // Copyright (c) 2026, Pooria Askari Moqaddam. All rights reserved.
 // Use of this source code is governed by a BSD-3-Clause license that can be
 // found in the LICENSE file.
 
 /// Tests for A2 — `logd_missing_release_in_engine`.
-///
-/// Uses the `// expect_lint:` directive from `custom_lint_builder`.
 library;
 
 import 'package:logd/logd.dart';

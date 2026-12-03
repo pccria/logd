@@ -9,7 +9,9 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
-import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:analyzer/source/line_info.dart';
+import 'package:analyzer/source/source_range.dart';
+import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 
 // ---------------------------------------------------------------------------
 // Class / method context helpers
@@ -56,8 +58,11 @@ FunctionBody? enclosingFunctionBody(final AstNode node) {
 // ---------------------------------------------------------------------------
 
 /// Returns `true` if [block] contains a [TryStatement] whose `finally` block
-/// has at least one [MethodInvocation] named [methodName].
-bool hasTryFinallyWithCall(final Block block, final String methodName) {
+/// has at least one [MethodInvocation] whose name is in [methodNames].
+bool hasTryFinallyWithAnyCall(
+  final Block block,
+  final Set<String> methodNames,
+) {
   for (final stmt in block.statements) {
     if (stmt is! TryStatement) {
       continue;
@@ -67,7 +72,7 @@ bool hasTryFinallyWithCall(final Block block, final String methodName) {
       continue;
     }
     for (final fStmt in fin.statements) {
-      if (_blockContainsCall(fStmt, methodName)) {
+      if (_blockContainsAnyCall(fStmt, methodNames)) {
         return true;
       }
     }
@@ -75,22 +80,22 @@ bool hasTryFinallyWithCall(final Block block, final String methodName) {
   return false;
 }
 
-bool _blockContainsCall(final AstNode node, final String name) {
+bool _blockContainsAnyCall(final AstNode node, final Set<String> names) {
   if (node is ExpressionStatement) {
     final expr = node.expression;
-    if (expr is MethodInvocation && expr.methodName.name == name) {
+    if (expr is MethodInvocation && names.contains(expr.methodName.name)) {
       return true;
     }
     if (expr is AwaitExpression) {
       final inner = expr.expression;
-      if (inner is MethodInvocation && inner.methodName.name == name) {
+      if (inner is MethodInvocation && names.contains(inner.methodName.name)) {
         return true;
       }
     }
   }
   // Recurse one level (handles if/else, nested blocks)
   for (final child in node.childEntities) {
-    if (child is AstNode && _blockContainsCall(child, name)) {
+    if (child is AstNode && _blockContainsAnyCall(child, names)) {
       return true;
     }
   }
@@ -134,7 +139,11 @@ bool implementsInterface(
 /// Returns `true` if [classDecl] has a non-`final` instance field (i.e. it
 /// contains mutable state and therefore cannot be `@immutable`).
 bool hasMutableFields(final ClassDeclaration classDecl) {
-  for (final member in classDecl.members) {
+  final body = classDecl.body;
+  if (body is! BlockClassBody) {
+    return false;
+  }
+  for (final member in body.members) {
     if (member is FieldDeclaration && !member.isStatic) {
       if (!member.fields.isFinal && !member.fields.isConst) {
         return true;
@@ -159,10 +168,10 @@ bool hasImmutableAnnotation(final ClassDeclaration classDecl) {
 // Argument / expression helpers
 // ---------------------------------------------------------------------------
 
-/// Returns the [NamedExpression] with [name] from [argumentList], or `null`.
-NamedExpression? namedArg(final ArgumentList argumentList, final String name) {
+/// Returns the [NamedArgument] with [name] from [argumentList], or `null`.
+NamedArgument? namedArg(final ArgumentList argumentList, final String name) {
   for (final arg in argumentList.arguments) {
-    if (arg is NamedExpression && arg.name.label.name == name) {
+    if (arg is NamedArgument && arg.name.lexeme == name) {
       return arg;
     }
   }
@@ -199,6 +208,7 @@ final class UnconsumedVariableVisitor extends RecursiveAstVisitor<void> {
     required this.matchesType,
     required this.consumedMethods,
     required this.onUnconsumed,
+    this.consumesAllOnLoggerShutdown = false,
   });
 
   /// Predicate returning `true` if a variable's static type should be tracked.
@@ -209,6 +219,10 @@ final class UnconsumedVariableVisitor extends RecursiveAstVisitor<void> {
 
   /// Callback invoked for each unconsumed variable when leaving its scope.
   final void Function(VariableDeclaration node) onUnconsumed;
+
+  /// Whether calling `Logger.shutdown()` clears tracked variables in the
+  /// enclosing function scope.
+  final bool consumesAllOnLoggerShutdown;
 
   final List<Map<String, VariableDeclaration>> _scopes = [];
 
@@ -255,7 +269,11 @@ final class UnconsumedVariableVisitor extends RecursiveAstVisitor<void> {
 
   @override
   void visitMethodInvocation(final MethodInvocation node) {
-    if (consumedMethods.contains(node.methodName.name)) {
+    if (consumesAllOnLoggerShutdown &&
+        isStaticCall(node, 'Logger', 'shutdown') &&
+        _scopes.isNotEmpty) {
+      _scopes.last.clear();
+    } else if (consumedMethods.contains(node.methodName.name)) {
       final target = node.realTarget;
       if (target is SimpleIdentifier) {
         _removeFromEnclosingScope(target.name);
@@ -294,31 +312,27 @@ final class UnconsumedVariableVisitor extends RecursiveAstVisitor<void> {
 
 /// Inserts [statementText] before the closing brace of the enclosing [Block]
 /// (or immediately after the enclosing [Statement] if no [Block] exists),
-/// computing indentation from [resolver] line metadata.
-void insertConsumeCall({
+/// computing indentation from [lineInfo].
+Future<void> insertConsumeCall({
   required final VariableDeclaration node,
-  required final CustomLintResolver resolver,
-  required final ChangeReporter reporter,
-  required final String message,
+  required final String file,
+  required final LineInfo lineInfo,
+  required final ChangeBuilder builder,
   required final String statementText,
-  final int priority = 80,
-}) {
+}) async {
   final block = node.thisOrAncestorOfType<Block>();
   if (block != null) {
     final closeBraceOffset = block.rightBracket.offset;
-    final closeCol =
-        resolver.lineInfo.getLocation(closeBraceOffset).columnNumber - 1;
+    final closeCol = lineInfo.getLocation(closeBraceOffset).columnNumber - 1;
     final closeIndent = ' ' * (closeCol > 0 ? closeCol : 0);
     final bodyIndent = '$closeIndent  ';
 
-    reporter
-        .createChangeBuilder(message: message, priority: priority)
-        .addDartFileEdit((final builder) {
-          builder.addSimpleInsertion(
-            closeBraceOffset,
-            '$bodyIndent$statementText\n$closeIndent',
-          );
-        });
+    await builder.addDartFileEdit(file, (final fileBuilder) {
+      fileBuilder.addSimpleInsertion(
+        closeBraceOffset,
+        '$bodyIndent$statementText\n$closeIndent',
+      );
+    });
     return;
   }
 
@@ -327,13 +341,64 @@ void insertConsumeCall({
     return;
   }
 
-  final stmtCol =
-      resolver.lineInfo.getLocation(statement.offset).columnNumber - 1;
+  final stmtCol = lineInfo.getLocation(statement.offset).columnNumber - 1;
   final indent = ' ' * (stmtCol > 0 ? stmtCol : 0);
 
-  reporter
-      .createChangeBuilder(message: message, priority: priority)
-      .addDartFileEdit((final builder) {
-        builder.addSimpleInsertion(statement.end, '\n$indent$statementText');
-      });
+  await builder.addDartFileEdit(file, (final fileBuilder) {
+    fileBuilder.addSimpleInsertion(statement.end, '\n$indent$statementText');
+  });
+}
+
+/// Adds `@immutable`, imports `package:meta/meta.dart` if needed, and marks
+/// non-static mutable fields on [classDecl] as `final`.
+Future<void> applyImmutableClassFix({
+  required final ClassDeclaration classDecl,
+  required final CompilationUnit unit,
+  required final String file,
+  required final ChangeBuilder builder,
+}) async {
+  final missingAnnotation = !hasImmutableAnnotation(classDecl);
+  final body = classDecl.body;
+  final members = body is BlockClassBody ? body.members : const <ClassMember>[];
+
+  await builder.addDartFileEdit(file, (final fileBuilder) {
+    if (missingAnnotation) {
+      final hasMeta = unit.directives.whereType<ImportDirective>().any(
+        (final dir) => dir.uri.stringValue == 'package:meta/meta.dart',
+      );
+      if (!hasMeta) {
+        final firstDirective = unit.directives.firstOrNull;
+        final importOffset = firstDirective?.offset ?? 0;
+        final suffix = firstDirective == null ? '\n' : '';
+        fileBuilder.addSimpleInsertion(
+          importOffset,
+          "import 'package:meta/meta.dart';\n$suffix",
+        );
+      }
+
+      final annotationOffset = classDecl.metadata.isNotEmpty
+          ? classDecl.metadata.first.offset
+          : classDecl.classKeyword.offset;
+      fileBuilder.addSimpleInsertion(annotationOffset, '@immutable\n');
+    }
+
+    for (final member in members) {
+      if (member is FieldDeclaration && !member.isStatic) {
+        final fields = member.fields;
+        if (!fields.isFinal && !fields.isConst) {
+          final keyword = fields.keyword;
+          if (keyword != null && keyword.lexeme == 'var') {
+            fileBuilder.addSimpleReplacement(
+              SourceRange(keyword.offset, keyword.length),
+              'final',
+            );
+          } else if (keyword == null) {
+            final insertOffset =
+                fields.type?.offset ?? fields.variables.first.offset;
+            fileBuilder.addSimpleInsertion(insertOffset, 'final ');
+          }
+        }
+      }
+    }
+  });
 }

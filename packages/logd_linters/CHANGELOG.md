@@ -2,10 +2,14 @@
 
 ## 0.2.0
 
+- **Native Dart Analysis Server Plugin (`analysis_server_plugin`) Migration**:
+  - Migrated all 18 rules and 12 IDE quick-fixes from legacy `custom_lint_builder` / `custom_lint` to Dart's official `analysis_server_plugin` (`lib/main.dart` exposing `final plugin = LogdLintersPlugin();`) for Dart 3.10+ / 3.13+ (`analyzer` 13.x).
+  - Resolves `Unknown request: analysis.setAnalysisRoots` plugin isolate failures in Android Studio and VS Code and integrates directly into native `dart analyze` and IDE quick-fix bulbs (`plugins: logd_linters: ^0.2.0` in `analysis_options.yaml`).
+  - Migrated AST helpers (`PackageTypeChecker`, `BlockClassBody`, `ClassNamePart`, `NamedArgument`, shared `applyImmutableClassFix`) and fixed `LogTag.none` bitmask exemptions, `StandardEngine` `release()` recognition, `StandardPipelineFactory` / `Logger.shutdown()` exemptions, and `LogFormatter` interface exclusion.
 - **AST Scoping & Quick-Fix Fixes**:
   - Refactored `logd_handler_missing_dispose` and `logd_log_buffer_not_sunk` to use a shared lexical `UnconsumedVariableVisitor` scope stack (`RecursiveAstVisitor`), fixing a bug where unconsumed variables in the final function of a file were missed.
-  - Fixed `_DisposeFix` and `_SinkFix` insertion offsets to insert cleanly before the enclosing block's closing brace (or after the enclosing statement `;`) with proper indentation and `async` awareness, preventing syntax errors before semicolons.
-  - Added ownership-transfer (`return`) detection so factory helper functions returning handlers or buffers do not produce false positives.
+  - Fixed `DisposeHandlerFix` and `SinkBufferFix` insertion offsets to insert cleanly before the enclosing block's closing brace (or after the enclosing statement `;`) with proper indentation and `async` awareness, preventing syntax errors before semicolons.
+  - Added ownership-transfer (`return`) and `Logger.shutdown()` detection so factory helper functions and managed `Logger.configure` handlers do not produce false positives.
 - **Expanded Disposal & Bitmask Accuracy**:
   - Extended `logd_handler_missing_dispose` beyond `AsyncHandler` to cover stateful core and satellite handlers/sinks (`FileSink`, `IsolateSink`, `NativeIsolateSink`, `SqliteHandler`, `SqliteSink`, `HttpSink`, `SocketSink`, `HttpServerSink`, `HttpDashboardHandler`, `ToonFileHandler`, `MarkdownFileHandler`, `GitHubStepSummaryHandler`, `HtmlFileHandler`).
   - Verified `package:logd/` library origin in `logd_logtag_use_bitmask` and removed stale `v0.9.x` `networkSinkChecker` from `type_checkers.dart`.
@@ -17,9 +21,9 @@
   - `logd_toon_invalid_config` (`ERROR`): Flags invalid compile-time `delimiter` (`''`, `\n`, `\r`) or `maxDepth < 1` in `ToonFormatter`, `ToonFileHandler`, and `.async()`.
   - `logd_avoid_deprecated_satellite_api` (`INFO` + quick-fix): Flags `ToonEncoder.extractPreamble` (auto-rewrites to `ToonSchema.parseBytes(bytes)?.toPreamble()`) and `SqliteHandler.queryLogs` (suggests `.query()`).
 - **Programmatic Testing & CI Enforcement**:
-  - Added full `DartLintRule.testRun` + `DartFix.testRun` integration tests in `test/linter_rules_test.dart` and wired `dart run custom_lint` verification into `.github/workflows/ci.yml`.
+  - Rewrote `test/linter_rules_test.dart` to test all 18 `AnalysisRule`s and all 12 `ResolvedCorrectionProducer` quick-fixes via `AnalysisContextCollection` + `computeFixes`, and wired native example plugin verification into `.github/workflows/ci.yml`.
 - **Documentation**:
-  - Updated `README.md` with App Consumer vs. Extension Author `analysis_options.yaml` rule profiles and full 18-rule documentation.
+  - Updated `README.md` with native `plugins:` configuration, `diagnostics:` profile toggles, inline `// ignore: logd_linters/...` syntax, and full 18-rule documentation.
 
 ## 0.1.7
 

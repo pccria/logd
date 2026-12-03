@@ -11,8 +11,8 @@
   - Extracted shared `UnconsumedVariableVisitor` and `insertConsumeCall` in `ast_helpers.dart`, fixing file-tail function omissions and semicolon-insertion bugs in `HandlerMissingDispose` and `LogBufferNotSunk` (plus `return` ownership tracking).
   - Cleaned stale `v0.9.x` `networkSinkChecker`, added `package:logd/` URI verification in `LogtagUseBitmask`, and expanded `HandlerMissingDispose` across stateful satellite handlers and sinks.
   - Added 5 new rules: `logd_unawaited_log_context`, `logd_missing_serializer_registration`, `logd_dio_empty_redaction`, `logd_toon_invalid_config`, and `logd_avoid_deprecated_satellite_api`.
-  - Replaced placeholder `linter_rules_test.dart` with 8 programmatic `DartLintRule.testRun` + `DartFix.testRun` tests and added `custom_lint` CI checks to `.github/workflows/ci.yml`.
-  - Authored ADR-014, `doc/vault/meta/linter_invariants.md`, `doc/api_reference.md` section, and consumer/author profiles in `README.md`.
+  - Replaced `custom_lint_builder` with Dart's native `analysis_server_plugin` (`lib/main.dart`, `LogdLintersPlugin`, `AnalysisRule`, `ResolvedCorrectionProducer`, `PackageTypeChecker`) for Dart 3.10–3.13+ IDE & `dart analyze` compatibility, and added full 18-rule + 12-fix tests in `linter_rules_test.dart`.
+  - Authored ADR-014, `doc/vault/meta/linter_invariants.md`, `doc/api_reference.md` section, and native `plugins:` configuration profiles in `README.md`.
 
 ---
 

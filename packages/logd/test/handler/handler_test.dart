@@ -1,3 +1,4 @@
+// ignore_for_file: logd_linters/logd_checkout_without_release, logd_linters/logd_formatter_not_immutable
 import 'package:logd/logd.dart';
 import 'package:test/test.dart';
 

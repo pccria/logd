@@ -1,6 +1,6 @@
 # Meta: Linter Rules & Static Invariant Enforcement (`logd_linters`)
 
-`package:logd_linters` enforces `logd` architectural boundaries, LIFO arena memory safety, and satellite best practices directly in the IDE and CI via `custom_lint_builder`.
+`package:logd_linters` enforces `logd` architectural boundaries, LIFO arena memory safety, and satellite best practices directly in the IDE and CI via Dart's native `analysis_server_plugin`.
 
 ---
 
@@ -19,5 +19,5 @@
 ## 2. AST Scoping & Zero-Coupling Architecture
 
 1. **Shared Scope Stack (`UnconsumedVariableVisitor`)**: Resource-tracking rules (`HandlerMissingDispose`, `LogBufferNotSunk`) share a `RecursiveAstVisitor` stack across `BlockFunctionBody` and `ExpressionFunctionBody`, tracking local allocations and exempting ownership transfers (`return`) and cascades (`..dispose()`).
-2. **Zero Runtime Satellite Dependencies**: All satellite `TypeChecker` definitions (`SqliteHandler`, `LogdDioOptions`, `ToonFormatter`, `MarkdownFileHandler`, `HttpSink`, `HtmlFileHandler`) resolve symbolically via package URI without adding runtime dependencies to `packages/logd_linters/pubspec.yaml`.
-3. **Dual CI Verification**: Every push validates both programmatic unit/quick-fix tests (`dart test packages/logd_linters` via `DartLintRule.testRun` / `DartFix.testRun`) and full `// expect_lint:` fixtures (`dart run custom_lint`).
+2. **Zero Runtime Satellite Dependencies**: All `PackageTypeChecker` definitions (`SqliteHandler`, `LogdDioOptions`, `ToonFormatter`, `MarkdownFileHandler`, `HttpSink`, `HtmlFileHandler`) resolve symbolically via package URI without adding runtime dependencies to `packages/logd_linters/pubspec.yaml`.
+3. **Native IDE & CI Verification**: Every push validates all 18 `AnalysisRule`s and all 12 `ResolvedCorrectionProducer` quick-fixes via `AnalysisContextCollection` + `computeFixes` in `dart test packages/logd_linters`, alongside live `dart analyze` plugin diagnostics in `packages/logd_linters/example`.

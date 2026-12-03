@@ -1,3 +1,4 @@
+// ignore_for_file: logd_linters/logd_freeze_on_unconfigured_logger
 import 'package:logd/src/logger/logger.dart';
 import 'package:test/test.dart';
 

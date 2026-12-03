@@ -2,15 +2,22 @@
 // Use of this source code is governed by a BSD-3-Clause license that can be
 // found in the LICENSE file.
 
-// ignore_for_file: deprecated_member_use
+// ignore_for_file: comment_references
 
 /// Rule E3 — `logd_avoid_deprecated_satellite_api`.
 library;
 
+import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
+import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
+import 'package:analyzer/analysis_rule/analysis_rule.dart';
+import 'package:analyzer/analysis_rule/rule_context.dart';
+import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/error/error.dart' hide LintCode;
-import 'package:analyzer/error/listener.dart';
-import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/error/error.dart';
+import 'package:analyzer/source/source_range.dart';
+import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
+import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 
 import '../../utils/ast_helpers.dart';
 import '../../utils/type_checkers.dart';
@@ -19,49 +26,58 @@ import '../../utils/type_checkers.dart';
 /// - `ToonEncoder.extractPreamble(bytes)` (migrate to `ToonSchema.parseBytes`)
 /// - `SqliteHandler.queryLogs(...)` / `SqliteSink.queryLogs(...)` (migrate to
 ///   `.query()` builder)
-class AvoidDeprecatedSatelliteApi extends DartLintRule {
+final class AvoidDeprecatedSatelliteApi extends AnalysisRule {
   /// Creates an [AvoidDeprecatedSatelliteApi] rule.
-  const AvoidDeprecatedSatelliteApi() : super(code: _code);
+  AvoidDeprecatedSatelliteApi()
+    : super(
+        name: code.lowerCaseName,
+        description:
+            'Flag calls to deprecated v0.2.0 satellite helper APIs such as '
+            'ToonEncoder.extractPreamble and SqliteHandler.queryLogs.',
+      );
 
-  static const LintCode _code = LintCode(
-    name: 'logd_avoid_deprecated_satellite_api',
-    problemMessage:
-        'Deprecated logd satellite API called. Migrate to the v0.2.0 '
+  /// Diagnostic code reported by [AvoidDeprecatedSatelliteApi].
+  static const LintCode code = LintCode(
+    'logd_avoid_deprecated_satellite_api',
+    'Deprecated logd satellite API called. Migrate to the v0.2.0 '
         'replacement (ToonSchema.parseBytes or SqliteHandler.query()).',
     correctionMessage:
-        'Replace extractPreamble() with ToonSchema.parseBytes(bytes)?.toPreamble() '
-        'or queryLogs() with query().',
-    errorSeverity: ErrorSeverity.INFO,
+        'Replace extractPreamble() with '
+        'ToonSchema.parseBytes(bytes)?.toPreamble() or queryLogs() with '
+        'query().',
+    severity: DiagnosticSeverity.INFO,
   );
 
   @override
-  void run(
-    final CustomLintResolver resolver,
-    final ErrorReporter reporter,
-    final CustomLintContext context,
+  DiagnosticCode get diagnosticCode => code;
+
+  @override
+  void registerNodeProcessors(
+    final RuleVisitorRegistry registry,
+    final RuleContext context,
   ) {
-    context.registry.addMethodInvocation((final node) {
-      if (_isToonExtractPreamble(node) || _isSqliteQueryLogs(node)) {
-        reporter.atNode(node, _code);
-      }
-    });
+    registry.addMethodInvocation(this, _Visitor(this));
   }
 
-  static bool _isToonExtractPreamble(final MethodInvocation node) {
+  /// Returns `true` if [node] invokes `ToonEncoder.extractPreamble(...)` from
+  /// `package:logd_toon`.
+  static bool isToonExtractPreamble(final MethodInvocation node) {
     if (!isStaticCall(node, 'ToonEncoder', 'extractPreamble')) {
       return false;
     }
     final target = node.target;
     if (target is SimpleIdentifier) {
-      final libUri = target.element?.library?.uri.toString();
-      if (libUri != null && !libUri.startsWith('package:logd_toon/')) {
+      final el = target.element;
+      if (el != null && !isFromPackage(el, 'logd_toon')) {
         return false;
       }
     }
     return true;
   }
 
-  static bool _isSqliteQueryLogs(final MethodInvocation node) {
+  /// Returns `true` if [node] invokes `queryLogs(...)` on `SqliteHandler` or
+  /// `SqliteSink`.
+  static bool isSqliteQueryLogs(final MethodInvocation node) {
     if (node.methodName.name != 'queryLogs') {
       return false;
     }
@@ -72,42 +88,61 @@ class AvoidDeprecatedSatelliteApi extends DartLintRule {
     return sqliteHandlerChecker.isAssignableFromType(targetType) ||
         sqliteSinkChecker.isAssignableFromType(targetType);
   }
-
-  @override
-  List<Fix> getFixes() => [_ReplaceExtractPreambleFix()];
 }
 
-class _ReplaceExtractPreambleFix extends DartFix {
-  @override
-  void run(
-    final CustomLintResolver resolver,
-    final ChangeReporter reporter,
-    final CustomLintContext context,
-    final AnalysisError analysisError,
-    final List<AnalysisError> others,
-  ) {
-    context.registry.addMethodInvocation((final node) {
-      if (!analysisError.sourceRange.intersects(node.sourceRange)) {
-        return;
-      }
-      if (!AvoidDeprecatedSatelliteApi._isToonExtractPreamble(node)) {
-        return;
-      }
-      final args = node.argumentList.arguments;
-      if (args.length != 1) {
-        return;
-      }
-      final bytesExpr = args.first.toSource();
-      final replacement = 'ToonSchema.parseBytes($bytesExpr)?.toPreamble()';
+final class _Visitor extends SimpleAstVisitor<void> {
+  _Visitor(this.rule);
 
-      reporter
-          .createChangeBuilder(
-            message: "Replace with '$replacement'",
-            priority: 80,
-          )
-          .addDartFileEdit((final builder) {
-            builder.addSimpleReplacement(node.sourceRange, replacement);
-          });
+  final AvoidDeprecatedSatelliteApi rule;
+
+  @override
+  void visitMethodInvocation(final MethodInvocation node) {
+    if (AvoidDeprecatedSatelliteApi.isToonExtractPreamble(node) ||
+        AvoidDeprecatedSatelliteApi.isSqliteQueryLogs(node)) {
+      rule.reportAtNode(node);
+    }
+  }
+}
+
+/// Quick-fix replacing `ToonEncoder.extractPreamble(bytes)` with
+/// `ToonSchema.parseBytes(bytes)?.toPreamble()`.
+final class ReplaceExtractPreambleFix extends ResolvedCorrectionProducer {
+  /// Creates a [ReplaceExtractPreambleFix] correction producer.
+  ReplaceExtractPreambleFix({required super.context});
+
+  static const _fixKind = FixKind(
+    'logd.fix.replaceExtractPreamble',
+    DartFixKindPriority.standard,
+    'Replace with ToonSchema.parseBytes(...)?.toPreamble()',
+  );
+
+  @override
+  CorrectionApplicability get applicability =>
+      CorrectionApplicability.acrossSingleFile;
+
+  @override
+  FixKind get fixKind => _fixKind;
+
+  @override
+  Future<void> compute(final ChangeBuilder builder) async {
+    final invocation = node.thisOrAncestorOfType<MethodInvocation>();
+    if (invocation == null ||
+        !AvoidDeprecatedSatelliteApi.isToonExtractPreamble(invocation)) {
+      return;
+    }
+
+    final args = invocation.argumentList.arguments;
+    if (args.length != 1) {
+      return;
+    }
+    final bytesExpr = args.first.toSource();
+    final replacement = 'ToonSchema.parseBytes($bytesExpr)?.toPreamble()';
+
+    await builder.addDartFileEdit(file, (final fileBuilder) {
+      fileBuilder.addSimpleReplacement(
+        SourceRange(invocation.offset, invocation.length),
+        replacement,
+      );
     });
   }
 }

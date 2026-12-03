@@ -2,22 +2,22 @@
 // Use of this source code is governed by a BSD-3-Clause license that can be
 // found in the LICENSE file.
 
-/// Custom lint rules and IDE quick-fixes for the `logd` logging ecosystem.
+/// Native Dart Analysis Server rules and quick-fixes for the `logd` logging
+/// ecosystem.
 ///
 /// ## Setup
 ///
-/// Add to your package's `pubspec.yaml`:
+/// Enable in `analysis_options.yaml` (Dart 3.10 / Flutter 3.38+):
 /// ```yaml
-/// dev_dependencies:
-///   custom_lint: ^latest_version
-///   logd_linters: ^latest_version
+/// plugins:
+///   logd_linters: ^0.2.0
 /// ```
 ///
-/// Enable in `analysis_options.yaml`:
+/// For local development inside a workspace or from a path:
 /// ```yaml
-/// analyzer:
-///   plugins:
-///     - custom_lint
+/// plugins:
+///   logd_linters:
+///     path: ../logd_linters
 /// ```
 ///
 /// ## Rule groups
@@ -32,59 +32,23 @@
 ///   configs, and deprecated satellite APIs.
 library;
 
-import 'package:custom_lint_builder/custom_lint_builder.dart';
-
-import 'src/rules/arena/checkout_without_release.dart';
-import 'src/rules/arena/document_retained_across_cycles.dart';
-import 'src/rules/arena/missing_release_in_engine.dart';
-import 'src/rules/config/freeze_on_unconfigured_logger.dart';
-import 'src/rules/purity/decorator_not_immutable.dart';
-import 'src/rules/purity/formatter_not_immutable.dart';
-import 'src/rules/purity/formatter_performs_string_rendering.dart';
-import 'src/rules/satellite/avoid_deprecated_satellite_api.dart';
-import 'src/rules/satellite/dio_empty_redaction.dart';
-import 'src/rules/satellite/toon_invalid_config.dart';
-import 'src/rules/usage/avoid_print_sink_in_production.dart';
-import 'src/rules/usage/handler_missing_dispose.dart';
-import 'src/rules/usage/handler_missing_engine.dart';
-import 'src/rules/usage/log_buffer_not_sunk.dart';
-import 'src/rules/usage/logtag_use_bitmask.dart';
-import 'src/rules/usage/metadata_set_duplicate.dart';
-import 'src/rules/usage/missing_serializer_registration.dart';
-import 'src/rules/usage/unawaited_log_context.dart';
-
-/// The plugin entry point required by `custom_lint_builder`.
-PluginBase createPlugin() => _LogdLintersPlugin();
-
-class _LogdLintersPlugin extends PluginBase {
-  @override
-  List<LintRule> getLintRules(final CustomLintConfigs configs) => [
-    // A — Arena / Lifecycle
-    const DocumentRetainedAcrossCycles(),
-    const MissingReleaseInEngine(),
-    const CheckoutWithoutRelease(),
-
-    // B — Purity
-    const FormatterPerformsStringRendering(),
-    const DecoratorNotImmutable(),
-    const FormatterNotImmutable(),
-
-    // C — Consumer Usage
-    const AvoidPrintSinkInProduction(),
-    const LogtagUseBitmask(),
-    const LogBufferNotSunk(),
-    const HandlerMissingDispose(),
-    const HandlerMissingEngine(),
-    const MetadataSetDuplicate(),
-    const UnawaitedLogContext(),
-    const MissingSerializerRegistration(),
-
-    // D — Config
-    const FreezeOnUnconfiguredLogger(),
-
-    // E — Satellites & Security
-    const DioEmptyRedaction(),
-    const ToonInvalidConfig(),
-    const AvoidDeprecatedSatelliteApi(),
-  ];
-}
+export 'main.dart' show plugin;
+export 'src/logd_linters_plugin.dart' show LogdLintersPlugin;
+export 'src/rules/arena/checkout_without_release.dart';
+export 'src/rules/arena/document_retained_across_cycles.dart';
+export 'src/rules/arena/missing_release_in_engine.dart';
+export 'src/rules/config/freeze_on_unconfigured_logger.dart';
+export 'src/rules/purity/decorator_not_immutable.dart';
+export 'src/rules/purity/formatter_not_immutable.dart';
+export 'src/rules/purity/formatter_performs_string_rendering.dart';
+export 'src/rules/satellite/avoid_deprecated_satellite_api.dart';
+export 'src/rules/satellite/dio_empty_redaction.dart';
+export 'src/rules/satellite/toon_invalid_config.dart';
+export 'src/rules/usage/avoid_print_sink_in_production.dart';
+export 'src/rules/usage/handler_missing_dispose.dart';
+export 'src/rules/usage/handler_missing_engine.dart';
+export 'src/rules/usage/log_buffer_not_sunk.dart';
+export 'src/rules/usage/logtag_use_bitmask.dart';
+export 'src/rules/usage/metadata_set_duplicate.dart';
+export 'src/rules/usage/missing_serializer_registration.dart';
+export 'src/rules/usage/unawaited_log_context.dart';

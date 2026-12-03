@@ -2,41 +2,49 @@
 // Use of this source code is governed by a BSD-3-Clause license that can be
 // found in the LICENSE file.
 
-// ignore_for_file: deprecated_member_use
+// ignore_for_file: comment_references
 
 /// Rule C8 — `logd_missing_serializer_registration`.
 library;
 
+import 'package:analyzer/analysis_rule/analysis_rule.dart';
+import 'package:analyzer/analysis_rule/rule_context.dart';
+import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:analyzer/error/error.dart' hide LintCode;
-import 'package:analyzer/error/listener.dart';
-import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:analyzer/error/error.dart';
 
 import '../../utils/ast_helpers.dart';
 import '../../utils/type_checkers.dart';
 
 /// **C8** — Fires when `Logger.exportConfig` or `Logger.importConfig` is used
 /// in a function that configures satellite formatters or sinks without a
-/// corresponding `registerLogd*Serializers()` call in that function or `main()`.
+/// corresponding `registerLogd*Serializers()` call in that function or
+/// `main()`.
 ///
 /// Without serializer registration, cross-isolate configuration exports fail to
 /// deserialize satellite components.
-class MissingSerializerRegistration extends DartLintRule {
+final class MissingSerializerRegistration extends AnalysisRule {
   /// Creates a [MissingSerializerRegistration] rule.
-  const MissingSerializerRegistration() : super(code: _code);
+  MissingSerializerRegistration()
+    : super(
+        name: code.lowerCaseName,
+        description:
+            'Warn when Logger.exportConfig or importConfig is called alongside '
+            'satellite components without serializer registration.',
+      );
 
-  static const LintCode _code = LintCode(
-    name: 'logd_missing_serializer_registration',
-    problemMessage:
-        'Logger.exportConfig/importConfig used with satellite components '
+  /// Diagnostic code reported by [MissingSerializerRegistration].
+  static const LintCode code = LintCode(
+    'logd_missing_serializer_registration',
+    'Logger.exportConfig/importConfig used with satellite components '
         'without a visible registerLogd*Serializers() call.',
     correctionMessage:
         'Call the matching registerLogd*Serializers() during isolate setup.',
-    errorSeverity: ErrorSeverity.INFO,
+    severity: DiagnosticSeverity.INFO,
   );
 
-  static const _satelliteCheckers = <String, List<TypeChecker>>{
+  static const _satelliteCheckers = <String, List<PackageTypeChecker>>{
     'registerLogdToonSerializers': [
       toonFormatterChecker,
       toonFileHandlerChecker,
@@ -60,32 +68,44 @@ class MissingSerializerRegistration extends DartLintRule {
   };
 
   @override
-  void run(
-    final CustomLintResolver resolver,
-    final ErrorReporter reporter,
-    final CustomLintContext context,
-  ) {
-    context.registry.addCompilationUnit((final unit) {
-      final scanner = _UnitScanner(_satelliteCheckers);
-      unit.accept(scanner);
+  DiagnosticCode get diagnosticCode => code;
 
-      for (final fn in scanner.functionReports) {
-        if (fn.exportCalls.isEmpty || fn.neededRegistrations.isEmpty) {
-          continue;
-        }
-        final available = {
-          ...scanner.bootstrapRegistrations,
-          ...fn.registeredCalls,
-        };
-        final missing = fn.neededRegistrations.difference(available);
-        if (missing.isEmpty) {
-          continue;
-        }
-        for (final call in fn.exportCalls) {
-          reporter.atNode(call, _code);
-        }
+  @override
+  void registerNodeProcessors(
+    final RuleVisitorRegistry registry,
+    final RuleContext context,
+  ) {
+    registry.addCompilationUnit(this, _UnitVisitor(this, _satelliteCheckers));
+  }
+}
+
+final class _UnitVisitor extends RecursiveAstVisitor<void> {
+  _UnitVisitor(this.rule, this.satelliteCheckers);
+
+  final MissingSerializerRegistration rule;
+  final Map<String, List<PackageTypeChecker>> satelliteCheckers;
+
+  @override
+  void visitCompilationUnit(final CompilationUnit node) {
+    final scanner = _UnitScanner(satelliteCheckers);
+    node.accept(scanner);
+
+    for (final fn in scanner.functionReports) {
+      if (fn.exportCalls.isEmpty || fn.neededRegistrations.isEmpty) {
+        continue;
       }
-    });
+      final available = {
+        ...scanner.bootstrapRegistrations,
+        ...fn.registeredCalls,
+      };
+      final missing = fn.neededRegistrations.difference(available);
+      if (missing.isEmpty) {
+        continue;
+      }
+      for (final call in fn.exportCalls) {
+        rule.reportAtNode(call);
+      }
+    }
   }
 }
 
@@ -98,7 +118,7 @@ final class _FunctionFindings {
 final class _UnitScanner extends RecursiveAstVisitor<void> {
   _UnitScanner(this.satelliteCheckers);
 
-  final Map<String, List<TypeChecker>> satelliteCheckers;
+  final Map<String, List<PackageTypeChecker>> satelliteCheckers;
   final Set<String> bootstrapRegistrations = {};
   final List<_FunctionFindings> functionReports = [];
 

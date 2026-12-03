@@ -2,22 +2,27 @@
 // Use of this source code is governed by a BSD-3-Clause license that can be
 // found in the LICENSE file.
 
-// ignore_for_file: comment_references, deprecated_member_use
+// ignore_for_file: comment_references
 
 /// Rule B2 — `logd_decorator_not_immutable`.
 library;
 
+import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
+import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
+import 'package:analyzer/analysis_rule/analysis_rule.dart';
+import 'package:analyzer/analysis_rule/rule_context.dart';
+import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/error/error.dart' hide LintCode;
-import 'package:analyzer/error/listener.dart';
-import 'package:analyzer/source/source_range.dart';
-import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/error/error.dart';
+import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
+import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 
 import '../../utils/ast_helpers.dart';
 import '../../utils/type_checkers.dart';
 
-/// **B2** — Fires when a class extending a [LogDecorator] subtype
-/// ([ContentDecorator], [StructuralDecorator], or [VisualDecorator]) is not
+/// **B2** — Fires when a class extending a `LogDecorator` subtype
+/// (`ContentDecorator`, `StructuralDecorator`, or `VisualDecorator`) is not
 /// annotated with `@immutable` or contains non-`final` instance fields.
 ///
 /// Decorators must be `@immutable` per the logd code-style contract. Mutable
@@ -40,119 +45,94 @@ import '../../utils/type_checkers.dart';
 ///   final String prefix; // ✓ final
 /// }
 /// ```
-class DecoratorNotImmutable extends DartLintRule {
-  const DecoratorNotImmutable() : super(code: _code);
+final class DecoratorNotImmutable extends AnalysisRule {
+  /// Creates a [DecoratorNotImmutable] rule.
+  DecoratorNotImmutable()
+    : super(
+        name: code.lowerCaseName,
+        description:
+            'Require LogDecorator subclasses to be @immutable with final '
+            'fields.',
+      );
 
-  static const LintCode _code = LintCode(
-    name: 'logd_decorator_not_immutable',
-    problemMessage:
-        'LogDecorator subclasses must be @immutable with only final fields.',
+  /// Diagnostic code reported by [DecoratorNotImmutable].
+  static const LintCode code = LintCode(
+    'logd_decorator_not_immutable',
+    'LogDecorator subclasses must be @immutable with only final fields.',
     correctionMessage:
         'Add @immutable and make all instance fields final. '
         'Extract mutable state into constructor parameters.',
-    errorSeverity: ErrorSeverity.WARNING,
+    severity: DiagnosticSeverity.WARNING,
   );
 
   @override
-  void run(
-    final CustomLintResolver resolver,
-    final ErrorReporter reporter,
-    final CustomLintContext context,
-  ) {
-    context.registry.addClassDeclaration((final classDecl) {
-      final element = classDecl.declaredFragment?.element;
-      if (element == null) {
-        return;
-      }
-
-      final isDecorator =
-          contentDecoratorChecker.isSuperOf(element) ||
-          structuralDecoratorChecker.isSuperOf(element) ||
-          visualDecoratorChecker.isSuperOf(element);
-      if (!isDecorator) {
-        return;
-      }
-
-      final missingAnnotation = !hasImmutableAnnotation(classDecl);
-      final hasMutable = hasMutableFields(classDecl);
-
-      if (missingAnnotation || hasMutable) {
-        reporter.atToken(classDecl.name, _code);
-      }
-    });
-  }
+  DiagnosticCode get diagnosticCode => code;
 
   @override
-  List<Fix> getFixes() => [_MakeDecoratorImmutableFix()];
+  void registerNodeProcessors(
+    final RuleVisitorRegistry registry,
+    final RuleContext context,
+  ) {
+    registry.addClassDeclaration(this, _Visitor(this));
+  }
 }
 
-class _MakeDecoratorImmutableFix extends DartFix {
-  _MakeDecoratorImmutableFix();
+final class _Visitor extends SimpleAstVisitor<void> {
+  _Visitor(this.rule);
+
+  final DecoratorNotImmutable rule;
 
   @override
-  void run(
-    final CustomLintResolver resolver,
-    final ChangeReporter reporter,
-    final CustomLintContext context,
-    final AnalysisError analysisError,
-    final List<AnalysisError> others,
-  ) {
-    context.registry.addClassDeclaration((final classDecl) {
-      if (analysisError.sourceRange.offset < classDecl.offset ||
-          analysisError.sourceRange.offset > classDecl.end) {
-        return;
-      }
+  void visitClassDeclaration(final ClassDeclaration node) {
+    final element = node.declaredFragment?.element;
+    if (element == null) {
+      return;
+    }
 
-      reporter
-          .createChangeBuilder(
-            message: 'Make decorator class immutable',
-            priority: 80,
-          )
-          .addDartFileEdit((final builder) {
-            // 1. Add @immutable annotation
-            if (!hasImmutableAnnotation(classDecl)) {
-              final unit = classDecl.parent as CompilationUnit;
-              final hasMeta = unit.directives.whereType<ImportDirective>().any(
-                (final dir) => dir.uri.stringValue == 'package:meta/meta.dart',
-              );
+    final isDecorator =
+        contentDecoratorChecker.isSuperOf(element) ||
+        structuralDecoratorChecker.isSuperOf(element) ||
+        visualDecoratorChecker.isSuperOf(element);
+    if (!isDecorator) {
+      return;
+    }
 
-              if (!hasMeta) {
-                final firstDirective = unit.directives.isEmpty
-                    ? null
-                    : unit.directives.first;
-                final insertOffset = firstDirective?.offset ?? 0;
-                builder.addSimpleInsertion(
-                  insertOffset,
-                  "import 'package:meta/meta.dart';\n",
-                );
-              }
+    if (!hasImmutableAnnotation(node) || hasMutableFields(node)) {
+      rule.reportAtToken(node.namePart.typeName);
+    }
+  }
+}
 
-              final insertOffset = classDecl.metadata.isNotEmpty
-                  ? classDecl.metadata.first.offset
-                  : classDecl.classKeyword.offset;
-              builder.addSimpleInsertion(insertOffset, '@immutable\n');
-            }
+/// Quick-fix adding `@immutable`, importing `package:meta/meta.dart`, and
+/// marking mutable decorator fields `final`.
+final class MakeDecoratorImmutableFix extends ResolvedCorrectionProducer {
+  /// Creates a [MakeDecoratorImmutableFix] correction producer.
+  MakeDecoratorImmutableFix({required super.context});
 
-            // 2. Make non-static mutable fields final
-            for (final member in classDecl.members) {
-              if (member is FieldDeclaration && !member.isStatic) {
-                final fields = member.fields;
-                if (!fields.isFinal && !fields.isConst) {
-                  final keyword = fields.keyword;
-                  if (keyword != null && keyword.lexeme == 'var') {
-                    builder.addSimpleReplacement(
-                      SourceRange(keyword.offset, keyword.length),
-                      'final',
-                    );
-                  } else if (keyword == null) {
-                    final insertOffset =
-                        fields.type?.offset ?? fields.variables.first.offset;
-                    builder.addSimpleInsertion(insertOffset, 'final ');
-                  }
-                }
-              }
-            }
-          });
-    });
+  static const _fixKind = FixKind(
+    'logd.fix.makeDecoratorImmutable',
+    DartFixKindPriority.standard,
+    'Make decorator class immutable',
+  );
+
+  @override
+  CorrectionApplicability get applicability =>
+      CorrectionApplicability.singleLocation;
+
+  @override
+  FixKind get fixKind => _fixKind;
+
+  @override
+  Future<void> compute(final ChangeBuilder builder) async {
+    final classDecl = node.thisOrAncestorOfType<ClassDeclaration>();
+    if (classDecl == null) {
+      return;
+    }
+    await applyImmutableClassFix(
+      classDecl: classDecl,
+      unit: unit,
+      file: file,
+      builder: builder,
+    );
   }
 }

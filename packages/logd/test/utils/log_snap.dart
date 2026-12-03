@@ -90,6 +90,7 @@ base class _CaptureSink extends LogSink<LogDocument> {
     final LogLevel level,
     final LogPipelineFactory factory,
   ) async {
+    // ignore: logd_linters/logd_document_retained_across_cycles
     lastDocument = document;
   }
 }

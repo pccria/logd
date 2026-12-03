@@ -2,17 +2,19 @@
 // Use of this source code is governed by a BSD-3-Clause license that can be
 // found in the LICENSE file.
 
-// ignore_for_file: comment_references, deprecated_member_use
+// ignore_for_file: comment_references
 
 /// Rule A3 — `logd_checkout_without_release`.
 library;
 
+import 'package:analyzer/analysis_rule/analysis_rule.dart';
+import 'package:analyzer/analysis_rule/rule_context.dart';
+import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:analyzer/error/error.dart' hide LintCode;
-import 'package:analyzer/error/listener.dart';
-import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:analyzer/error/error.dart';
 
+import '../../utils/ast_helpers.dart';
 import '../../utils/type_checkers.dart';
 
 /// **A3** — Fires when a `checkout*()` call result is stored in a local
@@ -44,17 +46,24 @@ import '../../utils/type_checkers.dart';
 /// > **Note**: This rule performs a simple single-function scan (it does not
 /// > trace cross-call-site dataflow). It may produce false negatives when the
 /// > release happens in a helper method.
-class CheckoutWithoutRelease extends DartLintRule {
-  const CheckoutWithoutRelease() : super(code: _code);
+final class CheckoutWithoutRelease extends AnalysisRule {
+  /// Creates a [CheckoutWithoutRelease] rule.
+  CheckoutWithoutRelease()
+    : super(
+        name: code.lowerCaseName,
+        description:
+            'Warn when a checked-out arena object has no visible release() '
+            'or releaseRecursive() call in the same scope.',
+      );
 
-  static const LintCode _code = LintCode(
-    name: 'logd_checkout_without_release',
-    problemMessage:
-        'A checked-out LogDocument has no visible releaseRecursive() call '
+  /// Diagnostic code reported by [CheckoutWithoutRelease].
+  static const LintCode code = LintCode(
+    'logd_checkout_without_release',
+    'A checked-out LogDocument has no visible releaseRecursive() call '
         'in this scope. This may cause arena pool exhaustion.',
     correctionMessage:
         'Call doc.releaseRecursive(factory) in a finally block after use.',
-    errorSeverity: ErrorSeverity.WARNING,
+    severity: DiagnosticSeverity.WARNING,
   );
 
   /// Names of all factory checkout methods that return pooled arena objects.
@@ -84,23 +93,25 @@ class CheckoutWithoutRelease extends DartLintRule {
   };
 
   @override
-  void run(
-    final CustomLintResolver resolver,
-    final ErrorReporter reporter,
-    final CustomLintContext context,
+  DiagnosticCode get diagnosticCode => code;
+
+  @override
+  void registerNodeProcessors(
+    final RuleVisitorRegistry registry,
+    final RuleContext context,
   ) {
-    context.registry.addCompilationUnit((final node) {
-      node.accept(_Visitor(reporter, _code, logPipelineFactoryChecker));
-    });
+    final path = context.definingUnit.file.path;
+    if (isLibrarySrcFile(path)) {
+      return;
+    }
+    registry.addCompilationUnit(this, _Visitor(this));
   }
 }
 
-class _Visitor extends RecursiveAstVisitor<void> {
-  _Visitor(this.reporter, this.code, this.logPipelineFactoryChecker);
+final class _Visitor extends RecursiveAstVisitor<void> {
+  _Visitor(this.rule);
 
-  final ErrorReporter reporter;
-  final LintCode code;
-  final TypeChecker logPipelineFactoryChecker;
+  final CheckoutWithoutRelease rule;
 
   // Track checkouts for each active function body scope using a stack.
   final List<Map<String, MethodInvocation>> _scopes = [];
@@ -113,7 +124,7 @@ class _Visitor extends RecursiveAstVisitor<void> {
     if (_scopes.isNotEmpty) {
       final checkouts = _scopes.removeLast();
       for (final entry in checkouts.entries) {
-        reporter.atNode(entry.value, code);
+        rule.reportAtNode(entry.value);
       }
     }
   }
@@ -121,15 +132,21 @@ class _Visitor extends RecursiveAstVisitor<void> {
   @override
   void visitBlockFunctionBody(final BlockFunctionBody node) {
     _enterScope();
-    super.visitBlockFunctionBody(node);
-    _exitScope();
+    try {
+      super.visitBlockFunctionBody(node);
+    } finally {
+      _exitScope();
+    }
   }
 
   @override
   void visitExpressionFunctionBody(final ExpressionFunctionBody node) {
     _enterScope();
-    super.visitExpressionFunctionBody(node);
-    _exitScope();
+    try {
+      super.visitExpressionFunctionBody(node);
+    } finally {
+      _exitScope();
+    }
   }
 
   @override
@@ -147,14 +164,15 @@ class _Visitor extends RecursiveAstVisitor<void> {
     }
 
     final targetType = init.target?.staticType;
-    if (targetType != null &&
-        !logPipelineFactoryChecker.isAssignableFromType(targetType)) {
-      return;
+    if (targetType != null) {
+      if (standardPipelineFactoryChecker.isAssignableFromType(targetType) ||
+          !logPipelineFactoryChecker.isAssignableFromType(targetType)) {
+        return;
+      }
     }
 
     if (_scopes.isNotEmpty) {
-      final name = node.name.lexeme;
-      _scopes.last[name] = init;
+      _scopes.last[node.name.lexeme] = init;
     }
   }
 
@@ -168,15 +186,27 @@ class _Visitor extends RecursiveAstVisitor<void> {
     }
 
     final target = node.target;
-    if (target is SimpleIdentifier) {
-      final varName = target.name;
-      // Search from the innermost scope outwards.
-      for (var i = _scopes.length - 1; i >= 0; i--) {
-        if (_scopes[i].containsKey(varName)) {
-          _scopes[i].remove(varName);
-          break;
-        }
+    if (target is SimpleIdentifier && _removeVar(target.name)) {
+      return;
+    }
+
+    // Also handle `factory.release(doc)` / `factory.releaseRecursive(doc)`.
+    if (node.argumentList.arguments.isNotEmpty) {
+      final firstArg = node.argumentList.arguments.first.argumentExpression;
+      if (firstArg is SimpleIdentifier) {
+        _removeVar(firstArg.name);
       }
     }
+  }
+
+  bool _removeVar(final String varName) {
+    // Search from the innermost scope outwards.
+    for (var i = _scopes.length - 1; i >= 0; i--) {
+      if (_scopes[i].containsKey(varName)) {
+        _scopes[i].remove(varName);
+        return true;
+      }
+    }
+    return false;
   }
 }

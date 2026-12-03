@@ -37,7 +37,6 @@ dependencies:
   source_span: ^1.10.0
 
 dev_dependencies:
-  custom_lint: ^0.8.1
   flutter_lints: ^5.0.0
   logd_linters:
     path: ../logd_linters

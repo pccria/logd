@@ -44,33 +44,20 @@ To distinguish a correctly configured freeze from a ghost-logger freeze:
 
 ## Integration Testing Harness
 
-Standard `dart test` does not execute custom_lint logic. Rule verification requires a dedicated consumer package at `packages/logd_linters/example/`.
+All 18 `AnalysisRule` implementations and 12 `ResolvedCorrectionProducer` quick-fixes are verified programmatically in `packages/logd_linters/test/linter_rules_test.dart` via `AnalysisContextCollection`, `AnalysisRuleVisitor`, and `computeFixes`. The standalone package in `packages/logd_linters/example/` demonstrates live squiggles and quick-fixes inside IDEs and `dart analyze`.
 
 ### Setup
 ```yaml
-# pubspec.yaml
-dev_dependencies:
-  custom_lint: ^0.8.1
+# analysis_options.yaml
+plugins:
   logd_linters:
     path: ../
-```
-```yaml
-# analysis_options.yaml
-analyzer:
-  plugins:
-    - custom_lint
-```
-
-### Writing Violation Tests
-Mark expected violations with a directive comment on the preceding line:
-```dart
-// expect_lint: logd_checkout_without_release
-final doc = factory.checkoutDocument(); // never released
 ```
 
 ### Running
 ```bash
-dart run custom_lint
+dart test packages/logd_linters
+cd packages/logd_linters/example && dart analyze
 ```
 
 ---

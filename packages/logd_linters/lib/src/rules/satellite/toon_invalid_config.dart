@@ -2,15 +2,17 @@
 // Use of this source code is governed by a BSD-3-Clause license that can be
 // found in the LICENSE file.
 
-// ignore_for_file: deprecated_member_use
+// ignore_for_file: comment_references
 
 /// Rule E2 — `logd_toon_invalid_config`.
 library;
 
+import 'package:analyzer/analysis_rule/analysis_rule.dart';
+import 'package:analyzer/analysis_rule/rule_context.dart';
+import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/error/error.dart' hide LintCode;
-import 'package:analyzer/error/listener.dart';
-import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/error/error.dart';
 
 import '../../utils/ast_helpers.dart';
 import '../../utils/type_checkers.dart';
@@ -21,72 +23,93 @@ import '../../utils/type_checkers.dart';
 ///
 /// Surfaces invalid TOON configurations at edit time instead of triggering a
 /// runtime `ArgumentError` or `AssertionError` during logging setup.
-class ToonInvalidConfig extends DartLintRule {
+final class ToonInvalidConfig extends AnalysisRule {
   /// Creates a [ToonInvalidConfig] rule.
-  const ToonInvalidConfig() : super(code: _code);
+  ToonInvalidConfig()
+    : super(
+        name: code.lowerCaseName,
+        description:
+            'Flag invalid constant delimiter or maxDepth arguments on '
+            'ToonFormatter and ToonFileHandler.',
+      );
 
-  static const LintCode _code = LintCode(
-    name: 'logd_toon_invalid_config',
-    problemMessage:
-        'Invalid TOON configuration: delimiter must be non-empty without '
+  /// Diagnostic code reported by [ToonInvalidConfig].
+  static const LintCode code = LintCode(
+    'logd_toon_invalid_config',
+    'Invalid TOON configuration: delimiter must be non-empty without '
         'newlines, and maxDepth must be >= 1.',
     correctionMessage:
         "Use a valid delimiter (e.g. '\\t') and set maxDepth >= 1.",
-    errorSeverity: ErrorSeverity.ERROR,
+    severity: DiagnosticSeverity.ERROR,
   );
 
   @override
-  void run(
-    final CustomLintResolver resolver,
-    final ErrorReporter reporter,
-    final CustomLintContext context,
-  ) {
-    context.registry.addInstanceCreationExpression((final node) {
-      final type = node.staticType;
-      if (type == null) {
-        return;
-      }
-      final isToon =
-          toonFormatterChecker.isAssignableFromType(type) ||
-          toonFileHandlerChecker.isAssignableFromType(type);
-      if (!isToon) {
-        return;
-      }
-      _validateArgs(node.argumentList, reporter);
-    });
+  DiagnosticCode get diagnosticCode => code;
 
-    context.registry.addMethodInvocation((final node) {
-      if (!isStaticCall(node, 'ToonFileHandler', 'async')) {
-        return;
-      }
-      final target = node.target;
-      if (target is SimpleIdentifier) {
-        final libUri = target.element?.library?.uri.toString();
-        if (libUri != null && !libUri.startsWith('package:logd_toon/')) {
-          return;
-        }
-      }
-      _validateArgs(node.argumentList, reporter);
-    });
+  @override
+  void registerNodeProcessors(
+    final RuleVisitorRegistry registry,
+    final RuleContext context,
+  ) {
+    final visitor = _Visitor(this);
+    registry
+      ..addInstanceCreationExpression(this, visitor)
+      ..addMethodInvocation(this, visitor);
+  }
+}
+
+final class _Visitor extends SimpleAstVisitor<void> {
+  _Visitor(this.rule);
+
+  final ToonInvalidConfig rule;
+
+  @override
+  void visitInstanceCreationExpression(final InstanceCreationExpression node) {
+    final type = node.staticType;
+    if (type == null) {
+      return;
+    }
+    final isToon =
+        toonFormatterChecker.isAssignableFromType(type) ||
+        toonFileHandlerChecker.isAssignableFromType(type);
+    if (!isToon) {
+      return;
+    }
+    _validateArgs(node.argumentList);
   }
 
-  void _validateArgs(final ArgumentList args, final ErrorReporter reporter) {
+  @override
+  void visitMethodInvocation(final MethodInvocation node) {
+    if (!isStaticCall(node, 'ToonFileHandler', 'async')) {
+      return;
+    }
+    final target = node.target;
+    if (target is SimpleIdentifier) {
+      final el = target.element;
+      if (el != null && !isFromPackage(el, 'logd_toon')) {
+        return;
+      }
+    }
+    _validateArgs(node.argumentList);
+  }
+
+  void _validateArgs(final ArgumentList args) {
     final delimArg = namedArg(args, 'delimiter');
     if (delimArg != null) {
-      final expr = delimArg.expression;
+      final expr = delimArg.argumentExpression;
       if (expr is SimpleStringLiteral) {
         final value = expr.value;
         if (value.isEmpty || value.contains('\n') || value.contains('\r')) {
-          reporter.atNode(delimArg, _code);
+          rule.reportAtNode(delimArg);
         }
       }
     }
 
     final depthArg = namedArg(args, 'maxDepth');
     if (depthArg != null) {
-      final intVal = _extractIntLiteral(depthArg.expression);
+      final intVal = _extractIntLiteral(depthArg.argumentExpression);
       if (intVal != null && intVal < 1) {
-        reporter.atNode(depthArg, _code);
+        rule.reportAtNode(depthArg);
       }
     }
   }

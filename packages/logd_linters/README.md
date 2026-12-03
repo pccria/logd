@@ -13,36 +13,43 @@ Surfaces `logd` API contracts, arena lifecycle constraints, and formatting purit
 
 ## Installation
 
-Add to your `pubspec.yaml`'s `dev_dependencies`:
+Add `logd_linters` to your `analysis_options.yaml` under the top-level `plugins:` key (Dart 3.10 / Flutter 3.38+):
 
 ```yaml
-dev_dependencies:
-  custom_lint: ^latest_version
-  logd_linters: ^latest_version
+plugins:
+  logd_linters: ^0.2.0
 ```
 
-Enable the plugin in your `analysis_options.yaml`:
-
-```yaml
-analyzer:
-  plugins:
-    - custom_lint
-```
+> All 18 rules are registered as native warning rules (`registerWarningRule`) and are **enabled by default** in your IDE, `dart analyze`, and `flutter analyze` without needing legacy `custom_lint`.
 
 ### Recommended Profiles (`analysis_options.yaml`)
 
-All 18 rules across core `logd` and satellite packages are enabled by default. If you are building an application rather than custom `LogFormatter`, `LogDecorator`, or `LogEngine` extensions, you can optionally silence engine-author rules:
+All 18 rules across core `logd` and satellite packages are enabled by default. If you are building an application rather than custom `LogFormatter`, `LogDecorator`, or `LogEngine` extensions, you can optionally silence engine-author rules under `diagnostics:`:
 
 ```yaml
-analyzer:
-  plugins:
-    - custom_lint
+plugins:
+  logd_linters: ^0.2.0
+    # Or during local path development:
+    # path: ../logd_linters
+  # Disable specific diagnostics if not writing custom engines/formatters:
+```
 
-custom_lint:
-  rules:
-    - logd_checkout_without_release: false
-    - logd_missing_release_in_engine: false
-    - logd_handler_missing_engine: false
+To configure individual rule toggles in `analysis_options.yaml`:
+
+```yaml
+plugins:
+  logd_linters:
+    version: ^0.2.0
+    diagnostics:
+      logd_checkout_without_release: false
+      logd_missing_release_in_engine: false
+      logd_handler_missing_engine: false
+```
+
+To suppress a single occurrence inline in Dart code, include the plugin prefix:
+
+```dart
+// ignore: logd_linters/logd_avoid_print_sink_in_production
 ```
 
 ---

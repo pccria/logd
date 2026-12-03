@@ -424,7 +424,7 @@ Specialized formatters, databases, and network adapters maintained within the `l
 * **Showcase Gallery Runner**: `dart run packages/logd_markdown/example/showcase_gallery.dart`.
 
 ### [`package:logd_linters`](../packages/logd_linters)
-* **18 `custom_lint_builder` Rules (Groups A–E)**:
+* **18 Native `analysis_server_plugin` Rules (Groups A–E)**:
   - **Arena / Lifecycle (A)**: `logd_document_retained_across_cycles`, `logd_missing_release_in_engine` (+ `try-finally` fix), `logd_checkout_without_release`.
   - **Purity (B)**: `logd_formatter_performs_string_rendering`, `logd_decorator_not_immutable` (+ `@immutable` fix), `logd_formatter_not_immutable` (+ `@immutable` fix).
   - **Consumer Usage (C)**: `logd_avoid_print_sink_in_production` (+ `ConsoleSink()` fix), `logd_logtag_use_bitmask` (+ `&` fix), `logd_log_buffer_not_sunk` (+ `sink()` fix), `logd_handler_missing_dispose` (covers `AsyncHandler` + all stateful satellite handlers/sinks + `dispose()` fix), `logd_handler_missing_engine` (+ `ArenaEngine()` fix), `logd_metadata_set_duplicate`, `logd_unawaited_log_context` (+ `await` fix), `logd_missing_serializer_registration`.

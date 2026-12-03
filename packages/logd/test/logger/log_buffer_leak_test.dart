@@ -1,3 +1,4 @@
+// ignore_for_file: logd_linters/logd_log_buffer_not_sunk
 import 'package:logd/logd.dart';
 import 'package:logd/src/logger/logger.dart'; // Access internal types
 import 'package:test/test.dart';

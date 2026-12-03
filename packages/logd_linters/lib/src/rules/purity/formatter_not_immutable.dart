@@ -2,31 +2,35 @@
 // Use of this source code is governed by a BSD-3-Clause license that can be
 // found in the LICENSE file.
 
-// ignore_for_file: comment_references, deprecated_member_use
+// ignore_for_file: comment_references
 
 /// Rule B3 — `logd_formatter_not_immutable`.
 library;
 
+import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
+import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
+import 'package:analyzer/analysis_rule/analysis_rule.dart';
+import 'package:analyzer/analysis_rule/rule_context.dart';
+import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/error/error.dart' hide LintCode;
-import 'package:analyzer/error/listener.dart';
-import 'package:analyzer/source/source_range.dart';
-import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/error/error.dart';
+import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
+import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 
 import '../../utils/ast_helpers.dart';
 import '../../utils/type_checkers.dart';
 
-/// **B3** — Fires when a class implementing [LogFormatter] is not annotated
+/// **B3** — Fires when a class implementing `LogFormatter` is not annotated
 /// with `@immutable` or contains non-`final` instance fields.
 ///
 /// Formatters must be stateless and `@immutable`. A formatter instance is
-/// shared across all log cycles for the same [Handler]; mutable state would
+/// shared across all log cycles for the same `Handler`; mutable state would
 /// create data races in concurrent or isolate-based logging.
 ///
-/// > **Arena Exception**: [ArenaDocument] and other pool-managed classes on
+/// > **Arena Exception**: `StandardDocument` and `ArenaDocument` on
 /// > the `arena_refinement` branch deliberately drop `@immutable`. This rule
-/// > excludes classes whose name contains `ArenaDocument` or `ArenaNode` to
-/// > avoid false positives on internal logd code.
+/// > excludes those classes to avoid false positives on internal logd code.
 ///
 /// ### Bad
 /// ```dart
@@ -45,124 +49,98 @@ import '../../utils/type_checkers.dart';
 ///   final Set<LogMetadata> metadata; // ✓ final
 /// }
 /// ```
-class FormatterNotImmutable extends DartLintRule {
-  const FormatterNotImmutable() : super(code: _code);
+final class FormatterNotImmutable extends AnalysisRule {
+  /// Creates a [FormatterNotImmutable] rule.
+  FormatterNotImmutable()
+    : super(
+        name: code.lowerCaseName,
+        description:
+            'Require LogFormatter implementations to be @immutable with final '
+            'fields.',
+      );
 
-  static const LintCode _code = LintCode(
-    name: 'logd_formatter_not_immutable',
-    problemMessage:
-        'LogFormatter implementations must be @immutable with only final '
+  /// Diagnostic code reported by [FormatterNotImmutable].
+  static const LintCode code = LintCode(
+    'logd_formatter_not_immutable',
+    'LogFormatter implementations must be @immutable with only final '
         'fields. Mutable state creates data races in shared formatter '
         'instances.',
     correctionMessage:
         'Add @immutable and make all instance fields final. '
         'Pass configuration through constructor parameters.',
-    errorSeverity: ErrorSeverity.WARNING,
+    severity: DiagnosticSeverity.WARNING,
   );
 
-  /// Internal logd class names that are exempt from this rule
-  /// (arena branch poolable objects).
+  /// Internal logd class names that are exempt from this rule.
   static const _arenaExemptions = {'StandardDocument', 'ArenaDocument'};
 
   @override
-  void run(
-    final CustomLintResolver resolver,
-    final ErrorReporter reporter,
-    final CustomLintContext context,
-  ) {
-    context.registry.addClassDeclaration((final classDecl) {
-      final element = classDecl.declaredFragment?.element;
-      if (element == null) {
-        return;
-      }
-
-      if (!logFormatterChecker.isAssignableFrom(element)) {
-        return;
-      }
-      if (_arenaExemptions.contains(element.name)) {
-        return;
-      }
-
-      final missingAnnotation = !hasImmutableAnnotation(classDecl);
-      final hasMutable = hasMutableFields(classDecl);
-
-      if (missingAnnotation || hasMutable) {
-        reporter.atToken(classDecl.name, _code);
-      }
-    });
-  }
+  DiagnosticCode get diagnosticCode => code;
 
   @override
-  List<Fix> getFixes() => [_MakeFormatterImmutableFix()];
+  void registerNodeProcessors(
+    final RuleVisitorRegistry registry,
+    final RuleContext context,
+  ) {
+    registry.addClassDeclaration(this, _Visitor(this));
+  }
 }
 
-class _MakeFormatterImmutableFix extends DartFix {
-  _MakeFormatterImmutableFix();
+final class _Visitor extends SimpleAstVisitor<void> {
+  _Visitor(this.rule);
+
+  final FormatterNotImmutable rule;
 
   @override
-  void run(
-    final CustomLintResolver resolver,
-    final ChangeReporter reporter,
-    final CustomLintContext context,
-    final AnalysisError analysisError,
-    final List<AnalysisError> others,
-  ) {
-    context.registry.addClassDeclaration((final classDecl) {
-      if (analysisError.sourceRange.offset < classDecl.offset ||
-          analysisError.sourceRange.offset > classDecl.end) {
-        return;
-      }
+  void visitClassDeclaration(final ClassDeclaration node) {
+    final element = node.declaredFragment?.element;
+    if (element == null) {
+      return;
+    }
 
-      reporter
-          .createChangeBuilder(
-            message: 'Make formatter class immutable',
-            priority: 80,
-          )
-          .addDartFileEdit((final builder) {
-            // 1. Add @immutable annotation
-            if (!hasImmutableAnnotation(classDecl)) {
-              final unit = classDecl.parent as CompilationUnit;
-              final hasMeta = unit.directives.whereType<ImportDirective>().any(
-                (final dir) => dir.uri.stringValue == 'package:meta/meta.dart',
-              );
+    if (!logFormatterChecker.isSuperOf(element)) {
+      return;
+    }
+    if (FormatterNotImmutable._arenaExemptions.contains(element.name)) {
+      return;
+    }
 
-              if (!hasMeta) {
-                final firstDirective = unit.directives.isEmpty
-                    ? null
-                    : unit.directives.first;
-                final insertOffset = firstDirective?.offset ?? 0;
-                builder.addSimpleInsertion(
-                  insertOffset,
-                  "import 'package:meta/meta.dart';\n",
-                );
-              }
+    if (!hasImmutableAnnotation(node) || hasMutableFields(node)) {
+      rule.reportAtToken(node.namePart.typeName);
+    }
+  }
+}
 
-              final insertOffset = classDecl.metadata.isNotEmpty
-                  ? classDecl.metadata.first.offset
-                  : classDecl.classKeyword.offset;
-              builder.addSimpleInsertion(insertOffset, '@immutable\n');
-            }
+/// Quick-fix adding `@immutable`, importing `package:meta/meta.dart`, and
+/// marking mutable formatter fields `final`.
+final class MakeFormatterImmutableFix extends ResolvedCorrectionProducer {
+  /// Creates a [MakeFormatterImmutableFix] correction producer.
+  MakeFormatterImmutableFix({required super.context});
 
-            // 2. Make non-static mutable fields final
-            for (final member in classDecl.members) {
-              if (member is FieldDeclaration && !member.isStatic) {
-                final fields = member.fields;
-                if (!fields.isFinal && !fields.isConst) {
-                  final keyword = fields.keyword;
-                  if (keyword != null && keyword.lexeme == 'var') {
-                    builder.addSimpleReplacement(
-                      SourceRange(keyword.offset, keyword.length),
-                      'final',
-                    );
-                  } else if (keyword == null) {
-                    final insertOffset =
-                        fields.type?.offset ?? fields.variables.first.offset;
-                    builder.addSimpleInsertion(insertOffset, 'final ');
-                  }
-                }
-              }
-            }
-          });
-    });
+  static const _fixKind = FixKind(
+    'logd.fix.makeFormatterImmutable',
+    DartFixKindPriority.standard,
+    'Make formatter class immutable',
+  );
+
+  @override
+  CorrectionApplicability get applicability =>
+      CorrectionApplicability.singleLocation;
+
+  @override
+  FixKind get fixKind => _fixKind;
+
+  @override
+  Future<void> compute(final ChangeBuilder builder) async {
+    final classDecl = node.thisOrAncestorOfType<ClassDeclaration>();
+    if (classDecl == null) {
+      return;
+    }
+    await applyImmutableClassFix(
+      classDecl: classDecl,
+      unit: unit,
+      file: file,
+      builder: builder,
+    );
   }
 }

@@ -1,3 +1,4 @@
+// ignore_for_file: logd_linters/logd_freeze_on_unconfigured_logger
 import 'dart:async';
 import 'dart:convert';
 import 'package:logd/logd.dart';

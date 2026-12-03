@@ -2,17 +2,24 @@
 // Use of this source code is governed by a BSD-3-Clause license that can be
 // found in the LICENSE file.
 
-// ignore_for_file: deprecated_member_use
+// ignore_for_file: comment_references
 
 /// Rule C7 — `logd_unawaited_log_context`.
 library;
 
+import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
+import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
+import 'package:analyzer/analysis_rule/analysis_rule.dart';
+import 'package:analyzer/analysis_rule/rule_context.dart';
+import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/error/error.dart' hide LintCode;
-import 'package:analyzer/error/listener.dart';
-import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/error/error.dart';
+import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
+import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 
 import '../../utils/ast_helpers.dart';
+import '../../utils/type_checkers.dart';
 
 /// **C7** — Fires when `LogContext.run` is called with an asynchronous callback
 /// (`Future` return type) and the returned `Future` is discarded without being
@@ -21,86 +28,99 @@ import '../../utils/ast_helpers.dart';
 /// Leaving an asynchronous `LogContext.run` scope unawaited causes ambient
 /// context values (`traceId`, `requestId`, etc.) to outlive or race with the
 /// caller's lifecycle.
-class UnawaitedLogContext extends DartLintRule {
+final class UnawaitedLogContext extends AnalysisRule {
   /// Creates an [UnawaitedLogContext] rule.
-  const UnawaitedLogContext() : super(code: _code);
+  UnawaitedLogContext()
+    : super(
+        name: code.lowerCaseName,
+        description:
+            'Require awaiting asynchronous LogContext.run() invocations.',
+      );
 
-  static const LintCode _code = LintCode(
-    name: 'logd_unawaited_log_context',
-    problemMessage:
-        'LogContext.run() returned a Future that is not awaited. Ambient zone '
+  /// Diagnostic code reported by [UnawaitedLogContext].
+  static const LintCode code = LintCode(
+    'logd_unawaited_log_context',
+    'LogContext.run() returned a Future that is not awaited. Ambient zone '
         'context may be lost or leak across asynchronous boundaries.',
     correctionMessage:
         "Await the returned Future using 'await LogContext.run(...)'.",
-    errorSeverity: ErrorSeverity.WARNING,
+    severity: DiagnosticSeverity.WARNING,
   );
 
   @override
-  void run(
-    final CustomLintResolver resolver,
-    final ErrorReporter reporter,
-    final CustomLintContext context,
-  ) {
-    context.registry.addMethodInvocation((final node) {
-      if (!isStaticCall(node, 'LogContext', 'run')) {
-        return;
-      }
-
-      // Verify this LogContext resolves from package:logd when resolved.
-      final target = node.target;
-      if (target is SimpleIdentifier) {
-        final libUri = target.element?.library?.uri.toString();
-        if (libUri != null && !libUri.startsWith('package:logd/')) {
-          return;
-        }
-      }
-
-      final returnType = node.staticType;
-      if (returnType == null ||
-          (!returnType.isDartAsyncFuture && !returnType.isDartAsyncFutureOr)) {
-        return;
-      }
-
-      // Flag when directly discarded as an ExpressionStatement.
-      if (node.parent is ExpressionStatement) {
-        reporter.atNode(node, _code);
-      }
-    });
-  }
+  DiagnosticCode get diagnosticCode => code;
 
   @override
-  List<Fix> getFixes() => [_AwaitLogContextFix()];
+  void registerNodeProcessors(
+    final RuleVisitorRegistry registry,
+    final RuleContext context,
+  ) {
+    registry.addMethodInvocation(this, _Visitor(this));
+  }
 }
 
-class _AwaitLogContextFix extends DartFix {
-  @override
-  void run(
-    final CustomLintResolver resolver,
-    final ChangeReporter reporter,
-    final CustomLintContext context,
-    final AnalysisError analysisError,
-    final List<AnalysisError> others,
-  ) {
-    context.registry.addMethodInvocation((final node) {
-      if (!analysisError.sourceRange.intersects(node.sourceRange)) {
-        return;
-      }
-      if (!isStaticCall(node, 'LogContext', 'run')) {
-        return;
-      }
-      final body = node.thisOrAncestorOfType<FunctionBody>();
-      if (body == null || !body.isAsynchronous) {
-        return;
-      }
+final class _Visitor extends SimpleAstVisitor<void> {
+  _Visitor(this.rule);
 
-      reporter
-          .createChangeBuilder(
-            message: "Add 'await' before LogContext.run",
-            priority: 80,
-          )
-          .addDartFileEdit((final builder) {
-            builder.addSimpleInsertion(node.offset, 'await ');
-          });
+  final UnawaitedLogContext rule;
+
+  @override
+  void visitMethodInvocation(final MethodInvocation node) {
+    if (!isStaticCall(node, 'LogContext', 'run')) {
+      return;
+    }
+
+    final target = node.target;
+    if (target is SimpleIdentifier) {
+      final el = target.element;
+      if (el != null && !isFromPackage(el, 'logd')) {
+        return;
+      }
+    }
+
+    final returnType = node.staticType;
+    if (returnType == null ||
+        (!returnType.isDartAsyncFuture && !returnType.isDartAsyncFutureOr)) {
+      return;
+    }
+
+    if (node.parent is ExpressionStatement) {
+      rule.reportAtNode(node);
+    }
+  }
+}
+
+/// Quick-fix prefixing an unawaited `LogContext.run(...)` call with `await`.
+final class AwaitLogContextFix extends ResolvedCorrectionProducer {
+  /// Creates an [AwaitLogContextFix] correction producer.
+  AwaitLogContextFix({required super.context});
+
+  static const _fixKind = FixKind(
+    'logd.fix.awaitLogContext',
+    DartFixKindPriority.standard,
+    "Add 'await' before LogContext.run",
+  );
+
+  @override
+  CorrectionApplicability get applicability =>
+      CorrectionApplicability.acrossSingleFile;
+
+  @override
+  FixKind get fixKind => _fixKind;
+
+  @override
+  Future<void> compute(final ChangeBuilder builder) async {
+    final invocation = node.thisOrAncestorOfType<MethodInvocation>();
+    if (invocation == null || !isStaticCall(invocation, 'LogContext', 'run')) {
+      return;
+    }
+    final body = invocation.thisOrAncestorOfType<FunctionBody>();
+    if (body == null || !body.isAsynchronous) {
+      return;
+    }
+
+    await builder.addDartFileEdit(file, (final fileBuilder) {
+      fileBuilder.addSimpleInsertion(invocation.offset, 'await ');
     });
   }
 }

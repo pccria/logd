@@ -5,7 +5,7 @@
 
 ## Active Product Focus
 
-v0.10.8 released. All 6 runtime satellites (`logd_html` v0.2.0, `logd_sqlite` v0.2.0, `logd_network` v0.3.0, `logd_dio` v0.2.0, `logd_toon` v0.2.0, `logd_markdown` v0.2.0) are released, and `logd_linters` v0.2.0 is implemented with scoped lifecycle fixes, Group C/E satellite coverage, programmatic rule+fix tests, CI `custom_lint` verification, and ADR-014. Next: v0.11.0 satellite telemetry expansion and multi-isolate context propagation.
+v0.10.8 released. All 6 runtime satellites (`logd_html` v0.2.0, `logd_sqlite` v0.2.0, `logd_network` v0.3.0, `logd_dio` v0.2.0, `logd_toon` v0.2.0, `logd_markdown` v0.2.0) are released, and `logd_linters` v0.2.0 is implemented on native `analysis_server_plugin` with 18 rules, 12 IDE quick-fixes, full unit/fix tests, live native analyzer verification, and ADR-014. Next: v0.11.0 satellite telemetry expansion and multi-isolate context propagation.
 
 ---
 
@@ -34,7 +34,7 @@ v0.10.8 released. All 6 runtime satellites (`logd_html` v0.2.0, `logd_sqlite` v0
 | **v0.2.0 (logd_dio Maturation)** | W3C TraceContext Level 1, bandwidth profiling, zero-buffering stream telemetry, pluggable serializers, status elevation, ADR-011 | ✅ Released |
 | **v0.2.0 (logd_toon Maturation)** | Bidirectional decoding, typed records, schema representation, LLM token budgeting, DuckDB SQL bridge, ADR-012 | ✅ Released |
 | **v0.2.0 (logd_markdown Maturation)** | `GitHubStepSummaryHandler`, `MarkdownTableFormatter`, `MarkdownDialect` (`gfm`/`commonmark`/`gitlab`), safe JSON `MapNode`, ADR-013 | ✅ Released |
-| **v0.2.0 (logd_linters Maturation)** | Scoped AST lifecycle fixes, expanded stateful `dispose()` checks, `LogContext`/`Dio`/`TOON` rules, programmatic fix tests, CI `custom_lint`, ADR-014 | ✅ Implemented |
+| **v0.2.0 (logd_linters Maturation)** | Native `analysis_server_plugin` migration, scoped AST lifecycle fixes, expanded stateful `dispose()` checks, `LogContext`/`Dio`/`TOON` rules, 18-rule + 12-fix tests, ADR-014 | ✅ Implemented |
 | **v0.11.0 (Satellite Telemetry & API Freeze)** | Cross-isolate `LogContext.capture`, OpenTelemetry trace ID in core, hard removal of `needsRotation` | 🔲 Next |
 | **v0.12.0 (Native Phase 2)** | SIMD-accelerated colorization, vectorized layout, zero-copy pointer transfer | 🔲 Queued |
 | **v1.0.0 (API Freeze & Stability)** | Full stability declaration, breaking-change policy lock, deprecation guides | 🔲 Future |
