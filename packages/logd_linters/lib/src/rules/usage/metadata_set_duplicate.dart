@@ -46,7 +46,8 @@ class MetadataSetDuplicate extends DartLintRule {
 
   static const LintCode _code = LintCode(
     name: 'logd_metadata_set_duplicate',
-    problemMessage: "Duplicate LogMetadata value in the 'metadata' set. "
+    problemMessage:
+        "Duplicate LogMetadata value in the 'metadata' set. "
         'Duplicates are silently ignored at runtime.',
     correctionMessage: 'Remove the duplicate LogMetadata entry.',
     errorSeverity: ErrorSeverity.INFO,
@@ -157,17 +158,12 @@ class _RemoveDuplicateMetadataFix extends DartFix {
       if (dup != null && prev != null) {
         reporter
             .createChangeBuilder(
-          message: 'Remove duplicate LogMetadata entry',
-          priority: 80,
-        )
+              message: 'Remove duplicate LogMetadata entry',
+              priority: 80,
+            )
             .addDartFileEdit((final builder) {
-          builder.addDeletion(
-            SourceRange(
-              prev.end,
-              dup.end - prev.end,
-            ),
-          );
-        });
+              builder.addDeletion(SourceRange(prev.end, dup.end - prev.end));
+            });
       }
     });
   }

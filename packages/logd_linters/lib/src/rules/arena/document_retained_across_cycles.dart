@@ -67,7 +67,8 @@ class DocumentRetainedAcrossCycles extends DartLintRule {
         return;
       }
 
-      final isPooledType = logDocumentChecker.isAssignableFromType(rightType) ||
+      final isPooledType =
+          logDocumentChecker.isAssignableFromType(rightType) ||
           logNodeChecker.isAssignableFromType(rightType);
       if (!isPooledType) {
         return;

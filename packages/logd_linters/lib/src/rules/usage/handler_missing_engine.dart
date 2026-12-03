@@ -84,7 +84,8 @@ class HandlerMissingEngine extends DartLintRule {
         return;
       }
 
-      final isIsolateSink = isolateSinkChecker.isAssignableFromType(sinkType) ||
+      final isIsolateSink =
+          isolateSinkChecker.isAssignableFromType(sinkType) ||
           nativeIsolateSinkChecker.isAssignableFromType(sinkType);
       if (!isIsolateSink) {
         return;
@@ -122,17 +123,17 @@ class _AddArenaEngineFix extends DartFix {
 
       reporter
           .createChangeBuilder(
-        message: "Add 'engine: ArenaEngine()'",
-        priority: 80,
-      )
+            message: "Add 'engine: ArenaEngine()'",
+            priority: 80,
+          )
           .addDartFileEdit((final builder) {
-        // Append engine: ArenaEngine() before the closing paren.
-        final closingParen = node.argumentList.rightParenthesis;
-        builder.addSimpleInsertion(
-          closingParen.offset,
-          '\n    engine: ArenaEngine(),\n  ',
-        );
-      });
+            // Append engine: ArenaEngine() before the closing paren.
+            final closingParen = node.argumentList.rightParenthesis;
+            builder.addSimpleInsertion(
+              closingParen.offset,
+              '\n    engine: ArenaEngine(),\n  ',
+            );
+          });
     });
   }
 }

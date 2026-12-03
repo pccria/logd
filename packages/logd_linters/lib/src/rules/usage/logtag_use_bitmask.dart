@@ -70,15 +70,21 @@ class LogtagUseBitmask extends DartLintRule {
     if (type == null) {
       return false;
     }
-    // LogTag constants are ints on the LogTag class. Check the enclosing
-    // element name rather than the type (which is just int).
+    // LogTag constants are static const ints on package:logd's LogTag class.
+    // Verify both the identifier name and the declaring library URI to avoid
+    // false positives on unrelated user classes named LogTag.
     if (expr is PrefixedIdentifier) {
-      return expr.prefix.name == 'LogTag';
+      if (expr.prefix.name != 'LogTag') {
+        return false;
+      }
+      final libUri = expr.prefix.element?.library?.uri.toString();
+      return libUri == null || libUri.startsWith('package:logd/');
     }
     if (expr is PropertyAccess) {
       final target = expr.target;
-      if (target is SimpleIdentifier) {
-        return target.name == 'LogTag';
+      if (target is SimpleIdentifier && target.name == 'LogTag') {
+        final libUri = target.element?.library?.uri.toString();
+        return libUri == null || libUri.startsWith('package:logd/');
       }
     }
     return false;
@@ -125,13 +131,10 @@ class _BitmaskFix extends DartFix {
           '${tagsExpr.toSource()} & ${tagExpr.toSource()} $resultOp';
 
       reporter
-          .createChangeBuilder(
-        message: 'Use bitwise & check',
-        priority: 80,
-      )
+          .createChangeBuilder(message: 'Use bitwise & check', priority: 80)
           .addDartFileEdit((final builder) {
-        builder.addSimpleReplacement(node.sourceRange, replacement);
-      });
+            builder.addSimpleReplacement(node.sourceRange, replacement);
+          });
     });
   }
 

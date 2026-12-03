@@ -1,13 +1,14 @@
 name: logd_linters
 description: >
-  Custom lint rules for the logd logging library. Surfaces arena lifecycle
-  constraints, formatter/decorator purity invariants, and consumer usage
-  best-practices as static analysis warnings with IDE quick-fixes.
-version: 0.1.7
+  Custom lint rules for the logd logging ecosystem. Surfaces arena lifecycle
+  constraints, formatter/decorator purity invariants, satellite safety checks,
+  and consumer usage best-practices with IDE quick-fixes.
+version: 0.2.0
 repository: https://github.com/pccria/logd
 homepage: https://github.com/pccria/logd
 documentation: https://github.com/pccria/logd
 issue_tracker: https://github.com/pccria/logd/issues
+
 topics:
   - logging
   - linting
@@ -34,6 +35,11 @@ dependencies:
 
 dev_dependencies:
   custom_lint: ^0.8.1
-  logd:
-    path: ../logd
+  logd: ^0.10.8
+  logd_dio: ^0.2.0
+  logd_html: ^0.2.0
+  logd_markdown: ^0.2.0
+  logd_network: ^0.3.0
+  logd_sqlite: ^0.2.0
+  logd_toon: ^0.2.0
   test: ^1.24.0

@@ -57,7 +57,8 @@ class MissingReleaseInEngine extends DartLintRule {
     problemMessage:
         'LogEngine.execute() must call document.releaseRecursive(factory) '
         'inside a try-finally block to guarantee arena cleanup on exceptions.',
-    correctionMessage: 'Wrap the execute body in try-finally and call '
+    correctionMessage:
+        'Wrap the execute body in try-finally and call '
         'document.releaseRecursive(factory) in the finally block.',
     errorSeverity: ErrorSeverity.ERROR,
   );
@@ -81,8 +82,10 @@ class MissingReleaseInEngine extends DartLintRule {
         if (member is MethodDeclaration && member.name.lexeme == 'execute') {
           final body = member.body;
           if (body is BlockFunctionBody) {
-            final hasRelease =
-                hasTryFinallyWithCall(body.block, 'releaseRecursive');
+            final hasRelease = hasTryFinallyWithCall(
+              body.block,
+              'releaseRecursive',
+            );
             if (!hasRelease) {
               reporter.atToken(member.name, _code);
             }
@@ -172,30 +175,30 @@ class _WrapInTryFinallyFix extends DartFix {
 
       reporter
           .createChangeBuilder(
-        message: 'Wrap execute body in try-finally',
-        priority: 80,
-      )
+            message: 'Wrap execute body in try-finally',
+            priority: 80,
+          )
           .addDartFileEdit((final builder) {
-        final buffer = StringBuffer();
-        buffer.writeln('{');
+            final buffer = StringBuffer();
+            buffer.writeln('{');
 
-        // Write statements before/including checkout
-        for (final stmt in beforeOrIncludingCheckout) {
-          buffer.writeln('  ${stmt.toSource()}');
-        }
+            // Write statements before/including checkout
+            for (final stmt in beforeOrIncludingCheckout) {
+              buffer.writeln('  ${stmt.toSource()}');
+            }
 
-        // Write try block
-        buffer.writeln('  try {');
-        for (final stmt in targetStatements) {
-          buffer.writeln('    ${stmt.toSource()}');
-        }
-        buffer.writeln('  } finally {');
-        buffer.writeln('    $docName.releaseRecursive(factory);');
-        buffer.writeln('  }');
-        buffer.write('}');
+            // Write try block
+            buffer.writeln('  try {');
+            for (final stmt in targetStatements) {
+              buffer.writeln('    ${stmt.toSource()}');
+            }
+            buffer.writeln('  } finally {');
+            buffer.writeln('    $docName.releaseRecursive(factory);');
+            buffer.writeln('  }');
+            buffer.write('}');
 
-        builder.addSimpleReplacement(body.sourceRange, buffer.toString());
-      });
+            builder.addSimpleReplacement(body.sourceRange, buffer.toString());
+          });
     });
   }
 

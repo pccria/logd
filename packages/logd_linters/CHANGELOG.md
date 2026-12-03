@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.2.0
+
+- **AST Scoping & Quick-Fix Fixes**:
+  - Refactored `logd_handler_missing_dispose` and `logd_log_buffer_not_sunk` to use a shared lexical `UnconsumedVariableVisitor` scope stack (`RecursiveAstVisitor`), fixing a bug where unconsumed variables in the final function of a file were missed.
+  - Fixed `_DisposeFix` and `_SinkFix` insertion offsets to insert cleanly before the enclosing block's closing brace (or after the enclosing statement `;`) with proper indentation and `async` awareness, preventing syntax errors before semicolons.
+  - Added ownership-transfer (`return`) detection so factory helper functions returning handlers or buffers do not produce false positives.
+- **Expanded Disposal & Bitmask Accuracy**:
+  - Extended `logd_handler_missing_dispose` beyond `AsyncHandler` to cover stateful core and satellite handlers/sinks (`FileSink`, `IsolateSink`, `NativeIsolateSink`, `SqliteHandler`, `SqliteSink`, `HttpSink`, `SocketSink`, `HttpServerSink`, `HttpDashboardHandler`, `ToonFileHandler`, `MarkdownFileHandler`, `GitHubStepSummaryHandler`, `HtmlFileHandler`).
+  - Verified `package:logd/` library origin in `logd_logtag_use_bitmask` and removed stale `v0.9.x` `networkSinkChecker` from `type_checkers.dart`.
+- **New Usage Rules (Group C)**:
+  - `logd_unawaited_log_context` (`WARNING` + quick-fix): Flags discarded `Future` returns from `LogContext.run(..., () async { ... })` and prepends `await`.
+  - `logd_missing_serializer_registration` (`INFO`): Detects `Logger.exportConfig` / `Logger.importConfig` calls paired with satellite components when `registerLogd*Serializers()` is missing from the function or `main()`.
+- **New Satellite & Security Rules (Group E)**:
+  - `logd_dio_empty_redaction` (`WARNING` + quick-fix): Flags empty `sensitiveHeaders`, `sensitiveQueryParams`, or `sensitiveBodyKeys` sets in `LogdDioOptions` and restores defaults.
+  - `logd_toon_invalid_config` (`ERROR`): Flags invalid compile-time `delimiter` (`''`, `\n`, `\r`) or `maxDepth < 1` in `ToonFormatter`, `ToonFileHandler`, and `.async()`.
+  - `logd_avoid_deprecated_satellite_api` (`INFO` + quick-fix): Flags `ToonEncoder.extractPreamble` (auto-rewrites to `ToonSchema.parseBytes(bytes)?.toPreamble()`) and `SqliteHandler.queryLogs` (suggests `.query()`).
+- **Programmatic Testing & CI Enforcement**:
+  - Added full `DartLintRule.testRun` + `DartFix.testRun` integration tests in `test/linter_rules_test.dart` and wired `dart run custom_lint` verification into `.github/workflows/ci.yml`.
+- **Documentation**:
+  - Updated `README.md` with App Consumer vs. Extension Author `analysis_options.yaml` rule profiles and full 18-rule documentation.
+
 ## 0.1.7
 
 - Minimum Dart SDK is now 3.10.0 (the previous 3.6.0 floor could not be resolved because of dependency requirements)

@@ -12,48 +12,29 @@ import 'package:analyzer/error/error.dart' hide LintCode;
 import 'package:analyzer/error/listener.dart';
 import 'package:custom_lint_builder/custom_lint_builder.dart';
 
+import '../../utils/ast_helpers.dart';
 import '../../utils/type_checkers.dart';
 
-/// **C6** — Fires when an [AsyncHandler] (or stateful [Handler] subclass) is
-/// instantiated in a scope without a corresponding call to `dispose()`
-/// within the same scope.
+/// **C6** — Fires when an `AsyncHandler` or stateful `logd` / satellite
+/// handler or sink (such as `SqliteHandler`, `ToonFileHandler`,
+/// `MarkdownFileHandler`, `HtmlFileHandler`, `HttpDashboardHandler`,
+/// `GitHubStepSummaryHandler`, `FileSink`, `HttpSink`, `SocketSink`, or
+/// `HttpServerSink`) is instantiated in a local function scope without a
+/// corresponding call to `dispose()` (or ownership transfer via `return`).
 ///
-/// Failing to call `dispose()` on an [AsyncHandler] leaks the underlying
-/// background worker isolate and control ports.
-///
-/// ### Bad
-/// ```dart
-/// Future<void> setupLogger() async {
-///   final handler = AsyncHandler(
-///     formatter: const PlainFormatter(),
-///     sink: ConsoleSink(),
-///   );
-///   Logger.configure('app', handlers: [handler]);
-///   // ← C6: handler.dispose() never called
-/// }
-/// ```
-///
-/// ### Good
-/// ```dart
-/// Future<void> setupLogger() async {
-///   final handler = AsyncHandler(
-///     formatter: const PlainFormatter(),
-///     sink: ConsoleSink(),
-///   );
-///   Logger.configure('app', handlers: [handler]);
-///   await handler.dispose(); // ✓
-/// }
-/// ```
+/// Failing to call `dispose()` leaks background worker isolates, open files,
+/// database connections, HTTP servers, or IPC control ports.
 class HandlerMissingDispose extends DartLintRule {
+  /// Creates a [HandlerMissingDispose] rule.
   const HandlerMissingDispose() : super(code: _code);
 
   static const LintCode _code = LintCode(
     name: 'logd_handler_missing_dispose',
     problemMessage:
-        'AsyncHandler is instantiated but dispose() is never called in scope. '
-        'Call await handler.dispose() to release background worker isolates and IPC ports.',
-    correctionMessage:
-        "Add 'await handler.dispose();' before the instance is abandoned.",
+        'Stateful log handler or sink is instantiated but dispose() is never '
+        'called in scope. Call dispose() to release worker isolates, files, '
+        'sockets, or database handles.',
+    correctionMessage: "Add 'await handler.dispose();' before leaving scope.",
     errorSeverity: ErrorSeverity.WARNING,
   );
 
@@ -63,46 +44,14 @@ class HandlerMissingDispose extends DartLintRule {
     final ErrorReporter reporter,
     final CustomLintContext context,
   ) {
-    final handlers = <String, VariableDeclaration>{};
-
-    context.registry.addVariableDeclaration((final node) {
-      // Ignore class field declarations — their lifecycle is tied to the class instance.
-      if (node.parent?.parent is FieldDeclaration) {
-        return;
-      }
-
-      final init = node.initializer;
-      if (init == null) {
-        return;
-      }
-      final type = init.staticType;
-      if (type == null) {
-        return;
-      }
-      if (!asyncHandlerChecker.isAssignableFromType(type)) {
-        return;
-      }
-
-      handlers[node.name.lexeme] = node;
-    });
-
-    context.registry.addMethodInvocation((final node) {
-      if (node.methodName.name != 'dispose') {
-        return;
-      }
-      // realTarget handles both standard method calls (handler.dispose())
-      // and cascade expressions (handler..dispose()).
-      final target = node.realTarget;
-      if (target is SimpleIdentifier) {
-        handlers.remove(target.name);
-      }
-    });
-
-    context.registry.addFunctionBody((final _) {
-      for (final entry in handlers.entries) {
-        reporter.atNode(entry.value, _code);
-      }
-      handlers.clear();
+    context.registry.addCompilationUnit((final unit) {
+      unit.accept(
+        UnconsumedVariableVisitor(
+          matchesType: isStatefulDisposableType,
+          consumedMethods: const {'dispose'},
+          onUnconsumed: (final node) => reporter.atNode(node, _code),
+        ),
+      );
     });
   }
 
@@ -124,16 +73,19 @@ class _DisposeFix extends DartFix {
         return;
       }
       final varName = node.name.lexeme;
+      final body = node.thisOrAncestorOfType<FunctionBody>();
+      final isAsync = body?.isAsynchronous ?? false;
+      final call = isAsync
+          ? 'await $varName.dispose();'
+          : '$varName.dispose();';
 
-      reporter
-          .createChangeBuilder(
-        message: "Add 'await $varName.dispose()'",
-        priority: 80,
-      )
-          .addDartFileEdit((final builder) {
-        final offset = node.end;
-        builder.addSimpleInsertion(offset, '\n    await $varName.dispose();');
-      });
+      insertConsumeCall(
+        node: node,
+        resolver: resolver,
+        reporter: reporter,
+        message: "Add '$call'",
+        statementText: call,
+      );
     });
   }
 }

@@ -47,7 +47,8 @@ class DecoratorNotImmutable extends DartLintRule {
     name: 'logd_decorator_not_immutable',
     problemMessage:
         'LogDecorator subclasses must be @immutable with only final fields.',
-    correctionMessage: 'Add @immutable and make all instance fields final. '
+    correctionMessage:
+        'Add @immutable and make all instance fields final. '
         'Extract mutable state into constructor parameters.',
     errorSeverity: ErrorSeverity.WARNING,
   );
@@ -64,7 +65,8 @@ class DecoratorNotImmutable extends DartLintRule {
         return;
       }
 
-      final isDecorator = contentDecoratorChecker.isSuperOf(element) ||
+      final isDecorator =
+          contentDecoratorChecker.isSuperOf(element) ||
           structuralDecoratorChecker.isSuperOf(element) ||
           visualDecoratorChecker.isSuperOf(element);
       if (!isDecorator) {
@@ -103,50 +105,54 @@ class _MakeDecoratorImmutableFix extends DartFix {
 
       reporter
           .createChangeBuilder(
-        message: 'Make decorator class immutable',
-        priority: 80,
-      )
+            message: 'Make decorator class immutable',
+            priority: 80,
+          )
           .addDartFileEdit((final builder) {
-        // 1. Add @immutable annotation
-        if (!hasImmutableAnnotation(classDecl)) {
-          final unit = classDecl.parent as CompilationUnit;
-          final hasMeta = unit.directives.whereType<ImportDirective>().any(
-              (final dir) => dir.uri.stringValue == 'package:meta/meta.dart');
+            // 1. Add @immutable annotation
+            if (!hasImmutableAnnotation(classDecl)) {
+              final unit = classDecl.parent as CompilationUnit;
+              final hasMeta = unit.directives.whereType<ImportDirective>().any(
+                (final dir) => dir.uri.stringValue == 'package:meta/meta.dart',
+              );
 
-          if (!hasMeta) {
-            final firstDirective =
-                unit.directives.isEmpty ? null : unit.directives.first;
-            final insertOffset = firstDirective?.offset ?? 0;
-            builder.addSimpleInsertion(
-                insertOffset, "import 'package:meta/meta.dart';\n");
-          }
-
-          final insertOffset = classDecl.metadata.isNotEmpty
-              ? classDecl.metadata.first.offset
-              : classDecl.classKeyword.offset;
-          builder.addSimpleInsertion(insertOffset, '@immutable\n');
-        }
-
-        // 2. Make non-static mutable fields final
-        for (final member in classDecl.members) {
-          if (member is FieldDeclaration && !member.isStatic) {
-            final fields = member.fields;
-            if (!fields.isFinal && !fields.isConst) {
-              final keyword = fields.keyword;
-              if (keyword != null && keyword.lexeme == 'var') {
-                builder.addSimpleReplacement(
-                  SourceRange(keyword.offset, keyword.length),
-                  'final',
+              if (!hasMeta) {
+                final firstDirective = unit.directives.isEmpty
+                    ? null
+                    : unit.directives.first;
+                final insertOffset = firstDirective?.offset ?? 0;
+                builder.addSimpleInsertion(
+                  insertOffset,
+                  "import 'package:meta/meta.dart';\n",
                 );
-              } else if (keyword == null) {
-                final insertOffset =
-                    fields.type?.offset ?? fields.variables.first.offset;
-                builder.addSimpleInsertion(insertOffset, 'final ');
+              }
+
+              final insertOffset = classDecl.metadata.isNotEmpty
+                  ? classDecl.metadata.first.offset
+                  : classDecl.classKeyword.offset;
+              builder.addSimpleInsertion(insertOffset, '@immutable\n');
+            }
+
+            // 2. Make non-static mutable fields final
+            for (final member in classDecl.members) {
+              if (member is FieldDeclaration && !member.isStatic) {
+                final fields = member.fields;
+                if (!fields.isFinal && !fields.isConst) {
+                  final keyword = fields.keyword;
+                  if (keyword != null && keyword.lexeme == 'var') {
+                    builder.addSimpleReplacement(
+                      SourceRange(keyword.offset, keyword.length),
+                      'final',
+                    );
+                  } else if (keyword == null) {
+                    final insertOffset =
+                        fields.type?.offset ?? fields.variables.first.offset;
+                    builder.addSimpleInsertion(insertOffset, 'final ');
+                  }
+                }
               }
             }
-          }
-        }
-      });
+          });
     });
   }
 }

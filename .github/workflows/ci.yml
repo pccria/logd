@@ -88,6 +88,15 @@ jobs:
         if: matrix.package == 'packages/logd'
         run: dart compile js packages/logd/test/handler/sink/file_sink_stub_parity_test.dart -o /tmp/parity.js
 
+      - name: Custom Lint
+        if: matrix.package == 'packages/logd_linters'
+        run: |
+          cd packages/logd_linters
+          dart run custom_lint
+          cd example
+          dart pub get
+          dart run custom_lint
+
   flutter-consumer:
     name: Flutter Consumer Probe
     runs-on: ubuntu-latest

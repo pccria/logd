@@ -6,7 +6,10 @@
 library;
 
 import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
+import 'package:analyzer/dart/element/type.dart';
+import 'package:custom_lint_builder/custom_lint_builder.dart';
 
 // ---------------------------------------------------------------------------
 // Class / method context helpers
@@ -157,10 +160,7 @@ bool hasImmutableAnnotation(final ClassDeclaration classDecl) {
 // ---------------------------------------------------------------------------
 
 /// Returns the [NamedExpression] with [name] from [argumentList], or `null`.
-NamedExpression? namedArg(
-  final ArgumentList argumentList,
-  final String name,
-) {
+NamedExpression? namedArg(final ArgumentList argumentList, final String name) {
   for (final arg in argumentList.arguments) {
     if (arg is NamedExpression && arg.name.label.name == name) {
       return arg;
@@ -184,4 +184,156 @@ bool isStaticCall(
     return true;
   }
   return false;
+}
+
+// ---------------------------------------------------------------------------
+// Scoped variable lifecycle tracking & statement-level fixes
+// ---------------------------------------------------------------------------
+
+/// A [RecursiveAstVisitor] that tracks local variables matching [matchesType]
+/// per lexical [FunctionBody] scope and invokes [onUnconsumed] when a variable
+/// leaves scope without calling one of [consumedMethods] or being returned.
+final class UnconsumedVariableVisitor extends RecursiveAstVisitor<void> {
+  /// Creates an [UnconsumedVariableVisitor].
+  UnconsumedVariableVisitor({
+    required this.matchesType,
+    required this.consumedMethods,
+    required this.onUnconsumed,
+  });
+
+  /// Predicate returning `true` if a variable's static type should be tracked.
+  final bool Function(DartType type) matchesType;
+
+  /// Method names that mark a tracked variable as properly consumed.
+  final Set<String> consumedMethods;
+
+  /// Callback invoked for each unconsumed variable when leaving its scope.
+  final void Function(VariableDeclaration node) onUnconsumed;
+
+  final List<Map<String, VariableDeclaration>> _scopes = [];
+
+  @override
+  void visitBlockFunctionBody(final BlockFunctionBody node) {
+    _scopes.add({});
+    try {
+      super.visitBlockFunctionBody(node);
+    } finally {
+      final unconsumed = _scopes.removeLast();
+      for (final variable in unconsumed.values) {
+        onUnconsumed(variable);
+      }
+    }
+  }
+
+  @override
+  void visitExpressionFunctionBody(final ExpressionFunctionBody node) {
+    _scopes.add({});
+    try {
+      super.visitExpressionFunctionBody(node);
+    } finally {
+      final unconsumed = _scopes.removeLast();
+      for (final variable in unconsumed.values) {
+        onUnconsumed(variable);
+      }
+    }
+  }
+
+  @override
+  void visitVariableDeclaration(final VariableDeclaration node) {
+    final declListParent = node.parent?.parent;
+    if (_scopes.isNotEmpty &&
+        declListParent is! FieldDeclaration &&
+        declListParent is! TopLevelVariableDeclaration) {
+      final init = node.initializer;
+      final type = init?.staticType ?? node.declaredFragment?.element.type;
+      if (init != null && type != null && matchesType(type)) {
+        _scopes.last[node.name.lexeme] = node;
+      }
+    }
+    super.visitVariableDeclaration(node);
+  }
+
+  @override
+  void visitMethodInvocation(final MethodInvocation node) {
+    if (consumedMethods.contains(node.methodName.name)) {
+      final target = node.realTarget;
+      if (target is SimpleIdentifier) {
+        _removeFromEnclosingScope(target.name);
+      } else {
+        final cascade = node.parent;
+        if (cascade is CascadeExpression &&
+            cascade.parent is VariableDeclaration) {
+          final decl = cascade.parent! as VariableDeclaration;
+          _removeFromEnclosingScope(decl.name.lexeme);
+        }
+      }
+    }
+    super.visitMethodInvocation(node);
+  }
+
+  @override
+  void visitReturnStatement(final ReturnStatement node) {
+    final expr = node.expression;
+    if (expr is SimpleIdentifier) {
+      _removeFromEnclosingScope(expr.name);
+    } else if (expr is AwaitExpression && expr.expression is SimpleIdentifier) {
+      _removeFromEnclosingScope((expr.expression as SimpleIdentifier).name);
+    }
+    super.visitReturnStatement(node);
+  }
+
+  void _removeFromEnclosingScope(final String name) {
+    for (var i = _scopes.length - 1; i >= 0; i--) {
+      if (_scopes[i].containsKey(name)) {
+        _scopes[i].remove(name);
+        return;
+      }
+    }
+  }
+}
+
+/// Inserts [statementText] before the closing brace of the enclosing [Block]
+/// (or immediately after the enclosing [Statement] if no [Block] exists),
+/// computing indentation from [resolver] line metadata.
+void insertConsumeCall({
+  required final VariableDeclaration node,
+  required final CustomLintResolver resolver,
+  required final ChangeReporter reporter,
+  required final String message,
+  required final String statementText,
+  final int priority = 80,
+}) {
+  final block = node.thisOrAncestorOfType<Block>();
+  if (block != null) {
+    final closeBraceOffset = block.rightBracket.offset;
+    final closeCol =
+        resolver.lineInfo.getLocation(closeBraceOffset).columnNumber - 1;
+    final closeIndent = ' ' * (closeCol > 0 ? closeCol : 0);
+    final bodyIndent = '$closeIndent  ';
+
+    reporter
+        .createChangeBuilder(message: message, priority: priority)
+        .addDartFileEdit((final builder) {
+          builder.addSimpleInsertion(
+            closeBraceOffset,
+            '$bodyIndent$statementText\n$closeIndent',
+          );
+        });
+    return;
+  }
+
+  final statement = node.thisOrAncestorOfType<Statement>();
+  if (statement == null) {
+    return;
+  }
+
+  final stmtCol =
+      resolver.lineInfo.getLocation(statement.offset).columnNumber - 1;
+  final indent = ' ' * (stmtCol > 0 ? stmtCol : 0);
+
+  reporter
+      .createChangeBuilder(message: message, priority: priority)
+      .addDartFileEdit((final builder) {
+        builder.addSimpleInsertion(statement.end, '\n$indent$statementText');
+      });
 }

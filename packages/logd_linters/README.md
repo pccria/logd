@@ -29,6 +29,22 @@ analyzer:
     - custom_lint
 ```
 
+### Recommended Profiles (`analysis_options.yaml`)
+
+All 18 rules across core `logd` and satellite packages are enabled by default. If you are building an application rather than custom `LogFormatter`, `LogDecorator`, or `LogEngine` extensions, you can optionally silence engine-author rules:
+
+```yaml
+analyzer:
+  plugins:
+    - custom_lint
+
+custom_lint:
+  rules:
+    - logd_checkout_without_release: false
+    - logd_missing_release_in_engine: false
+    - logd_handler_missing_engine: false
+```
+
 ---
 
 ## Rule Index
@@ -152,12 +168,34 @@ High-throughput isolate sinks require `engine: ArenaEngine()` to bypass GC press
     final handler = Handler(formatter: const PlainFormatter(), sink: IsolateSink(worker), engine: ArenaEngine());
     ```
 
-#### 11. `logd_metadata_set_duplicate` (Info)
+#### 11. `logd_metadata_set_duplicate` (Info · Quick-Fix)
 Sets passed to metadata arguments should not contain duplicate items, which are silently discarded.
+
+#### 12. `logd_handler_missing_dispose` (Warning · Quick-Fix)
+Fires when `AsyncHandler` or any stateful core/satellite handler or sink (`FileSink`, `IsolateSink`, `NativeIsolateSink`, `SqliteHandler`, `SqliteSink`, `HttpSink`, `SocketSink`, `HttpServerSink`, `HttpDashboardHandler`, `ToonFileHandler`, `MarkdownFileHandler`, `GitHubStepSummaryHandler`, `HtmlFileHandler`) is instantiated in a local scope without calling `dispose()` or returning ownership.
+
+#### 13. `logd_unawaited_log_context` (Warning · Quick-Fix)
+Fires when `LogContext.run(ctx, () async { ... })` returns a `Future` that is discarded without `await` or `return`, risking lost or interleaved ambient zone context.
+
+#### 14. `logd_missing_serializer_registration` (Info)
+Fires when `Logger.exportConfig` / `Logger.importConfig` is used in a function alongside satellite formatters/sinks without a corresponding `registerLogd*Serializers()` call in that function or `main()`.
 
 ---
 
 ### Inheritance Configuration Rules (Group D)
 
-#### 12. `logd_freeze_on_unconfigured_logger` (Warning)
+#### 15. `logd_freeze_on_unconfigured_logger` (Warning)
 `freezeInheritance()` called on a logger obtained via `Logger.get()` before `Logger.configure()` creates a ghost node that populates the hierarchy with unconfigured default properties.
+
+---
+
+### Satellite & Security Rules (Group E)
+
+#### 16. `logd_dio_empty_redaction` (Warning · Quick-Fix)
+Fires when `LogdDioOptions` specifies an empty `sensitiveHeaders`, `sensitiveQueryParams`, or `sensitiveBodyKeys` collection literal while header/body logging is active, disabling credential masking. Quick-fix restores `LogdDioOptions.defaultSensitiveHeaders` / defaults.
+
+#### 17. `logd_toon_invalid_config` (Error)
+Fires at edit time when `ToonFormatter`, `ToonFileHandler`, or `ToonFileHandler.async` is passed an empty/newline `delimiter` or `maxDepth < 1`.
+
+#### 18. `logd_avoid_deprecated_satellite_api` (Info · Quick-Fix)
+Fires on calls to deprecated `v0.2.0` satellite APIs (`ToonEncoder.extractPreamble` and `SqliteHandler.queryLogs`). Includes an automated quick-fix rewriting `ToonEncoder.extractPreamble(bytes)` to `ToonSchema.parseBytes(bytes)?.toPreamble()`.

@@ -99,12 +99,12 @@ class _PrintSinkFix extends DartFix {
 
       reporter
           .createChangeBuilder(
-        message: "Replace with 'ConsoleSink()'",
-        priority: 80,
-      )
+            message: "Replace with 'ConsoleSink()'",
+            priority: 80,
+          )
           .addDartFileEdit((final builder) {
-        builder.addSimpleReplacement(node.sourceRange, 'ConsoleSink()');
-      });
+            builder.addSimpleReplacement(node.sourceRange, 'ConsoleSink()');
+          });
     });
   }
 }

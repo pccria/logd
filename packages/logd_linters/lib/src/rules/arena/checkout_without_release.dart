@@ -140,8 +140,9 @@ class _Visitor extends RecursiveAstVisitor<void> {
     if (init is! MethodInvocation) {
       return;
     }
-    if (!CheckoutWithoutRelease._checkoutMethods
-        .contains(init.methodName.name)) {
+    if (!CheckoutWithoutRelease._checkoutMethods.contains(
+      init.methodName.name,
+    )) {
       return;
     }
 

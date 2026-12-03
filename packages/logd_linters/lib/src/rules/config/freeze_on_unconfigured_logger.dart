@@ -102,7 +102,9 @@ class FreezeOnUnconfiguredLogger extends DartLintRule {
   }
 
   bool _isConfigureForLogger(
-      final Statement stmt, final Expression loggerNameExpr) {
+    final Statement stmt,
+    final Expression loggerNameExpr,
+  ) {
     if (stmt is! ExpressionStatement) {
       return false;
     }

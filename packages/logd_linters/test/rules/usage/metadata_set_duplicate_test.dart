@@ -9,18 +9,11 @@ import 'package:logd/logd.dart';
 
 void configureFormatter() {
   // expect_lint: logd_metadata_set_duplicate
-  const formatter = PlainFormatter(
-    metadata: {
-      LogMetadata.timestamp,
-    },
-  );
+  const formatter = PlainFormatter(metadata: {LogMetadata.timestamp});
 
   // OK: unique values
   const formatterOk = PlainFormatter(
-    metadata: {
-      LogMetadata.timestamp,
-      LogMetadata.logger,
-    },
+    metadata: {LogMetadata.timestamp, LogMetadata.logger},
   );
 
   // ignore: unused_local_variable
