@@ -30,6 +30,9 @@ import 'rules/usage/unawaited_log_context.dart';
 /// Dart Analysis Server plugin registering all 18 `logd` static analysis
 /// rules and their IDE quick-fixes.
 final class LogdLintersPlugin extends Plugin {
+  /// Creates a [LogdLintersPlugin] instance.
+  LogdLintersPlugin();
+
   @override
   String get name => 'logd_linters';
 

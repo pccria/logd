@@ -1,8 +1,7 @@
 name: logd_linters
 description: >
-  Custom lint rules for the logd logging ecosystem. Surfaces arena lifecycle
-  constraints, formatter/decorator purity invariants, satellite safety checks,
-  and consumer usage best-practices with IDE quick-fixes.
+  Custom lint rules and quick-fixes for the logd ecosystem, enforcing arena
+  lifecycle safety, purity invariants, and satellite checks.
 version: 0.2.0
 repository: https://github.com/pccria/logd
 homepage: https://github.com/pccria/logd
