@@ -20,15 +20,15 @@ We introduce `UnconsumedVariableVisitor` and `insertConsumeCall(...)` in `packag
 
 ### 2. Core + Satellite Expansion (18 Rules Across Groups A–E)
 - **Stale Type Cleanup**: Removed `networkSinkChecker` from `packageName: 'logd'` in `type_checkers.dart` and verified `package:logd/` library URIs in `logd_logtag_use_bitmask`.
-- **Expanded `logd_handler_missing_dispose`**: Covers `AsyncHandler`, `FileSink`, `IsolateSink`, `NativeIsolateSink`, `SqliteHandler`, `SqliteSink`, `HttpSink`, `SocketSink`, `HttpServerSink`, `HttpDashboardHandler`, `ToonFileHandler`, `MarkdownFileHandler`, `GitHubStepSummaryHandler`, and `HtmlFileHandler`.
+- **Expanded `logd_handler_missing_dispose`**: Covers `AsyncHandler`, `FileSink`, `IsolateSink`, `NativeIsolateSink`, `SqliteHandler`, `SqliteSink`, `HttpSink`, `SocketSink`, `HttpServerSink`, `HttpDashboardHandler`, `ToonFileHandler`, `MarkdownFileHandler`, `GitHubStepSummaryHandler`, `HtmlFileHandler`, and `HtmlFileSink`.
 - **New Group C Rules**: `logd_unawaited_log_context` (with `await` quick-fix) and `logd_missing_serializer_registration` (per-function + `main()` bootstrap awareness).
 - **New Group E Satellite & Security Rules**: `logd_dio_empty_redaction` (with default restoration quick-fix), `logd_toon_invalid_config`, and `logd_avoid_deprecated_satellite_api` (with `ToonSchema.parseBytes` quick-fix).
 
 ### 3. Native `analysis_server_plugin`, Programmatic Tests, & CI Enforcement
 - Migrated `packages/logd_linters` to Dart's native `analysis_server_plugin` (`lib/main.dart` exposing `final plugin = LogdLintersPlugin();`), converting all 18 rules to `AnalysisRule` (registered via `registerWarningRule`) and all 12 quick-fixes to `ResolvedCorrectionProducer`.
-- Replaced `custom_lint_builder`'s `TypeChecker` with `PackageTypeChecker` over `InterfaceElement` / `library.uri` (supporting both `package:` imports and local workspace `file:` sources), updated AST traversal for `analyzer` 13 (`BlockClassBody`, `ClassNamePart`, `NamedArgument`), and enabled native top-level `plugins:` configuration in `analysis_options.yaml`.
-- `packages/logd_linters/test/linter_rules_test.dart` exercises `LogdLintersPlugin().register`, all 18 rules via `AnalysisRuleVisitor`, and all 12 quick-fixes via `computeFixes(DartFixContext)` in `dart test`.
-- `.github/workflows/ci.yml` runs `dart test`, `dart analyze`, and verifies live native plugin diagnostics in `packages/logd_linters/example`.
+- Replaced `custom_lint_builder`'s `TypeChecker` with `PackageTypeChecker` over `InterfaceElement` / `library.uri` (supporting both `package:` imports and local workspace `file:` sources), adopted cross-version AST compatibility helpers (`BlockClassBody`, `ClassNamePart`, `namedArg`, `argumentExpression` — see ADR-015), and enabled native top-level `plugins:` configuration in `analysis_options.yaml`.
+- `packages/logd_linters/test/linter_rules_test.dart` exercises `LogdLintersPlugin().register`, all 18 rules via `AnalysisRuleVisitor`, and all 12 quick-fixes via `computeFixes(DartFixContext)` with `OverlayResourceProvider` re-analysis verification in `dart test`.
+- `.github/workflows/ci.yml` runs `dart test`, `dart analyze lib test`, and verifies live native plugin diagnostics across `packages/logd_linters/example`.
 
 ---
 
