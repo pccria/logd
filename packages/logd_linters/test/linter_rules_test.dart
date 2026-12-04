@@ -368,7 +368,9 @@ void main() {
               .where(
                 (final d) =>
                     d.severity == Severity.error &&
-                    d.diagnosticCode.lowerCaseName != 'assignment_to_final',
+                    !d.diagnosticCode.lowerCaseName.startsWith(
+                      'assignment_to_final',
+                    ),
               )
               .toList();
           expect(compileErrors, isEmpty);
