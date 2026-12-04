@@ -88,6 +88,7 @@ final class FormatterPerformsStringRendering extends AnalysisRule {
     final visitor = _Visitor(this);
     registry
       ..addPropertyAccess(this, visitor)
+      ..addPrefixedIdentifier(this, visitor)
       ..addMethodInvocation(this, visitor);
   }
 }
@@ -104,6 +105,26 @@ final class _Visitor extends SimpleAstVisitor<void> {
     )) {
       return;
     }
+    final targetType = node.realTarget.staticType;
+    if (targetType != null && !_isDartIoTerminalType(targetType.element)) {
+      return;
+    }
+    if (_isInsideFormatterOrDecorator(node)) {
+      rule.reportAtNode(node);
+    }
+  }
+
+  @override
+  void visitPrefixedIdentifier(final PrefixedIdentifier node) {
+    if (!FormatterPerformsStringRendering._terminalApis.contains(
+      node.identifier.name,
+    )) {
+      return;
+    }
+    final prefixType = node.prefix.staticType;
+    if (prefixType == null || !_isDartIoTerminalType(prefixType.element)) {
+      return;
+    }
     if (_isInsideFormatterOrDecorator(node)) {
       rule.reportAtNode(node);
     }
@@ -111,24 +132,35 @@ final class _Visitor extends SimpleAstVisitor<void> {
 
   @override
   void visitMethodInvocation(final MethodInvocation node) {
+    if (node.methodName.name == 'print' && node.realTarget == null) {
+      final element = node.methodName.element;
+      if (element?.library?.uri.toString() == 'dart:core' &&
+          _isInsideFormatterOrDecorator(node)) {
+        rule.reportAtNode(node);
+      }
+      return;
+    }
+
     if (!FormatterPerformsStringRendering._ioOutputMethods.contains(
       node.methodName.name,
     )) {
       return;
     }
-    final targetType = node.target?.staticType;
-    if (targetType == null) {
-      return;
-    }
-
-    // Check if target is stdout/stderr (dart:io IOSink / Stdout).
-    final targetName = targetType.getDisplayString();
-    if (!targetName.contains('IOSink') && !targetName.contains('Stdout')) {
+    final targetType = node.realTarget?.staticType;
+    if (targetType == null || !_isDartIoTerminalType(targetType.element)) {
       return;
     }
     if (_isInsideFormatterOrDecorator(node)) {
       rule.reportAtNode(node);
     }
+  }
+
+  bool _isDartIoTerminalType(final Element? element) {
+    if (element == null || element.library?.uri.toString() != 'dart:io') {
+      return false;
+    }
+    final name = element.name;
+    return name == 'Stdout' || name == 'IOSink';
   }
 
   bool _isInsideFormatterOrDecorator(final AstNode node) {

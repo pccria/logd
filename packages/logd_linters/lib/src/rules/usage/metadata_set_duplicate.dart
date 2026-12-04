@@ -85,7 +85,12 @@ final class MetadataSetDuplicate extends AnalysisRule {
     }
     if (expr is PropertyAccess) {
       final target = expr.target;
-      if (target is SimpleIdentifier && target.name == 'LogMetadata') {
+      final isMetadataTarget = switch (target) {
+        SimpleIdentifier() => target.name == 'LogMetadata',
+        PrefixedIdentifier() => target.identifier.name == 'LogMetadata',
+        _ => false,
+      };
+      if (isMetadataTarget) {
         return expr.propertyName.name;
       }
     }
@@ -154,12 +159,13 @@ final class RemoveDuplicateMetadataFix extends ResolvedCorrectionProducer {
       return;
     }
 
+    final elements = setLiteral.elements;
     final offset = diagnostic?.offset ?? node.offset;
     final seen = <String>{};
-    Expression? duplicateElement;
-    Expression? previousElement;
+    int? dupIndex;
 
-    for (final element in setLiteral.elements) {
+    for (var i = 0; i < elements.length; i++) {
+      final element = elements[i];
       if (element is! Expression) {
         continue;
       }
@@ -170,20 +176,40 @@ final class RemoveDuplicateMetadataFix extends ResolvedCorrectionProducer {
       if (!seen.add(name) &&
           offset >= element.offset &&
           offset <= element.end) {
-        duplicateElement = element;
+        dupIndex = i;
         break;
       }
-      previousElement = element;
     }
 
-    final dup = duplicateElement;
-    final prev = previousElement;
-    if (dup == null || prev == null) {
+    if (dupIndex == null) {
       return;
     }
 
-    await builder.addDartFileEdit(file, (final fileBuilder) {
-      fileBuilder.addDeletion(SourceRange(prev.end, dup.end - prev.end));
-    });
+    final dup = elements[dupIndex];
+    final nextToken = dup.endToken.next;
+    final hasPrecedingComments = dup.beginToken.precedingComments != null;
+
+    if (hasPrecedingComments && nextToken != null && nextToken.lexeme == ',') {
+      await builder.addDartFileEdit(file, (final fileBuilder) {
+        fileBuilder.addDeletion(
+          SourceRange(dup.offset, nextToken.end - dup.offset),
+        );
+      });
+      return;
+    }
+
+    if (dupIndex > 0) {
+      final prev = elements[dupIndex - 1];
+      await builder.addDartFileEdit(file, (final fileBuilder) {
+        fileBuilder.addDeletion(SourceRange(prev.end, dup.end - prev.end));
+      });
+    } else if (elements.length > 1) {
+      final next = elements[1];
+      await builder.addDartFileEdit(file, (final fileBuilder) {
+        fileBuilder.addDeletion(
+          SourceRange(dup.offset, next.offset - dup.offset),
+        );
+      });
+    }
   }
 }

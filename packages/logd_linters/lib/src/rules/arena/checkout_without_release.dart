@@ -101,7 +101,7 @@ final class CheckoutWithoutRelease extends AnalysisRule {
     final RuleContext context,
   ) {
     final path = context.definingUnit.file.path;
-    if (isLibrarySrcFile(path)) {
+    if (isInternalLogdSrcFile(path)) {
       return;
     }
     registry.addCompilationUnit(this, _Visitor(this));
@@ -185,9 +185,18 @@ final class _Visitor extends RecursiveAstVisitor<void> {
       return;
     }
 
-    final target = node.target;
+    final target = node.realTarget;
     if (target is SimpleIdentifier && _removeVar(target.name)) {
       return;
+    }
+
+    // Also handle `final doc = factory.checkoutDocument()..release*(factory);`.
+    final cascade = node.parent;
+    if (cascade is CascadeExpression && cascade.parent is VariableDeclaration) {
+      final decl = cascade.parent! as VariableDeclaration;
+      if (_removeVar(decl.name.lexeme)) {
+        return;
+      }
     }
 
     // Also handle `factory.release(doc)` / `factory.releaseRecursive(doc)`.
@@ -197,6 +206,17 @@ final class _Visitor extends RecursiveAstVisitor<void> {
         _removeVar(firstArg.name);
       }
     }
+  }
+
+  @override
+  void visitReturnStatement(final ReturnStatement node) {
+    final expr = node.expression;
+    if (expr is SimpleIdentifier) {
+      _removeVar(expr.name);
+    } else if (expr is AwaitExpression && expr.expression is SimpleIdentifier) {
+      _removeVar((expr.expression as SimpleIdentifier).name);
+    }
+    super.visitReturnStatement(node);
   }
 
   bool _removeVar(final String varName) {

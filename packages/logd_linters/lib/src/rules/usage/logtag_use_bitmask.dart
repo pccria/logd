@@ -99,10 +99,17 @@ final class _Visitor extends SimpleAstVisitor<void> {
     }
     if (expr is PropertyAccess) {
       final target = expr.target;
-      if (target is SimpleIdentifier &&
-          target.name == 'LogTag' &&
-          expr.propertyName.name != 'none') {
-        final el = target.element;
+      final isLogTagTarget = switch (target) {
+        SimpleIdentifier() => target.name == 'LogTag',
+        PrefixedIdentifier() => target.identifier.name == 'LogTag',
+        _ => false,
+      };
+      if (isLogTagTarget && expr.propertyName.name != 'none') {
+        final el = switch (target) {
+          SimpleIdentifier() => target.element,
+          PrefixedIdentifier() => target.identifier.element,
+          _ => null,
+        };
         return el == null || isFromPackage(el, 'logd');
       }
     }
@@ -154,8 +161,8 @@ final class BitmaskFix extends ResolvedCorrectionProducer {
     }
 
     final resultOp = op == '==' ? '!= 0' : '== 0';
-    final replacement =
-        '${tagsExpr.toSource()} & ${tagExpr.toSource()} $resultOp';
+    final leftSource = _formatBitwiseOperand(tagsExpr);
+    final replacement = '$leftSource & ${tagExpr.toSource()} $resultOp';
 
     await builder.addDartFileEdit(file, (final fileBuilder) {
       fileBuilder.addSimpleReplacement(
@@ -165,13 +172,41 @@ final class BitmaskFix extends ResolvedCorrectionProducer {
     });
   }
 
+  String _formatBitwiseOperand(final Expression expr) {
+    final source = expr.toSource();
+    final needsParens = switch (expr) {
+      ConditionalExpression() => true,
+      CascadeExpression() => true,
+      AsExpression() => true,
+      IsExpression() => true,
+      BinaryExpression() => !const {
+        '*',
+        '/',
+        '~/',
+        '%',
+        '+',
+        '-',
+        '<<',
+        '>>',
+        '>>>',
+        '&',
+      }.contains(expr.operator.type.lexeme),
+      _ => false,
+    };
+    return needsParens ? '($source)' : source;
+  }
+
   bool _isLogTagRef(final Expression expr) {
     if (expr is PrefixedIdentifier) {
       return expr.prefix.name == 'LogTag';
     }
     if (expr is PropertyAccess) {
       final t = expr.target;
-      return t is SimpleIdentifier && t.name == 'LogTag';
+      return switch (t) {
+        SimpleIdentifier() => t.name == 'LogTag',
+        PrefixedIdentifier() => t.identifier.name == 'LogTag',
+        _ => false,
+      };
     }
     return false;
   }

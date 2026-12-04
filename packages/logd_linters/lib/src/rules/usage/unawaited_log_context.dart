@@ -115,11 +115,29 @@ final class AwaitLogContextFix extends ResolvedCorrectionProducer {
       return;
     }
     final body = invocation.thisOrAncestorOfType<FunctionBody>();
-    if (body == null || !body.isAsynchronous) {
+    if (body == null) {
+      return;
+    }
+
+    final int? asyncInsertOffset;
+    if (body.isAsynchronous) {
+      asyncInsertOffset = null;
+    } else if (body.isSynchronous && body.keyword == null) {
+      if (body is BlockFunctionBody) {
+        asyncInsertOffset = body.block.leftBracket.offset;
+      } else if (body is ExpressionFunctionBody) {
+        asyncInsertOffset = body.functionDefinition.offset;
+      } else {
+        return;
+      }
+    } else {
       return;
     }
 
     await builder.addDartFileEdit(file, (final fileBuilder) {
+      if (asyncInsertOffset != null) {
+        fileBuilder.addSimpleInsertion(asyncInsertOffset, 'async ');
+      }
       fileBuilder.addSimpleInsertion(invocation.offset, 'await ');
     });
   }

@@ -15,6 +15,8 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
+import 'package:analyzer/source/line_info.dart';
+import 'package:analyzer/source/source_range.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 
@@ -146,15 +148,61 @@ final class AddArenaEngineFix extends ResolvedCorrectionProducer {
 
     final args = creation.argumentList;
     final closingParen = args.rightParenthesis;
-    final needsComma =
-        args.arguments.isNotEmpty && closingParen.previous?.lexeme != ',';
-    final prefix = needsComma ? ',' : '';
+    final lineInfo = unitResult.lineInfo;
+    final content = unitResult.content;
+    final prefix = creation.constructorName.type.importPrefix?.name;
+    final ctorPrefix = prefix == null ? '' : '$prefix.';
+
+    final isMultiline =
+        args.arguments.isNotEmpty &&
+        lineInfo.getLocation(args.leftParenthesis.offset).lineNumber !=
+            lineInfo.getLocation(args.arguments.last.offset).lineNumber;
+
+    final String argIndent;
+    final String closeIndent;
+    if (isMultiline) {
+      argIndent = _lineIndent(content, lineInfo, args.arguments.last.offset);
+      closeIndent = _lineIndent(content, lineInfo, closingParen.offset);
+    } else {
+      closeIndent = _lineIndent(content, lineInfo, creation.offset);
+      argIndent = '$closeIndent  ';
+    }
+
+    final prevToken = closingParen.previous;
+    final hasTrailingComma =
+        args.arguments.isNotEmpty && prevToken?.lexeme == ',';
+    final hasTrailingComments = closingParen.precedingComments != null;
 
     await builder.addDartFileEdit(file, (final fileBuilder) {
-      fileBuilder.addSimpleInsertion(
-        closingParen.offset,
-        '$prefix\n    engine: ArenaEngine(),\n  ',
-      );
+      if (hasTrailingComma && !hasTrailingComments && prevToken != null) {
+        fileBuilder.addSimpleReplacement(
+          SourceRange(prevToken.end, closingParen.offset - prevToken.end),
+          '\n$argIndent'
+          'engine: ${ctorPrefix}ArenaEngine(),\n$closeIndent',
+        );
+      } else {
+        final comma = args.arguments.isNotEmpty && !hasTrailingComma ? ',' : '';
+        fileBuilder.addSimpleInsertion(
+          closingParen.offset,
+          '$comma\n$argIndent'
+          'engine: ${ctorPrefix}ArenaEngine(),\n$closeIndent',
+        );
+      }
     });
+  }
+
+  String _lineIndent(
+    final String content,
+    final LineInfo lineInfo,
+    final int offset,
+  ) {
+    final lineNumber = lineInfo.getLocation(offset).lineNumber;
+    final lineStart = lineInfo.getOffsetOfLine(lineNumber - 1);
+    var end = lineStart;
+    while (end < content.length &&
+        (content[end] == ' ' || content[end] == '\t')) {
+      end++;
+    }
+    return content.substring(lineStart, end);
   }
 }

@@ -58,42 +58,42 @@ FunctionBody? enclosingFunctionBody(final AstNode node) {
 // ---------------------------------------------------------------------------
 
 /// Returns `true` if [block] contains a [TryStatement] whose `finally` block
-/// has at least one [MethodInvocation] whose name is in [methodNames].
+/// invokes any method whose name is in [methodNames] (even when nested inside
+/// structured control flow, excluding inner closures).
 bool hasTryFinallyWithAnyCall(
   final Block block,
   final Set<String> methodNames,
+) => _containsTryFinallyWithAnyCall(block, methodNames);
+
+bool _containsTryFinallyWithAnyCall(
+  final AstNode node,
+  final Set<String> methodNames,
 ) {
-  for (final stmt in block.statements) {
-    if (stmt is! TryStatement) {
-      continue;
+  if (node is FunctionExpression || node is FunctionDeclaration) {
+    return false;
+  }
+  if (node is TryStatement) {
+    final fin = node.finallyBlock;
+    if (fin != null && _blockContainsAnyCall(fin, methodNames)) {
+      return true;
     }
-    final fin = stmt.finallyBlock;
-    if (fin == null) {
-      continue;
-    }
-    for (final fStmt in fin.statements) {
-      if (_blockContainsAnyCall(fStmt, methodNames)) {
-        return true;
-      }
+  }
+  for (final child in node.childEntities) {
+    if (child is AstNode &&
+        _containsTryFinallyWithAnyCall(child, methodNames)) {
+      return true;
     }
   }
   return false;
 }
 
 bool _blockContainsAnyCall(final AstNode node, final Set<String> names) {
-  if (node is ExpressionStatement) {
-    final expr = node.expression;
-    if (expr is MethodInvocation && names.contains(expr.methodName.name)) {
-      return true;
-    }
-    if (expr is AwaitExpression) {
-      final inner = expr.expression;
-      if (inner is MethodInvocation && names.contains(inner.methodName.name)) {
-        return true;
-      }
-    }
+  if (node is FunctionExpression || node is FunctionDeclaration) {
+    return false;
   }
-  // Recurse one level (handles if/else, nested blocks)
+  if (node is MethodInvocation && names.contains(node.methodName.name)) {
+    return true;
+  }
   for (final child in node.childEntities) {
     if (child is AstNode && _blockContainsAnyCall(child, names)) {
       return true;
@@ -112,6 +112,11 @@ bool isTestFile(final String path) =>
     path.endsWith('_test.dart') ||
     path.contains('/test/') ||
     path.contains(r'\test\');
+
+/// Returns `true` when [path] is inside `package:logd`'s internal `lib/src/`
+/// source directory, distinguishing library internals from consumer code.
+bool isInternalLogdSrcFile(final String path) =>
+    path.contains('/logd/lib/src/') || path.contains(r'\logd\lib\src\');
 
 /// Returns `true` when [path] is inside a `lib/src/` directory of a package,
 /// indicating it is internal library code rather than an app entry point.
@@ -154,10 +159,28 @@ bool hasMutableFields(final ClassDeclaration classDecl) {
 }
 
 /// Returns `true` if [classDecl] carries the `@immutable` annotation from
-/// `package:meta`.
+/// `package:meta` (including prefixed `@meta.immutable` and `@Immutable()`).
 bool hasImmutableAnnotation(final ClassDeclaration classDecl) {
   for (final annotation in classDecl.metadata) {
-    if (annotation.name.name == 'immutable') {
+    final annotationName = annotation.name;
+    final String? simpleName;
+    if (annotationName is SimpleIdentifier) {
+      simpleName = annotationName.name;
+    } else if (annotationName is PrefixedIdentifier) {
+      simpleName = annotationName.identifier.name;
+    } else {
+      simpleName = null;
+    }
+    if (simpleName == 'immutable' || simpleName == 'Immutable') {
+      return true;
+    }
+    final constantType = annotation.elementAnnotation
+        ?.computeConstantValue()
+        ?.type;
+    if (constantType != null &&
+        constantType.element?.name == 'Immutable' &&
+        constantType.element?.library?.uri.toString() ==
+            'package:meta/meta.dart') {
       return true;
     }
   }
@@ -210,7 +233,7 @@ Expression? _namedArgumentValue(final AstNode arg, final int colonOffset) {
 }
 
 /// Returns `true` if [invocation] is a call to a static method named
-/// [methodName] on a class named [className].
+/// [methodName] on [className] (with or without an import prefix).
 bool isStaticCall(
   final MethodInvocation invocation,
   final String className,
@@ -220,10 +243,11 @@ bool isStaticCall(
     return false;
   }
   final target = invocation.target;
-  if (target is SimpleIdentifier && target.name == className) {
-    return true;
-  }
-  return false;
+  return switch (target) {
+    SimpleIdentifier() => target.name == className,
+    PrefixedIdentifier() => target.identifier.name == className,
+    _ => false,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -341,9 +365,9 @@ final class UnconsumedVariableVisitor extends RecursiveAstVisitor<void> {
   }
 }
 
-/// Inserts [statementText] before the closing brace of the enclosing [Block]
-/// (or immediately after the enclosing [Statement] if no [Block] exists),
-/// computing indentation from [lineInfo].
+/// Inserts [statementText] before any trailing `return`/`throw`/`rethrow`, or
+/// before the closing brace of the enclosing [Block] (falling back to after
+/// the enclosing [Statement]), computing indentation from [lineInfo].
 Future<void> insertConsumeCall({
   required final VariableDeclaration node,
   required final String file,
@@ -353,6 +377,19 @@ Future<void> insertConsumeCall({
 }) async {
   final block = node.thisOrAncestorOfType<Block>();
   if (block != null) {
+    final lastStmt = block.statements.isNotEmpty ? block.statements.last : null;
+    if (lastStmt != null && _isControlExit(lastStmt)) {
+      final stmtCol = lineInfo.getLocation(lastStmt.offset).columnNumber - 1;
+      final indent = ' ' * (stmtCol > 0 ? stmtCol : 0);
+      await builder.addDartFileEdit(file, (final fileBuilder) {
+        fileBuilder.addSimpleInsertion(
+          lastStmt.offset,
+          '$statementText\n$indent',
+        );
+      });
+      return;
+    }
+
     final closeBraceOffset = block.rightBracket.offset;
     final closeCol = lineInfo.getLocation(closeBraceOffset).columnNumber - 1;
     final closeIndent = ' ' * (closeCol > 0 ? closeCol : 0);
@@ -380,11 +417,22 @@ Future<void> insertConsumeCall({
   });
 }
 
+bool _isControlExit(final Statement stmt) {
+  if (stmt is ReturnStatement) {
+    return true;
+  }
+  if (stmt is ExpressionStatement) {
+    final expr = stmt.expression;
+    return expr is ThrowExpression || expr is RethrowExpression;
+  }
+  return false;
+}
+
 /// Adds `@immutable`, imports `package:meta/meta.dart` if needed, and marks
 /// non-static mutable fields on [classDecl] as `final`.
 Future<void> applyImmutableClassFix({
   required final ClassDeclaration classDecl,
-  required final CompilationUnit unit,
+  required final LineInfo lineInfo,
   required final String file,
   required final ChangeBuilder builder,
 }) async {
@@ -394,23 +442,23 @@ Future<void> applyImmutableClassFix({
 
   await builder.addDartFileEdit(file, (final fileBuilder) {
     if (missingAnnotation) {
-      final hasMeta = unit.directives.whereType<ImportDirective>().any(
-        (final dir) => dir.uri.stringValue == 'package:meta/meta.dart',
+      final importResult = fileBuilder.importLibraryElement(
+        Uri.parse('package:meta/meta.dart'),
       );
-      if (!hasMeta) {
-        final firstDirective = unit.directives.firstOrNull;
-        final importOffset = firstDirective?.offset ?? 0;
-        final suffix = firstDirective == null ? '\n' : '';
-        fileBuilder.addSimpleInsertion(
-          importOffset,
-          "import 'package:meta/meta.dart';\n$suffix",
-        );
-      }
+      final prefix = importResult.prefix;
+      final annotationText = prefix == null
+          ? '@immutable'
+          : '@$prefix.immutable';
 
       final annotationOffset = classDecl.metadata.isNotEmpty
           ? classDecl.metadata.first.offset
           : classDecl.classKeyword.offset;
-      fileBuilder.addSimpleInsertion(annotationOffset, '@immutable\n');
+      final col = lineInfo.getLocation(annotationOffset).columnNumber - 1;
+      final indent = ' ' * (col > 0 ? col : 0);
+      fileBuilder.addSimpleInsertion(
+        annotationOffset,
+        '$annotationText\n$indent',
+      );
     }
 
     for (final member in members) {

@@ -110,6 +110,9 @@ final class _Visitor extends SimpleAstVisitor<void> {
       if (member is MethodDeclaration && member.name.lexeme == 'execute') {
         final methodBody = member.body;
         if (methodBody is BlockFunctionBody) {
+          if (!_containsCheckoutCall(methodBody.block)) {
+            continue;
+          }
           final hasRelease = hasTryFinallyWithAnyCall(methodBody.block, const {
             'releaseRecursive',
             'release',
@@ -120,6 +123,28 @@ final class _Visitor extends SimpleAstVisitor<void> {
         }
       }
     }
+  }
+
+  bool _containsCheckoutCall(final Block block) {
+    final detector = _CheckoutDetector();
+    block.accept(detector);
+    return detector.found;
+  }
+}
+
+final class _CheckoutDetector extends RecursiveAstVisitor<void> {
+  bool found = false;
+
+  @override
+  void visitMethodInvocation(final MethodInvocation node) {
+    if (found) {
+      return;
+    }
+    if (node.methodName.name.startsWith('checkout')) {
+      found = true;
+      return;
+    }
+    super.visitMethodInvocation(node);
   }
 }
 
@@ -155,18 +180,24 @@ final class WrapInTryFinallyFix extends ResolvedCorrectionProducer {
     }
 
     final block = body.block;
+    final lineInfo = unitResult.lineInfo;
+    final methodCol = lineInfo.getLocation(member.offset).columnNumber - 1;
+    final methodIndent = ' ' * (methodCol > 0 ? methodCol : 0);
+    final bodyIndent = '$methodIndent  ';
 
-    // 1. Identify checkout statement and doc variable name.
+    // 1. Identify checkout statement, doc variable name, and factory receiver.
     VariableDeclaration? checkoutVar;
     Statement? checkoutStmt;
+    String factoryExpr = 'factory';
     for (final stmt in block.statements) {
       if (stmt is VariableDeclarationStatement) {
         for (final variable in stmt.variables.variables) {
           final init = variable.initializer;
           if (init is MethodInvocation &&
-              init.methodName.name == 'checkoutDocument') {
+              init.methodName.name.startsWith('checkout')) {
             checkoutVar = variable;
             checkoutStmt = stmt;
+            factoryExpr = init.target?.toSource() ?? 'factory';
             break;
           }
         }
@@ -178,43 +209,65 @@ final class WrapInTryFinallyFix extends ResolvedCorrectionProducer {
 
     final docName = checkoutVar?.name.lexeme ?? 'doc';
 
-    // 2. Partition statements around the checkout and drop loose release calls.
-    final beforeOrIncludingCheckout = <Statement>[];
-    final targetStatements = <Statement>[];
-    var seenCheckout = false;
+    // 2. Collect source slice to wrap inside `try { ... }`, removing any
+    // loose release calls and preserving comments and formatting.
+    final content = unitResult.content;
+    final wrapStart = checkoutStmt?.end ?? block.leftBracket.end;
+    final wrapEnd = block.rightBracket.offset;
 
+    final removedRanges = <SourceRange>[];
+    var seenCheckout = checkoutStmt == null;
     for (final stmt in block.statements) {
-      if (checkoutStmt != null) {
-        if (!seenCheckout) {
-          beforeOrIncludingCheckout.add(stmt);
-          if (stmt == checkoutStmt) {
-            seenCheckout = true;
-          }
-        } else if (!_isReleaseCall(stmt, docName)) {
-          targetStatements.add(stmt);
+      if (!seenCheckout) {
+        if (stmt == checkoutStmt) {
+          seenCheckout = true;
         }
-      } else if (!_isReleaseCall(stmt, docName)) {
-        targetStatements.add(stmt);
+        continue;
+      }
+      if (_isReleaseCall(stmt, docName) && stmt.offset >= wrapStart) {
+        removedRanges.add(SourceRange(stmt.offset, stmt.length));
       }
     }
 
-    final buffer = StringBuffer()..writeln('{');
-    for (final stmt in beforeOrIncludingCheckout) {
-      buffer.writeln('  ${stmt.toSource()}');
+    var rawMiddle = content.substring(wrapStart, wrapEnd);
+    for (final range in removedRanges.reversed) {
+      final relStart = range.offset - wrapStart;
+      final relEnd = relStart + range.length;
+      if (relStart >= 0 && relEnd <= rawMiddle.length) {
+        rawMiddle = rawMiddle.replaceRange(relStart, relEnd, '');
+      }
     }
-    buffer.writeln('  try {');
-    for (final stmt in targetStatements) {
-      buffer.writeln('    ${stmt.toSource()}');
+
+    final rawLines = rawMiddle.split('\n');
+    while (rawLines.isNotEmpty && rawLines.first.trim().isEmpty) {
+      rawLines.removeAt(0);
+    }
+    while (rawLines.isNotEmpty && rawLines.last.trim().isEmpty) {
+      rawLines.removeLast();
+    }
+    final indentedMiddle = rawLines
+        .map((final line) => line.trim().isEmpty ? '' : '  $line')
+        .join('\n');
+
+    final prefix = checkoutStmt != null
+        ? content.substring(block.leftBracket.offset, checkoutStmt.end)
+        : '{';
+
+    final buffer = StringBuffer(prefix)
+      ..writeln()
+      ..writeln('${bodyIndent}try {');
+    if (indentedMiddle.isNotEmpty) {
+      buffer.writeln(indentedMiddle);
     }
     buffer
-      ..writeln('  } finally {')
-      ..writeln('    $docName.releaseRecursive(factory);')
-      ..writeln('  }')
-      ..write('}');
+      ..writeln('$bodyIndent} finally {')
+      ..writeln('$bodyIndent  $docName.releaseRecursive($factoryExpr);')
+      ..writeln('$bodyIndent}')
+      ..write('$methodIndent}');
 
     await builder.addDartFileEdit(file, (final fileBuilder) {
       fileBuilder.addSimpleReplacement(
-        SourceRange(body.offset, body.length),
+        SourceRange(block.leftBracket.offset, block.length),
         buffer.toString(),
       );
     });
@@ -227,10 +280,18 @@ final class WrapInTryFinallyFix extends ResolvedCorrectionProducer {
         expr = expr.expression;
       }
       if (expr is MethodInvocation &&
-          expr.methodName.name == 'releaseRecursive') {
-        final target = expr.target;
+          (expr.methodName.name == 'releaseRecursive' ||
+              expr.methodName.name == 'release')) {
+        final target = expr.realTarget;
         if (target is SimpleIdentifier && target.name == docName) {
           return true;
+        }
+        final args = expr.argumentList.arguments;
+        if (args.isNotEmpty) {
+          final first = argumentExpression(args.first);
+          if (first is SimpleIdentifier && first.name == docName) {
+            return true;
+          }
         }
       }
     }

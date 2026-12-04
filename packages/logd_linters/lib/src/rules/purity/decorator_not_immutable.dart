@@ -130,7 +130,7 @@ final class MakeDecoratorImmutableFix extends ResolvedCorrectionProducer {
     }
     await applyImmutableClassFix(
       classDecl: classDecl,
-      unit: unit,
+      lineInfo: unitResult.lineInfo,
       file: file,
       builder: builder,
     );

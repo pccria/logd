@@ -71,7 +71,7 @@ final class AvoidPrintSinkInProduction extends AnalysisRule {
     final RuleContext context,
   ) {
     final path = context.definingUnit.file.path;
-    if (isTestFile(path) || isLibrarySrcFile(path)) {
+    if (isTestFile(path) || isInternalLogdSrcFile(path)) {
       return;
     }
     registry.addInstanceCreationExpression(this, _Visitor(this));
@@ -122,10 +122,14 @@ final class PrintSinkFix extends ResolvedCorrectionProducer {
       return;
     }
 
+    final prefix = creation.constructorName.type.importPrefix?.name;
+    final ctorPrefix = prefix == null ? '' : '$prefix.';
+    final constKeyword = creation.keyword?.lexeme == 'const' ? 'const ' : '';
+
     await builder.addDartFileEdit(file, (final fileBuilder) {
       fileBuilder.addSimpleReplacement(
         SourceRange(creation.offset, creation.length),
-        'ConsoleSink()',
+        '$constKeyword${ctorPrefix}ConsoleSink()',
       );
     });
   }
