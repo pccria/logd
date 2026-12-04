@@ -368,9 +368,8 @@ void main() {
               .where(
                 (final d) =>
                     d.severity == Severity.error &&
-                    !d.diagnosticCode.lowerCaseName.startsWith(
-                      'assignment_to_final',
-                    ),
+                    !(d.message.contains("'callCount'") &&
+                        d.message.contains('final')),
               )
               .toList();
           expect(compileErrors, isEmpty);
