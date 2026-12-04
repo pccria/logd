@@ -69,6 +69,8 @@ jobs:
           cd ${{ matrix.package }}
           if [ "${{ matrix.flutter }}" = "true" ]; then
             flutter analyze
+          elif [ "${{ matrix.package }}" = "packages/logd_linters" ]; then
+            dart analyze lib test
           else
             dart analyze
           fi

@@ -3,5 +3,3 @@ include: ../../analysis_options.yaml
 analyzer:
   errors:
     experimental_member_use: ignore
-  exclude:
-    - example/**
