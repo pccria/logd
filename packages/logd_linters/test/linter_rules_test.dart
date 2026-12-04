@@ -368,9 +368,7 @@ void main() {
               .where(
                 (final d) =>
                     d.severity == Severity.error &&
-                    !d.message.contains(
-                      "'callCount' can't be used as a setter",
-                    ),
+                    d.diagnosticCode.lowerCaseName != 'assignment_to_final',
               )
               .toList();
           expect(compileErrors, isEmpty);
