@@ -19,6 +19,7 @@ import 'package:analyzer/source/source_range.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 
+import '../../utils/ast_helpers.dart';
 import '../../utils/type_checkers.dart';
 
 /// **C6** — Fires when a `Set` literal passed as the `metadata:` argument to
@@ -73,7 +74,7 @@ final class MetadataSetDuplicate extends AnalysisRule {
     final RuleVisitorRegistry registry,
     final RuleContext context,
   ) {
-    registry.addNamedArgument(this, _Visitor(this));
+    registry.addArgumentList(this, _Visitor(this));
   }
 
   /// Returns the `LogMetadata` enum constant name for [expr], or `null` if
@@ -104,12 +105,13 @@ final class _Visitor extends SimpleAstVisitor<void> {
   final MetadataSetDuplicate rule;
 
   @override
-  void visitNamedArgument(final NamedArgument node) {
-    if (node.name.lexeme != 'metadata') {
+  void visitArgumentList(final ArgumentList node) {
+    final arg = namedArg(node, 'metadata');
+    if (arg == null) {
       return;
     }
 
-    final value = node.argumentExpression;
+    final value = arg.value;
     if (value is! SetOrMapLiteral) {
       return;
     }

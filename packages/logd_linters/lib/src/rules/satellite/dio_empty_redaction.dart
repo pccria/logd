@@ -90,8 +90,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
 
     for (final param in DioEmptyRedaction.redactionDefaults.keys) {
       final named = namedArg(args, param);
-      if (named == null ||
-          !_isEmptyCollectionLiteral(named.argumentExpression)) {
+      if (named == null || !_isEmptyCollectionLiteral(named.value)) {
         continue;
       }
       if (param == 'sensitiveHeaders' && !logReqHeaders && !logRespHeaders) {
@@ -100,13 +99,12 @@ final class _Visitor extends SimpleAstVisitor<void> {
       if (param == 'sensitiveBodyKeys' && !logReqBody && !logRespBody) {
         continue;
       }
-      rule.reportAtNode(named);
+      rule.reportAtNode(named.node);
     }
   }
 
   static bool? _boolArgValue(final ArgumentList args, final String name) {
-    final arg = namedArg(args, name);
-    final expr = arg?.argumentExpression;
+    final expr = namedArg(args, name)?.value;
     if (expr is BooleanLiteral) {
       return expr.value;
     }
@@ -138,21 +136,27 @@ final class RestoreSensitiveDefaultsFix extends ResolvedCorrectionProducer {
 
   @override
   Future<void> compute(final ChangeBuilder builder) async {
-    final named = node.thisOrAncestorOfType<NamedArgument>();
-    if (named == null) {
-      return;
-    }
-    final defaultExpr = DioEmptyRedaction.redactionDefaults[named.name.lexeme];
-    if (defaultExpr == null) {
+    final args = node.thisOrAncestorOfType<ArgumentList>();
+    if (args == null) {
       return;
     }
 
-    final expr = named.argumentExpression;
-    await builder.addDartFileEdit(file, (final fileBuilder) {
-      fileBuilder.addSimpleReplacement(
-        SourceRange(expr.offset, expr.length),
-        defaultExpr,
-      );
-    });
+    final offset = diagnostic?.offset ?? node.offset;
+    for (final entry in DioEmptyRedaction.redactionDefaults.entries) {
+      final match = namedArg(args, entry.key);
+      if (match == null) {
+        continue;
+      }
+      if (offset >= match.node.offset && offset <= match.node.end) {
+        final expr = match.value;
+        await builder.addDartFileEdit(file, (final fileBuilder) {
+          fileBuilder.addSimpleReplacement(
+            SourceRange(expr.offset, expr.length),
+            entry.value,
+          );
+        });
+        return;
+      }
+    }
   }
 }

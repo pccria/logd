@@ -99,7 +99,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
       return;
     }
 
-    final sinkType = sinkArg.argumentExpression.staticType;
+    final sinkType = sinkArg.value.staticType;
     if (sinkType == null) {
       return;
     }

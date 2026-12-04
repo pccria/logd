@@ -97,7 +97,7 @@ final class _Visitor extends SimpleAstVisitor<void> {
       if (index > 0) {
         final args = target.argumentList.arguments;
         final loggerNameExpr = args.isNotEmpty
-            ? args.first.argumentExpression
+            ? argumentExpression(args.first)
             : null;
         if (loggerNameExpr != null) {
           for (var i = 0; i < index; i++) {
@@ -128,7 +128,10 @@ final class _Visitor extends SimpleAstVisitor<void> {
     if (args.isEmpty) {
       return false;
     }
-    final configLoggerName = args.first.argumentExpression;
+    final configLoggerName = argumentExpression(args.first);
+    if (configLoggerName == null) {
+      return false;
+    }
     if (loggerNameExpr is SimpleStringLiteral &&
         configLoggerName is SimpleStringLiteral) {
       return loggerNameExpr.value == configLoggerName.value;

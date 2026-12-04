@@ -168,11 +168,42 @@ bool hasImmutableAnnotation(final ClassDeclaration classDecl) {
 // Argument / expression helpers
 // ---------------------------------------------------------------------------
 
-/// Returns the [NamedArgument] with [name] from [argumentList], or `null`.
-NamedArgument? namedArg(final ArgumentList argumentList, final String name) {
+/// Returns the named argument node and its value expression with [name] from
+/// [argumentList], or `null`.
+///
+/// Works uniformly across `analyzer` 12 (`NamedExpression`) and `analyzer` 13+
+/// (`NamedArgument`) without referencing version-specific AST node types.
+({AstNode node, Expression value})? namedArg(
+  final ArgumentList argumentList,
+  final String name,
+) {
   for (final arg in argumentList.arguments) {
-    if (arg is NamedArgument && arg.name.lexeme == name) {
-      return arg;
+    final colon = arg.beginToken.next;
+    if (arg.beginToken.lexeme == name && colon != null && colon.lexeme == ':') {
+      final value = _namedArgumentValue(arg, colon.offset);
+      if (value != null) {
+        return (node: arg, value: value);
+      }
+    }
+  }
+  return null;
+}
+
+/// Extracts the value [Expression] from an [ArgumentList] item (whether named
+/// or positional) across `analyzer` 12 (`Expression`) and `analyzer` 13+
+/// (`Argument`).
+Expression? argumentExpression(final AstNode arg) {
+  final colon = arg.beginToken.next;
+  if (colon != null && colon.lexeme == ':') {
+    return _namedArgumentValue(arg, colon.offset);
+  }
+  return arg is Expression ? arg : null;
+}
+
+Expression? _namedArgumentValue(final AstNode arg, final int colonOffset) {
+  for (final entity in arg.childEntities) {
+    if (entity is Expression && entity.offset > colonOffset) {
+      return entity;
     }
   }
   return null;

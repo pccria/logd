@@ -192,7 +192,7 @@ final class _Visitor extends RecursiveAstVisitor<void> {
 
     // Also handle `factory.release(doc)` / `factory.releaseRecursive(doc)`.
     if (node.argumentList.arguments.isNotEmpty) {
-      final firstArg = node.argumentList.arguments.first.argumentExpression;
+      final firstArg = argumentExpression(node.argumentList.arguments.first);
       if (firstArg is SimpleIdentifier) {
         _removeVar(firstArg.name);
       }

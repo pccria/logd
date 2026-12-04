@@ -96,20 +96,20 @@ final class _Visitor extends SimpleAstVisitor<void> {
   void _validateArgs(final ArgumentList args) {
     final delimArg = namedArg(args, 'delimiter');
     if (delimArg != null) {
-      final expr = delimArg.argumentExpression;
+      final expr = delimArg.value;
       if (expr is SimpleStringLiteral) {
         final value = expr.value;
         if (value.isEmpty || value.contains('\n') || value.contains('\r')) {
-          rule.reportAtNode(delimArg);
+          rule.reportAtNode(delimArg.node);
         }
       }
     }
 
     final depthArg = namedArg(args, 'maxDepth');
     if (depthArg != null) {
-      final intVal = _extractIntLiteral(depthArg.argumentExpression);
+      final intVal = _extractIntLiteral(depthArg.value);
       if (intVal != null && intVal < 1) {
-        rule.reportAtNode(depthArg);
+        rule.reportAtNode(depthArg.node);
       }
     }
   }
