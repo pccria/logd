@@ -2,22 +2,30 @@
 // Use of this source code is governed by a BSD-3-Clause license that can be
 // found in the LICENSE file.
 
-// ignore_for_file: comment_references, deprecated_member_use
+// ignore_for_file: comment_references
 
 /// Rule C1 — `logd_avoid_print_sink_in_production`.
 library;
 
-import 'package:analyzer/error/error.dart' hide LintCode;
-import 'package:analyzer/error/listener.dart';
-import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
+import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
+import 'package:analyzer/analysis_rule/analysis_rule.dart';
+import 'package:analyzer/analysis_rule/rule_context.dart';
+import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
+import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/error/error.dart';
+import 'package:analyzer/source/source_range.dart';
+import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
+import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 
 import '../../utils/ast_helpers.dart';
 import '../../utils/type_checkers.dart';
 
-/// **C1** — Fires when [PrintSink] is used as the `sink:` argument to a
-/// [Handler] constructor in non-test code.
+/// **C1** — Fires when `PrintSink` is used as the `sink:` argument to a
+/// `Handler` constructor in non-test code.
 ///
-/// [PrintSink] bypasses the full pipeline encoder (no ANSI, no structured
+/// `PrintSink` bypasses the full pipeline encoder (no ANSI, no structured
 /// output) and calls `print()` directly. It is intended only for quick
 /// debugging and test scenarios.
 ///
@@ -36,75 +44,93 @@ import '../../utils/type_checkers.dart';
 ///   sink: ConsoleSink(), // ✓ full pipeline, ANSI-aware
 /// );
 /// ```
-class AvoidPrintSinkInProduction extends DartLintRule {
-  const AvoidPrintSinkInProduction() : super(code: _code);
+final class AvoidPrintSinkInProduction extends AnalysisRule {
+  /// Creates an [AvoidPrintSinkInProduction] rule.
+  AvoidPrintSinkInProduction()
+    : super(
+        name: code.lowerCaseName,
+        description:
+            'Prefer ConsoleSink or FileSink over PrintSink in non-test code.',
+      );
 
-  static const LintCode _code = LintCode(
-    name: 'logd_avoid_print_sink_in_production',
-    problemMessage:
-        'PrintSink bypasses the full encoder pipeline and is intended for '
+  /// Diagnostic code reported by [AvoidPrintSinkInProduction].
+  static const LintCode code = LintCode(
+    'logd_avoid_print_sink_in_production',
+    'PrintSink bypasses the full encoder pipeline and is intended for '
         'debugging only. Use ConsoleSink or FileSink in production code.',
     correctionMessage: "Replace 'PrintSink()' with 'ConsoleSink()'.",
-    errorSeverity: ErrorSeverity.INFO,
+    severity: DiagnosticSeverity.INFO,
   );
 
   @override
-  void run(
-    final CustomLintResolver resolver,
-    final ErrorReporter reporter,
-    final CustomLintContext context,
-  ) {
-    context.registry.addInstanceCreationExpression((final node) {
-      // Skip test files.
-      if (isTestFile(resolver.path)) {
-        return;
-      }
-
-      final type = node.staticType;
-      if (type == null) {
-        return;
-      }
-      if (!printSinkChecker.isExactlyType(type)) {
-        return;
-      }
-
-      reporter.atNode(node, _code);
-    });
-  }
+  DiagnosticCode get diagnosticCode => code;
 
   @override
-  List<Fix> getFixes() => [_PrintSinkFix()];
+  void registerNodeProcessors(
+    final RuleVisitorRegistry registry,
+    final RuleContext context,
+  ) {
+    final path = context.definingUnit.file.path;
+    if (isTestFile(path) || isInternalLogdSrcFile(path)) {
+      return;
+    }
+    registry.addInstanceCreationExpression(this, _Visitor(this));
+  }
 }
 
-class _PrintSinkFix extends DartFix {
-  @override
-  void run(
-    final CustomLintResolver resolver,
-    final ChangeReporter reporter,
-    final CustomLintContext context,
-    final AnalysisError analysisError,
-    final List<AnalysisError> others,
-  ) {
-    context.registry.addInstanceCreationExpression((final node) {
-      if (!analysisError.sourceRange.intersects(node.sourceRange)) {
-        return;
-      }
-      final type = node.staticType;
-      if (type == null) {
-        return;
-      }
-      if (!printSinkChecker.isExactlyType(type)) {
-        return;
-      }
+final class _Visitor extends SimpleAstVisitor<void> {
+  _Visitor(this.rule);
 
-      reporter
-          .createChangeBuilder(
-        message: "Replace with 'ConsoleSink()'",
-        priority: 80,
-      )
-          .addDartFileEdit((final builder) {
-        builder.addSimpleReplacement(node.sourceRange, 'ConsoleSink()');
-      });
+  final AvoidPrintSinkInProduction rule;
+
+  @override
+  void visitInstanceCreationExpression(final InstanceCreationExpression node) {
+    final type = node.staticType;
+    if (type == null || !printSinkChecker.isExactlyType(type)) {
+      return;
+    }
+    rule.reportAtNode(node);
+  }
+}
+
+/// Quick-fix replacing `PrintSink()` with `ConsoleSink()`.
+final class PrintSinkFix extends ResolvedCorrectionProducer {
+  /// Creates a [PrintSinkFix] correction producer.
+  PrintSinkFix({required super.context});
+
+  static const _fixKind = FixKind(
+    'logd.fix.replacePrintSink',
+    DartFixKindPriority.standard,
+    "Replace with 'ConsoleSink()'",
+  );
+
+  @override
+  CorrectionApplicability get applicability =>
+      CorrectionApplicability.acrossSingleFile;
+
+  @override
+  FixKind get fixKind => _fixKind;
+
+  @override
+  Future<void> compute(final ChangeBuilder builder) async {
+    final creation = node.thisOrAncestorOfType<InstanceCreationExpression>();
+    if (creation == null) {
+      return;
+    }
+    final type = creation.staticType;
+    if (type == null || !printSinkChecker.isExactlyType(type)) {
+      return;
+    }
+
+    final prefix = creation.constructorName.type.importPrefix?.name;
+    final ctorPrefix = prefix == null ? '' : '$prefix.';
+    final constKeyword = creation.keyword?.lexeme == 'const' ? 'const ' : '';
+
+    await builder.addDartFileEdit(file, (final fileBuilder) {
+      fileBuilder.addSimpleReplacement(
+        SourceRange(creation.offset, creation.length),
+        '$constKeyword${ctorPrefix}ConsoleSink()',
+      );
     });
   }
 }

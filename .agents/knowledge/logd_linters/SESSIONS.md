@@ -4,6 +4,29 @@
 
 ---
 
+## 2026-12-04 | v0.2.0 | Native `analysis_server_plugin` Migration, Rule Hardening & Complete 18-Rule Showcase
+
+### What We Did
+- Migrated all 18 rules (`AnalysisRule`) and 12 quick-fixes (`ResolvedCorrectionProducer`) from `custom_lint_builder` to native `analysis_server_plugin` (`lib/main.dart` exporting `final plugin = LogdLintersPlugin();`), wired root `analysis_options.yaml`, and documented ADR-014 & ADR-015.
+- Expanded `logd_handler_missing_dispose` to cover all 15 stateful core/satellite handlers and sinks (including `HtmlFileSink`), and added Group C/E rules (`logd_unawaited_log_context`, `logd_missing_serializer_registration`, `logd_dio_empty_redaction`, `logd_toon_invalid_config`, `logd_avoid_deprecated_satellite_api`).
+- Built an `OverlayResourceProvider` re-analysis test suite in `packages/logd_linters/test/linter_rules_test.dart` (`31/31` tests passing) validating zero unexpected compile errors and diagnostic resolution across patched fix outputs.
+- Removed `exclude: [example/**]` from `packages/logd_linters/analysis_options.yaml`, wired `example/lib/` to showcase all 18 rules natively in IDEs and CI, and added CI `Native Analyzer Plugin Check` + `dart analyze lib test`.
+
+### Bugs Hit
+1. **Dart 3.10.0 (`analyzer 12.x`) vs `analyzer 13+` AST Break**: Using `NamedArgument` / `.argumentExpression` failed on CI's `packages/logd (min SDK 3.10.0)` job.
+   - **Fix**: Widened `analyzer: '>=12.0.0 <15.0.0'` and introduced token/entity helpers `namedArg` and `argumentExpression` in `ast_helpers.dart`.
+2. **IDE `example/` Silence & `lib/src/` Blind Spot**: `exclude: [example/**]` suppressed Android Studio diagnostics locally, and `isLibrarySrcFile` skipped consumer `lib/src/` directories.
+   - **Fix**: Removed `example/**` exclusion (scoping CI static analysis for `logd_linters` to `lib test`) and replaced consumer-skipping checks with `isInternalLogdSrcFile` (`/logd/lib/src/`).
+3. **False Positives on IR Node Cascades & Test Fixtures**: Broadening `DocumentRetainedAcrossCycles` initially flagged `SectionNode..summary = header` in `json_formatter.dart` / `html_encoder_enhanced_test.dart` and `setUp(() { doc = ...; })` in tests.
+   - **Fix**: Exempted field assignments whose field owner is `LogNode`/`LogDocument` and `setUp`/`test` lifecycle callbacks in `_test.dart` files.
+4. **Rule/Fix Edge Cases & Cross-SDK Test Errors**: Fixed unprefixed `stdout.terminalColumns` (`PrefixedIdentifier`), `PrintSinkFix` `const`/prefix preservation, `applyImmutableClassFix` `library;` directive ordering, `RemoveDuplicateMetadataFix` sibling preservation, `WrapInTryFinallyFix` comment/factory preservation, `AwaitLogContextFix` sync-to-`async` support, and Dart 3.14.2 wording differences for `callCount++` after `final`.
+
+### Decisions Explicitly Deferred (`v0.3.0`)
+- Quick-fixes for `logd_missing_serializer_registration`, `logd_checkout_without_release`, `logd_toon_invalid_config`, and `SqliteHandler.queryLogs`.
+- Core `v0.10.x` rules (`FileRotation.needsRotation`, `ColorDecorator`, `allowSgr` / `LogTag.raw` security warnings, deep collection mutability, missing `Logger.flush()` in CLI `main()`).
+
+---
+
 ## 2026-07-09 | v0.1.2 | Implemented 4 Quick-Fixes and Version Bump
 
 ### What We Did

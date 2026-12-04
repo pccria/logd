@@ -2,15 +2,24 @@
 // Use of this source code is governed by a BSD-3-Clause license that can be
 // found in the LICENSE file.
 
-// ignore_for_file: comment_references, deprecated_member_use
+// ignore_for_file: comment_references
 
 /// Rule C2 — `logd_logtag_use_bitmask`.
 library;
 
+import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
+import 'package:analysis_server_plugin/edit/dart/dart_fix_kind_priority.dart';
+import 'package:analyzer/analysis_rule/analysis_rule.dart';
+import 'package:analyzer/analysis_rule/rule_context.dart';
+import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/error/error.dart' hide LintCode;
-import 'package:analyzer/error/listener.dart';
-import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/error/error.dart';
+import 'package:analyzer/source/source_range.dart';
+import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
+import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
+
+import '../../utils/type_checkers.dart';
 
 /// **C2** — Fires when a `LogTag` constant is compared using `==` or `!=`
 /// instead of a bitwise `&` check.
@@ -30,109 +39,161 @@ import 'package:custom_lint_builder/custom_lint_builder.dart';
 /// if (entry.tags & LogTag.error != 0) { ... }     // ✓ bitmask check
 /// if (entry.tags & LogTag.timestamp == 0) { ... }  // ✓ bitmask absence
 /// ```
-class LogtagUseBitmask extends DartLintRule {
-  const LogtagUseBitmask() : super(code: _code);
+final class LogtagUseBitmask extends AnalysisRule {
+  /// Creates a [LogtagUseBitmask] rule.
+  LogtagUseBitmask()
+    : super(
+        name: code.lowerCaseName,
+        description:
+            'Require bitwise & checks instead of == or != on LogTag '
+            'bitmask constants.',
+      );
 
-  static const LintCode _code = LintCode(
-    name: 'logd_logtag_use_bitmask',
-    problemMessage:
-        'LogTag values are int bitmasks. Use bitwise & instead of == or != '
+  /// Diagnostic code reported by [LogtagUseBitmask].
+  static const LintCode code = LintCode(
+    'logd_logtag_use_bitmask',
+    'LogTag values are int bitmasks. Use bitwise & instead of == or != '
         'to avoid false negatives with compound tags.',
     correctionMessage:
         "Replace 'tags == LogTag.x' with 'tags & LogTag.x != 0'.",
-    errorSeverity: ErrorSeverity.WARNING,
+    severity: DiagnosticSeverity.WARNING,
   );
 
   @override
-  void run(
-    final CustomLintResolver resolver,
-    final ErrorReporter reporter,
-    final CustomLintContext context,
-  ) {
-    context.registry.addBinaryExpression((final node) {
-      final op = node.operator.type.lexeme;
-      if (op != '==' && op != '!=') {
-        return;
-      }
+  DiagnosticCode get diagnosticCode => code;
 
-      if (_referencesLogTag(node.leftOperand) ||
-          _referencesLogTag(node.rightOperand)) {
-        reporter.atNode(node, _code);
-      }
-    });
+  @override
+  void registerNodeProcessors(
+    final RuleVisitorRegistry registry,
+    final RuleContext context,
+  ) {
+    registry.addBinaryExpression(this, _Visitor(this));
+  }
+}
+
+final class _Visitor extends SimpleAstVisitor<void> {
+  _Visitor(this.rule);
+
+  final LogtagUseBitmask rule;
+
+  @override
+  void visitBinaryExpression(final BinaryExpression node) {
+    final op = node.operator.type.lexeme;
+    if (op != '==' && op != '!=') {
+      return;
+    }
+
+    if (_referencesLogTag(node.leftOperand) ||
+        _referencesLogTag(node.rightOperand)) {
+      rule.reportAtNode(node);
+    }
   }
 
   bool _referencesLogTag(final Expression expr) {
-    if (expr is! PrefixedIdentifier && expr is! PropertyAccess) {
-      return false;
-    }
-    final type = expr.staticType;
-    if (type == null) {
-      return false;
-    }
-    // LogTag constants are ints on the LogTag class. Check the enclosing
-    // element name rather than the type (which is just int).
     if (expr is PrefixedIdentifier) {
-      return expr.prefix.name == 'LogTag';
+      if (expr.prefix.name != 'LogTag' || expr.identifier.name == 'none') {
+        return false;
+      }
+      final el = expr.prefix.element;
+      return el == null || isFromPackage(el, 'logd');
     }
     if (expr is PropertyAccess) {
       final target = expr.target;
-      if (target is SimpleIdentifier) {
-        return target.name == 'LogTag';
+      final isLogTagTarget = switch (target) {
+        SimpleIdentifier() => target.name == 'LogTag',
+        PrefixedIdentifier() => target.identifier.name == 'LogTag',
+        _ => false,
+      };
+      if (isLogTagTarget && expr.propertyName.name != 'none') {
+        final el = switch (target) {
+          SimpleIdentifier() => target.element,
+          PrefixedIdentifier() => target.identifier.element,
+          _ => null,
+        };
+        return el == null || isFromPackage(el, 'logd');
       }
     }
     return false;
   }
-
-  @override
-  List<Fix> getFixes() => [_BitmaskFix()];
 }
 
-class _BitmaskFix extends DartFix {
+/// Quick-fix converting `tags == LogTag.x` / `tags != LogTag.x` into bitwise
+/// `&` checks.
+final class BitmaskFix extends ResolvedCorrectionProducer {
+  /// Creates a [BitmaskFix] correction producer.
+  BitmaskFix({required super.context});
+
+  static const _fixKind = FixKind(
+    'logd.fix.useBitmaskCheck',
+    DartFixKindPriority.standard,
+    'Use bitwise & check',
+  );
+
   @override
-  void run(
-    final CustomLintResolver resolver,
-    final ChangeReporter reporter,
-    final CustomLintContext context,
-    final AnalysisError analysisError,
-    final List<AnalysisError> others,
-  ) {
-    context.registry.addBinaryExpression((final node) {
-      if (!analysisError.sourceRange.intersects(node.sourceRange)) {
-        return;
-      }
+  CorrectionApplicability get applicability =>
+      CorrectionApplicability.acrossSingleFile;
 
-      final op = node.operator.type.lexeme;
-      if (op != '==' && op != '!=') {
-        return;
-      }
+  @override
+  FixKind get fixKind => _fixKind;
 
-      // Determine which operand is the LogTag reference.
-      Expression tagExpr;
-      Expression tagsExpr;
-      if (_isLogTagRef(node.rightOperand)) {
-        tagExpr = node.rightOperand;
-        tagsExpr = node.leftOperand;
-      } else if (_isLogTagRef(node.leftOperand)) {
-        tagExpr = node.leftOperand;
-        tagsExpr = node.rightOperand;
-      } else {
-        return;
-      }
+  @override
+  Future<void> compute(final ChangeBuilder builder) async {
+    final binary = node.thisOrAncestorOfType<BinaryExpression>();
+    if (binary == null) {
+      return;
+    }
 
-      final resultOp = op == '==' ? '!= 0' : '== 0';
-      final replacement =
-          '${tagsExpr.toSource()} & ${tagExpr.toSource()} $resultOp';
+    final op = binary.operator.type.lexeme;
+    if (op != '==' && op != '!=') {
+      return;
+    }
 
-      reporter
-          .createChangeBuilder(
-        message: 'Use bitwise & check',
-        priority: 80,
-      )
-          .addDartFileEdit((final builder) {
-        builder.addSimpleReplacement(node.sourceRange, replacement);
-      });
+    final Expression tagExpr;
+    final Expression tagsExpr;
+    if (_isLogTagRef(binary.rightOperand)) {
+      tagExpr = binary.rightOperand;
+      tagsExpr = binary.leftOperand;
+    } else if (_isLogTagRef(binary.leftOperand)) {
+      tagExpr = binary.leftOperand;
+      tagsExpr = binary.rightOperand;
+    } else {
+      return;
+    }
+
+    final resultOp = op == '==' ? '!= 0' : '== 0';
+    final leftSource = _formatBitwiseOperand(tagsExpr);
+    final replacement = '$leftSource & ${tagExpr.toSource()} $resultOp';
+
+    await builder.addDartFileEdit(file, (final fileBuilder) {
+      fileBuilder.addSimpleReplacement(
+        SourceRange(binary.offset, binary.length),
+        replacement,
+      );
     });
+  }
+
+  String _formatBitwiseOperand(final Expression expr) {
+    final source = expr.toSource();
+    final needsParens = switch (expr) {
+      ConditionalExpression() => true,
+      CascadeExpression() => true,
+      AsExpression() => true,
+      IsExpression() => true,
+      BinaryExpression() => !const {
+        '*',
+        '/',
+        '~/',
+        '%',
+        '+',
+        '-',
+        '<<',
+        '>>',
+        '>>>',
+        '&',
+      }.contains(expr.operator.type.lexeme),
+      _ => false,
+    };
+    return needsParens ? '($source)' : source;
   }
 
   bool _isLogTagRef(final Expression expr) {
@@ -141,7 +202,11 @@ class _BitmaskFix extends DartFix {
     }
     if (expr is PropertyAccess) {
       final t = expr.target;
-      return t is SimpleIdentifier && t.name == 'LogTag';
+      return switch (t) {
+        SimpleIdentifier() => t.name == 'LogTag',
+        PrefixedIdentifier() => t.identifier.name == 'LogTag',
+        _ => false,
+      };
     }
     return false;
   }

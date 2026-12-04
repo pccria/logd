@@ -2,15 +2,17 @@
 // Use of this source code is governed by a BSD-3-Clause license that can be
 // found in the LICENSE file.
 
-// ignore_for_file: comment_references, deprecated_member_use
+// ignore_for_file: comment_references
 
 /// Rule D1 — `logd_freeze_on_unconfigured_logger`.
 library;
 
+import 'package:analyzer/analysis_rule/analysis_rule.dart';
+import 'package:analyzer/analysis_rule/rule_context.dart';
+import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/error/error.dart' hide LintCode;
-import 'package:analyzer/error/listener.dart';
-import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/error/error.dart';
 
 import '../../utils/ast_helpers.dart';
 
@@ -37,86 +39,99 @@ import '../../utils/ast_helpers.dart';
 /// > **Note**: This rule uses a simple single-statement cascade pattern
 /// > detector. It will not catch multi-statement ghost-freeze sequences where
 /// > `get` and `freezeInheritance` are on separate lines without configure in
-/// > between. That analysis is deferred to v2.
-class FreezeOnUnconfiguredLogger extends DartLintRule {
-  const FreezeOnUnconfiguredLogger() : super(code: _code);
+/// > between.
+final class FreezeOnUnconfiguredLogger extends AnalysisRule {
+  /// Creates a [FreezeOnUnconfiguredLogger] rule.
+  FreezeOnUnconfiguredLogger()
+    : super(
+        name: code.lowerCaseName,
+        description:
+            'Flag calling freezeInheritance() directly on an unconfigured '
+            'Logger.get(name) ghost node.',
+      );
 
-  static const LintCode _code = LintCode(
-    name: 'logd_freeze_on_unconfigured_logger',
-    problemMessage:
-        'freezeInheritance() called on a Logger that has never been '
+  /// Diagnostic code reported by [FreezeOnUnconfiguredLogger].
+  static const LintCode code = LintCode(
+    'logd_freeze_on_unconfigured_logger',
+    'freezeInheritance() called on a Logger that has never been '
         'configured. This creates a ghost node that misrepresents the '
         'hierarchy in exportHierarchy() and printHierarchy().',
     correctionMessage:
         'Call Logger.configure(name, ...) before freezeInheritance(), '
-        'or use the InternalLogger.warning to audit ghost nodes.',
-    errorSeverity: ErrorSeverity.WARNING,
+        'or use InternalLogger.warning to audit ghost nodes.',
+    severity: DiagnosticSeverity.WARNING,
   );
 
   @override
-  void run(
-    final CustomLintResolver resolver,
-    final ErrorReporter reporter,
-    final CustomLintContext context,
+  DiagnosticCode get diagnosticCode => code;
+
+  @override
+  void registerNodeProcessors(
+    final RuleVisitorRegistry registry,
+    final RuleContext context,
   ) {
-    context.registry.addMethodInvocation((final node) {
-      if (node.methodName.name != 'freezeInheritance') {
-        return;
-      }
+    registry.addMethodInvocation(this, _Visitor(this));
+  }
+}
 
-      // Check if the target is a direct Logger.get(...) call.
-      final target = node.target;
-      if (target is! MethodInvocation) {
-        return;
-      }
-      if (!isStaticCall(target, 'Logger', 'get')) {
-        return;
-      }
+final class _Visitor extends SimpleAstVisitor<void> {
+  _Visitor(this.rule);
 
-      // Check if there is an intervening Logger.configure() in the same block.
-      final block = node.thisOrAncestorOfType<Block>();
-      final statement = node.thisOrAncestorOfType<Statement>();
-      if (block != null && statement != null) {
-        final index = block.statements.indexOf(statement);
-        if (index > 0) {
-          final loggerNameExpr = target.argumentList.arguments.isNotEmpty
-              ? target.argumentList.arguments.first
-              : null;
-          if (loggerNameExpr != null) {
-            bool hasConfigure = false;
-            for (var i = 0; i < index; i++) {
-              if (_isConfigureForLogger(block.statements[i], loggerNameExpr)) {
-                hasConfigure = true;
-                break;
-              }
-            }
-            if (hasConfigure) {
-              return; // Configured first, so this is valid.
+  final FreezeOnUnconfiguredLogger rule;
+
+  @override
+  void visitMethodInvocation(final MethodInvocation node) {
+    if (node.methodName.name != 'freezeInheritance') {
+      return;
+    }
+
+    final target = node.target;
+    if (target is! MethodInvocation || !isStaticCall(target, 'Logger', 'get')) {
+      return;
+    }
+
+    final block = node.thisOrAncestorOfType<Block>();
+    final statement = node.thisOrAncestorOfType<Statement>();
+    if (block != null && statement != null) {
+      final index = block.statements.indexOf(statement);
+      if (index > 0) {
+        final args = target.argumentList.arguments;
+        final loggerNameExpr = args.isNotEmpty
+            ? argumentExpression(args.first)
+            : null;
+        if (loggerNameExpr != null) {
+          for (var i = 0; i < index; i++) {
+            if (_isConfigureForLogger(block.statements[i], loggerNameExpr)) {
+              return;
             }
           }
         }
       }
+    }
 
-      reporter.atNode(node, _code);
-    });
+    rule.reportAtNode(node);
   }
 
   bool _isConfigureForLogger(
-      final Statement stmt, final Expression loggerNameExpr) {
+    final Statement stmt,
+    final Expression loggerNameExpr,
+  ) {
     if (stmt is! ExpressionStatement) {
       return false;
     }
     final expr = stmt.expression;
-    if (expr is! MethodInvocation) {
+    if (expr is! MethodInvocation ||
+        !isStaticCall(expr, 'Logger', 'configure')) {
       return false;
     }
-    if (!isStaticCall(expr, 'Logger', 'configure')) {
+    final args = expr.argumentList.arguments;
+    if (args.isEmpty) {
       return false;
     }
-    if (expr.argumentList.arguments.isEmpty) {
+    final configLoggerName = argumentExpression(args.first);
+    if (configLoggerName == null) {
       return false;
     }
-    final configLoggerName = expr.argumentList.arguments.first;
     if (loggerNameExpr is SimpleStringLiteral &&
         configLoggerName is SimpleStringLiteral) {
       return loggerNameExpr.value == configLoggerName.value;

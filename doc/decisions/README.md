@@ -15,4 +15,5 @@ This directory contains the ADRs for logd:
 - [ADR-011: W3C Distributed Tracing, Bandwidth Profiling, and Zero-Buffering Stream Telemetry in Dio Interceptor](adr-011-dio-distributed-tracing-and-stream-telemetry.md)
 - [ADR-012: Bidirectional TOON Parsing, Invariant LLM Prompt Budgeting, and Zero-Copy Analytical SQL Bridge](adr-012-toon-bidirectional-decoding-and-llm-budgeting.md)
 - [ADR-013: Multi-Dialect Markdown Encoding, Compact Table Formatting, and CI/CD Step Summary Aggregation](adr-013-markdown-ci-summaries-and-dialects.md)
+- [ADR-014: Satellite Lint Coverage, Scoped AST Lifecycle Analysis, and CI Verification](adr-014-linters-satellite-coverage-and-ci-verification.md)
 

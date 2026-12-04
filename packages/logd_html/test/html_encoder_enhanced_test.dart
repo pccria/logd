@@ -1,3 +1,4 @@
+// ignore_for_file: logd_linters/logd_checkout_without_release
 import 'package:logd/logd.dart';
 import 'package:logd_html/logd_html.dart';
 import 'package:test/test.dart';

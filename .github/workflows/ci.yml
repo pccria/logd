@@ -69,6 +69,8 @@ jobs:
           cd ${{ matrix.package }}
           if [ "${{ matrix.flutter }}" = "true" ]; then
             flutter analyze
+          elif [ "${{ matrix.package }}" = "packages/logd_linters" ]; then
+            dart analyze lib test
           else
             dart analyze
           fi
@@ -87,6 +89,19 @@ jobs:
       - name: Compile stub parity test for web
         if: matrix.package == 'packages/logd'
         run: dart compile js packages/logd/test/handler/sink/file_sink_stub_parity_test.dart -o /tmp/parity.js
+
+      - name: Native Analyzer Plugin Check
+        if: matrix.package == 'packages/logd_linters'
+        run: |
+          cd packages/logd_linters/example
+          dart pub get
+          output=$(dart analyze 2>&1 || true)
+          echo "$output"
+          echo "$output" | grep -q "logd_document_retained_across_cycles"
+          echo "$output" | grep -q "logd_missing_release_in_engine"
+          echo "$output" | grep -q "logd_handler_missing_engine"
+          cd ..
+          dart doc --dry-run
 
   flutter-consumer:
     name: Flutter Consumer Probe

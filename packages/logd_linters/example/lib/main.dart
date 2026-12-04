@@ -8,10 +8,7 @@ void main() async {
   // Configured pipeline conforming to all logd_linters static analysis rules
   final handler = ConsoleHandler();
 
-  Logger.configure(
-    'global',
-    handlers: [handler],
-  );
+  Logger.configure('global', handlers: [handler]);
 
   final logger = Logger.get('app.service');
   logger.info('Clean, lint-validated pipeline initialized successfully.');

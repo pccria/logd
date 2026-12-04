@@ -1,11 +1,11 @@
 # logd Product — Status
-> Current as of: v0.10.8 (core) / logd_network v0.3.0 / logd_dio v0.2.0 / logd_toon v0.2.0 / logd_markdown v0.2.0 | Updated: 2026-11-25
+> Current as of: v0.10.8 (core) / all 7 satellites matured (`v0.2.0`–`v0.3.0`) | Updated: 2026-12-04
 
 ---
 
 ## Active Product Focus
 
-v0.10.8 released. Satellite maturation wave complete across all 6 runtime satellites: `logd_html` v0.2.0, `logd_sqlite` v0.2.0, `logd_network` v0.3.0, `logd_dio` v0.2.0, `logd_toon` v0.2.0, and `logd_markdown` v0.2.0 (CI step summaries, table digest mode, multi-dialect support, ADR-013). Next: v0.11.0 satellite telemetry expansion and multi-isolate context propagation.
+v0.10.8 released. All 6 runtime satellites (`logd_html` v0.2.0, `logd_sqlite` v0.2.0, `logd_network` v0.3.0, `logd_dio` v0.2.0, `logd_toon` v0.2.0, `logd_markdown` v0.2.0) are released, and `logd_linters` v0.2.0 is ready on native `analysis_server_plugin` with 18 rules, 12 IDE quick-fixes, `OverlayResourceProvider` re-analysis tests, a full 18-rule `example/` suite, ADR-014, and ADR-015. Next: publish `logd_linters` v0.2.0 and advance v0.11.0 satellite telemetry expansion.
 
 ---
 
@@ -33,7 +33,8 @@ v0.10.8 released. Satellite maturation wave complete across all 6 runtime satell
 | **v0.3.0 (logd_network Maturation)** | Dual memory budgeting, atomic headroom pre-validation, decorrelated jitter, zero-copy streaming, and ADR-010 | ✅ Released |
 | **v0.2.0 (logd_dio Maturation)** | W3C TraceContext Level 1, bandwidth profiling, zero-buffering stream telemetry, pluggable serializers, status elevation, ADR-011 | ✅ Released |
 | **v0.2.0 (logd_toon Maturation)** | Bidirectional decoding, typed records, schema representation, LLM token budgeting, DuckDB SQL bridge, ADR-012 | ✅ Released |
-| **v0.2.0 (logd_markdown Maturation)** | `GitHubStepSummaryHandler`, `MarkdownTableFormatter`, `MarkdownDialect` (`gfm`/`commonmark`/`gitlab`), safe JSON `MapNode`, ADR-013 | ✅ Implemented |
+| **v0.2.0 (logd_markdown Maturation)** | `GitHubStepSummaryHandler`, `MarkdownTableFormatter`, `MarkdownDialect` (`gfm`/`commonmark`/`gitlab`), safe JSON `MapNode`, ADR-013 | ✅ Released |
+| **v0.2.0 (logd_linters Maturation)** | Native `analysis_server_plugin`, cross-version `analyzer` 12–14 AST helpers, 18 rules & 12 fixes (including `HtmlFileSink`), overlay re-analysis tests, live `example/` showcase, ADR-014 & ADR-015 | ✅ Ready (PR `#113`) |
 | **v0.11.0 (Satellite Telemetry & API Freeze)** | Cross-isolate `LogContext.capture`, OpenTelemetry trace ID in core, hard removal of `needsRotation` | 🔲 Next |
 | **v0.12.0 (Native Phase 2)** | SIMD-accelerated colorization, vectorized layout, zero-copy pointer transfer | 🔲 Queued |
 | **v1.0.0 (API Freeze & Stability)** | Full stability declaration, breaking-change policy lock, deprecation guides | 🔲 Future |

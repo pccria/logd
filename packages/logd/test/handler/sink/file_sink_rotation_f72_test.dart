@@ -1,3 +1,4 @@
+// ignore_for_file: logd_linters/logd_handler_missing_dispose
 import 'dart:async';
 import 'dart:io';
 

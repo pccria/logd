@@ -23,7 +23,7 @@ The physical layer. Logic for terminal width calculations, word-wrapping, and AN
 The resilience records. Analysis of [Memory Management Strategies](performance/mm_strategies.md), [Pressure Thresholds](performance/pressure_thresholds.md), and the [Arena](performance/mm_strategies.md).
 
 ### [Meta](meta/resonance.md)
-The creation protocol. [Agentic Resonance](meta/resonance.md) and rules for the "Creation Comfort" environment.
+The creation protocol. [Agentic Resonance](meta/resonance.md), [Linter Rules & Static Invariant Enforcement](meta/linter_invariants.md), and rules for the "Creation Comfort" environment.
 
 ### [Archive](archive/)
 Historical ledger. [Architectural Decision Records (ADRs)](archive/) providing context for our evolution (e.g., [Strategic Simplification](archive/003-strategic-simplification.md)).

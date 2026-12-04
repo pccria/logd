@@ -1,128 +1,92 @@
 # logd Linters — Architecture
-> Stable reference. Implementation patterns and invariants for writing and testing custom lint rules.
+> Stable reference. Implementation patterns and invariants for writing and testing native `analysis_server_plugin` lint rules.
 > Update only when a structural pattern is permanently resolved.
 
 ---
 
-## Rule Groups (Mirrors logd Core Boundaries)
+## Rule Groups (Mirrors logd Core & Satellite Boundaries)
 
 ```
 Group A — Arena & Lifecycle     → Prevents memory leaks and stale document reads
 Group B — Purity & Boundaries   → Enforces Semantic vs Physical layer decoupling
-Group C — Consumer Usage        → Prevents misconfigured engine and metadata patterns
+Group C — Consumer Usage        → Prevents engine, buffer, dispose, Zone, & metadata bugs
 Group D — Inheritance Config    → Prevents ghost logger nodes and config pollution
+Group E — Satellites & Security → Enforces Dio redaction, TOON config, & API migrations
 ```
 
 ---
 
-## AST Visitor Patterns
+## AST & Fix Patterns (`packages/logd_linters/lib/src/utils/`)
 
-### Lexical Scope Stack (for lifecycle rules)
+### 1. Cross-Version Argument Extraction (`ast_helpers.dart`)
+`analyzer` 12 (Dart 3.10.0) and `analyzer` 13+ represent named arguments differently (`NamedExpression` vs `NamedArgument`).
 
-Rules like `logd_checkout_without_release` require matching checkout calls to release calls. A naive flat visitor causes false positives in nested closures/blocks.
+**Pattern:** Always use `namedArg(argumentList, 'name')` and `argumentExpression(arg)`, which inspect `beginToken` and child entities to work uniformly across `analyzer >=12.0.0 <15.0.0`.
 
-**Solution:** Custom `RecursiveAstVisitor` managing a `List<Map<String, MethodInvocation>>` scope stack.
-- `visitBlockFunctionBody` / `visitExpressionFunctionBody` → push new scope
-- Checkout calls register to the innermost scope
-- `release` / `releaseRecursive` calls look inward-outward to remove registrations
-- Exiting a function body pops the scope and reports any remaining unreleased checkouts
+### 2. Shared Package Type Matching (`type_checkers.dart`)
+**Pattern:** Use `PackageTypeChecker` (`isExactly`, `isAssignableFrom`, `isSuperOf`) checking `element.library?.uri` for both `package:<name>/...` and local monorepo `file:.../packages/<name>/lib/` URIs without runtime dependencies on `logd` satellites (beyond workspace `dev_dependencies`).
 
-### LHS Assignment Resolution (analyzer 8.x gotcha)
+### 3. Lexical Scope Stack (`UnconsumedVariableVisitor` & `CheckoutWithoutRelease`)
+Rules like `logd_handler_missing_dispose`, `logd_log_buffer_not_sunk`, and `logd_checkout_without_release` push/pop `Map<String, AstNode>` per `BlockFunctionBody` / `ExpressionFunctionBody` using `try/finally`, clearing variables on consume calls (`dispose()`, `sink()`, `release()`, `releaseRecursive()`), cascade initializers (`..releaseRecursive()`), `Logger.shutdown()`, and `return` ownership transfers.
 
-Simple identifiers on the left side of assignments do not resolve `element` directly — it returns `null`.
+### 4. Statement & Import-Safe Quick-Fixes
+- **`insertConsumeCall`**: Inserts statements before trailing `return`/`throw`/`rethrow` expressions (or before enclosing `}`) using `lineInfo` indentation.
+- **`applyImmutableClassFix`**: Uses `fileBuilder.importLibraryElement(Uri.parse('package:meta/meta.dart'))` so `library;` directives and existing import prefixes (`@meta.immutable`) are respected cleanly.
+- **`RemoveDuplicateMetadataFix`**: Tracks raw `SetOrMapLiteral.elements` indices so intervening non-`LogMetadata` expressions and comments are never removed.
 
-**Solution:** `node.writeElement ?? left.element`. Then resolve `PropertyAccessorElement` to its variable via `element.variable` to detect field-level document retention (`_lastDoc = document`).
-
-### Intervening Statement Matching (for `logd_freeze_on_unconfigured_logger`)
-
-To distinguish a correctly configured freeze from a ghost-logger freeze:
-- Access the enclosing block statement chain
-- Walk back through all preceding statements in the same block
-- Check if any is a static invocation of `Logger.configure(name, ...)` where `name` matches the logger being frozen
+### 5. LHS Assignment Resolution
+**Pattern:** `node.writeElement ?? left.element` across `SimpleIdentifier`, `PropertyAccess` (`this._field`), and `PrefixedIdentifier` (`Cache.field`), unwrapping `PropertyAccessorElement.variable`. Exempt `LogNode`/`LogDocument` field writes (IR tree construction) and `package:test` lifecycle closures (`setUp`/`test`/`group`).
 
 ---
 
-## Integration Testing Harness
+## Integration & Re-Analysis Testing Harness
 
-Standard `dart test` does not execute custom_lint logic. Rule verification requires a dedicated consumer package at `packages/logd_linters/example/`.
+All 18 `AnalysisRule` implementations and 12 `ResolvedCorrectionProducer` quick-fixes are verified programmatically in `packages/logd_linters/test/linter_rules_test.dart`:
+- Uses `AnalysisContextCollection` backed by `OverlayResourceProvider(PhysicalResourceProvider.INSTANCE)`.
+- `verifyPatchedUnit` applies `Fix.change.edits`, re-parses and re-resolves the patched code in memory, asserts **zero unexpected compile errors**, and verifies target diagnostics clear cleanly.
+- Standalone package in `packages/logd_linters/example/` demonstrates live diagnostics across all 18 rules in Android Studio / VS Code and via `dart analyze`.
 
-### Setup
-```yaml
-# pubspec.yaml
-dev_dependencies:
-  custom_lint: ^0.8.1
-  logd_linters:
-    path: ../
-```
-```yaml
-# analysis_options.yaml
-analyzer:
-  plugins:
-    - custom_lint
-```
-
-### Writing Violation Tests
-Mark expected violations with a directive comment on the preceding line:
-```dart
-// expect_lint: logd_checkout_without_release
-final doc = factory.checkoutDocument(); // never released
-```
-
-### Running
+### Running Verification
 ```bash
-dart run custom_lint
+dart analyze --fatal-infos packages/logd_linters/lib packages/logd_linters/test
+dart test packages/logd_linters
+cd packages/logd_linters/example && dart pub get && dart analyze
 ```
 
 ---
 
 ## Publishing Checklist
 
-Packages must be published in order. Pub.dev forbids local path `dev_dependencies`.
+Packages must be published in dependency order (`logd` + satellites before external references in user `dev_dependencies`).
 
 ### Step 1 — Verify
 ```bash
-cd packages/logd_linters
-dart analyze .
-dart format --output=none --set-exit-if-changed .
-dart pub publish --dry-run
+dart format --output=none --set-exit-if-changed packages/logd_linters/lib packages/logd_linters/test
+dart analyze --fatal-infos packages/logd_linters/lib packages/logd_linters/test
+dart test packages/logd_linters
+cd packages/logd_linters && dart doc --dry-run
+cd packages/logd_linters/example && dart analyze
 ```
 
 ### Step 2 — Publish `logd_linters`
 ```bash
-dart pub publish
+cd packages/logd_linters && dart pub publish
 ```
 
-### Step 3 — Update `logd` core
-In `packages/logd/pubspec.yaml`:
-```diff
- logd_linters:
--  path: ../logd_linters
-+  ^0.1.0
+### Step 3 — Update `analysis_options.yaml` & `dev` → `master` PR
+```yaml
+plugins:
+  logd_linters: ^0.2.0
 ```
-Verify: `dart pub get && dart run custom_lint`
-
-### Step 4 — Branch & PR
 ```bash
-git push origin feat/logd-linters
-# Open PR: feat/logd-linters → dev
-# CI must pass before merge
-```
-
-### Step 5 — Release to master
-```bash
-git checkout dev && git pull
-dart pub publish --dry-run   # final check
-# Open PR: dev → master
-# After merge:
-git checkout master && git pull
-git tag -a v0.1.0 -m "Release logd_linters v0.1.0"
-git push origin v0.1.0
-dart pub publish
+git push origin dev
+gh pr create --base master
 ```
 
 ---
 
 ## Design Principles
 
-1. **Semantic vs Physical Boundary:** Formatters and decorators operate strictly on `LogDocument`. No rule should allow direct `stdout`/`stderr` interaction inside formatters/decorators.
-2. **Statelessness & Immutability:** Formatters and decorators must be `@immutable`. Under isolate-based logging, these instances are shared across worker isolates — mutable state creates data races.
+1. **Semantic vs Physical Boundary:** Formatters and decorators operate strictly on `LogDocument`. No rule allows direct `stdout`/`stderr` or `print()` calls inside formatters/decorators.
+2. **Statelessness & Immutability:** Formatters and decorators must be `@immutable`. Mutable state creates data races when instances are shared across worker isolates.
+3. **Compile-Safe Quick-Fixes:** Every `ResolvedCorrectionProducer` fix must preserve enclosing indentation, `const` / import prefixes, trailing expressions, and comments, producing valid Dart on re-analysis.

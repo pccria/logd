@@ -2,25 +2,29 @@
 // Use of this source code is governed by a BSD-3-Clause license that can be
 // found in the LICENSE file.
 
-// ignore_for_file: comment_references, deprecated_member_use
+// ignore_for_file: comment_references
 
 /// Rule B1 — `logd_formatter_performs_string_rendering`.
 library;
 
-import 'package:analyzer/error/error.dart' hide LintCode;
-import 'package:analyzer/error/listener.dart';
-import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:analyzer/analysis_rule/analysis_rule.dart';
+import 'package:analyzer/analysis_rule/rule_context.dart';
+import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
+import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/dart/element/element.dart';
+import 'package:analyzer/error/error.dart';
 
 import '../../utils/ast_helpers.dart';
 import '../../utils/type_checkers.dart';
 
 /// **B1** — Fires when a `dart:io` terminal API (`stdout.terminalColumns`,
-/// `stderr`, `stdout.write*`) is accessed inside a [LogFormatter] or
-/// [LogDecorator] implementation.
+/// `stderr`, `stdout.write*`) is accessed inside a `LogFormatter` or
+/// `LogDecorator` implementation.
 ///
-/// Formatters and decorators operate on the **Semantic IR** ([LogDocument]).
+/// Formatters and decorators operate on the **Semantic IR** (`LogDocument`).
 /// Terminal width calculations and direct I/O are the exclusive domain of
-/// [TerminalLayout] (Physical Layer). Mixing them breaks the architectural
+/// `TerminalLayout` (Physical Layer). Mixing them breaks the architectural
 /// boundary defined in `architectural-integrity.md` §1.
 ///
 /// ### Bad
@@ -40,19 +44,26 @@ import '../../utils/type_checkers.dart';
 ///   doc.text(e.message); // TerminalLayout handles wrapping
 /// }
 /// ```
-class FormatterPerformsStringRendering extends DartLintRule {
-  const FormatterPerformsStringRendering() : super(code: _code);
+final class FormatterPerformsStringRendering extends AnalysisRule {
+  /// Creates a [FormatterPerformsStringRendering] rule.
+  FormatterPerformsStringRendering()
+    : super(
+        name: code.lowerCaseName,
+        description:
+            'Disallow terminal I/O and physical width inspection inside '
+            'LogFormatter and LogDecorator classes.',
+      );
 
-  static const LintCode _code = LintCode(
-    name: 'logd_formatter_performs_string_rendering',
-    problemMessage:
-        'LogFormatter and LogDecorator must not access terminal I/O or '
+  /// Diagnostic code reported by [FormatterPerformsStringRendering].
+  static const LintCode code = LintCode(
+    'logd_formatter_performs_string_rendering',
+    'LogFormatter and LogDecorator must not access terminal I/O or '
         'perform physical layout (e.g. terminalColumns). '
         'Delegate wrapping to TerminalLayout.',
     correctionMessage:
         'Remove the terminal API access. Write semantic content to the '
         'LogDocument; TerminalLayout will handle physical rendering.',
-    errorSeverity: ErrorSeverity.WARNING,
+    severity: DiagnosticSeverity.WARNING,
   );
 
   /// Property / method names that represent physical rendering concerns.
@@ -63,62 +74,105 @@ class FormatterPerformsStringRendering extends DartLintRule {
     'supportsAnsiEscapes',
   };
 
-  /// dart:io member names that indicate direct console output.
+  /// `dart:io` member names that indicate direct console output.
   static const _ioOutputMethods = {'write', 'writeln', 'writeAll', 'add'};
 
   @override
-  void run(
-    final CustomLintResolver resolver,
-    final ErrorReporter reporter,
-    final CustomLintContext context,
+  DiagnosticCode get diagnosticCode => code;
+
+  @override
+  void registerNodeProcessors(
+    final RuleVisitorRegistry registry,
+    final RuleContext context,
   ) {
-    context.registry.addPropertyAccess((final node) {
-      if (!_terminalApis.contains(node.propertyName.name)) {
-        return;
-      }
-      final enclosing = enclosingClass(node);
-      if (enclosing == null) {
-        return;
-      }
-      final element = enclosing.declaredFragment?.element;
-      if (element == null) {
-        return;
-      }
-      if (_isFormatterOrDecorator(element)) {
-        reporter.atNode(node, _code);
-      }
-    });
+    final visitor = _Visitor(this);
+    registry
+      ..addPropertyAccess(this, visitor)
+      ..addPrefixedIdentifier(this, visitor)
+      ..addMethodInvocation(this, visitor);
+  }
+}
 
-    context.registry.addMethodInvocation((final node) {
-      if (!_ioOutputMethods.contains(node.methodName.name)) {
-        return;
-      }
-      final targetType = node.target?.staticType;
-      if (targetType == null) {
-        return;
-      }
+final class _Visitor extends SimpleAstVisitor<void> {
+  _Visitor(this.rule);
 
-      // Check if target is stdout/stderr (dart:io IOSink).
-      final targetName = targetType.getDisplayString();
-      if (!targetName.contains('IOSink') && !targetName.contains('Stdout')) {
-        return;
-      }
+  final FormatterPerformsStringRendering rule;
 
-      final enclosing = enclosingClass(node);
-      if (enclosing == null) {
-        return;
-      }
-      final element = enclosing.declaredFragment?.element;
-      if (element == null) {
-        return;
-      }
-      if (_isFormatterOrDecorator(element)) {
-        reporter.atNode(node, _code);
-      }
-    });
+  @override
+  void visitPropertyAccess(final PropertyAccess node) {
+    if (!FormatterPerformsStringRendering._terminalApis.contains(
+      node.propertyName.name,
+    )) {
+      return;
+    }
+    final targetType = node.realTarget.staticType;
+    if (targetType != null && !_isDartIoTerminalType(targetType.element)) {
+      return;
+    }
+    if (_isInsideFormatterOrDecorator(node)) {
+      rule.reportAtNode(node);
+    }
   }
 
-  bool _isFormatterOrDecorator(final classElement) =>
+  @override
+  void visitPrefixedIdentifier(final PrefixedIdentifier node) {
+    if (!FormatterPerformsStringRendering._terminalApis.contains(
+      node.identifier.name,
+    )) {
+      return;
+    }
+    final prefixType = node.prefix.staticType;
+    if (prefixType == null || !_isDartIoTerminalType(prefixType.element)) {
+      return;
+    }
+    if (_isInsideFormatterOrDecorator(node)) {
+      rule.reportAtNode(node);
+    }
+  }
+
+  @override
+  void visitMethodInvocation(final MethodInvocation node) {
+    if (node.methodName.name == 'print' && node.realTarget == null) {
+      final element = node.methodName.element;
+      if (element?.library?.uri.toString() == 'dart:core' &&
+          _isInsideFormatterOrDecorator(node)) {
+        rule.reportAtNode(node);
+      }
+      return;
+    }
+
+    if (!FormatterPerformsStringRendering._ioOutputMethods.contains(
+      node.methodName.name,
+    )) {
+      return;
+    }
+    final targetType = node.realTarget?.staticType;
+    if (targetType == null || !_isDartIoTerminalType(targetType.element)) {
+      return;
+    }
+    if (_isInsideFormatterOrDecorator(node)) {
+      rule.reportAtNode(node);
+    }
+  }
+
+  bool _isDartIoTerminalType(final Element? element) {
+    if (element == null || element.library?.uri.toString() != 'dart:io') {
+      return false;
+    }
+    final name = element.name;
+    return name == 'Stdout' || name == 'IOSink';
+  }
+
+  bool _isInsideFormatterOrDecorator(final AstNode node) {
+    final enclosing = enclosingClass(node);
+    final element = enclosing?.declaredFragment?.element;
+    if (element == null) {
+      return false;
+    }
+    return _isFormatterOrDecorator(element);
+  }
+
+  bool _isFormatterOrDecorator(final ClassElement classElement) =>
       logFormatterChecker.isAssignableFrom(classElement) ||
       logDecoratorChecker.isSuperOf(classElement);
 }
