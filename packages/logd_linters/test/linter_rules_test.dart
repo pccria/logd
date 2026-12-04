@@ -1089,6 +1089,41 @@ bool setup() {
     );
 
     test(
+      'HandlerMissingDispose flags HtmlFileSink without dispose() and fixes',
+      () async {
+        const path = 'test/rules/usage/handler_missing_dispose_test.dart';
+        const source = '''
+import 'package:logd_html/logd_html.dart';
+
+Future<void> writeHtml() async {
+  final sink = HtmlFileSink('logs/app.html');
+  sink.enabled;
+}
+''';
+        final rule = ruleByName('logd_handler_missing_dispose');
+        final patched = await withOverlay(path, source, (
+          final lib,
+          final unit,
+        ) async {
+          final diagnostics = runRule(rule, lib, unit);
+          expect(diagnostics.length, 1);
+          final fixes = await computePluginFixes(lib, unit, diagnostics.first);
+          final fix = fixes.firstWhere(
+            (final f) => f.kind.id == 'logd.fix.disposeHandler',
+          );
+          return _applySourceChanges(unit.content, fix);
+        });
+        expect(patched, contains('await sink.dispose();'));
+        await verifyPatchedUnit(
+          relativePath: path,
+          patchedContent: patched,
+          rule: rule,
+          expectedRemainingDiagnostics: 0,
+        );
+      },
+    );
+
+    test(
       'UnawaitedLogContext adds async and await on synchronous function bodies',
       () async {
         const path = 'test/rules/usage/unawaited_log_context_test.dart';

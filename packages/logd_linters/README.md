@@ -24,17 +24,7 @@ plugins:
 
 ### Recommended Profiles (`analysis_options.yaml`)
 
-All 18 rules across core `logd` and satellite packages are enabled by default. If you are building an application rather than custom `LogFormatter`, `LogDecorator`, or `LogEngine` extensions, you can optionally silence engine-author rules under `diagnostics:`:
-
-```yaml
-plugins:
-  logd_linters: ^0.2.0
-    # Or during local path development:
-    # path: ../logd_linters
-  # Disable specific diagnostics if not writing custom engines/formatters:
-```
-
-To configure individual rule toggles in `analysis_options.yaml`:
+All 18 rules across core `logd` and satellite packages are enabled by default. If you are building an application rather than custom `LogFormatter`, `LogDecorator`, or `LogEngine` extensions, you can disable engine-author diagnostics in `analysis_options.yaml`:
 
 ```yaml
 plugins:
@@ -179,7 +169,7 @@ High-throughput isolate sinks require `engine: ArenaEngine()` to bypass GC press
 Sets passed to metadata arguments should not contain duplicate items, which are silently discarded.
 
 #### 12. `logd_handler_missing_dispose` (Warning · Quick-Fix)
-Fires when `AsyncHandler` or any stateful core/satellite handler or sink (`FileSink`, `IsolateSink`, `NativeIsolateSink`, `SqliteHandler`, `SqliteSink`, `HttpSink`, `SocketSink`, `HttpServerSink`, `HttpDashboardHandler`, `ToonFileHandler`, `MarkdownFileHandler`, `GitHubStepSummaryHandler`, `HtmlFileHandler`) is instantiated in a local scope without calling `dispose()` or returning ownership.
+Fires when `AsyncHandler` or any stateful core/satellite handler or sink (`FileSink`, `IsolateSink`, `NativeIsolateSink`, `SqliteHandler`, `SqliteSink`, `HttpSink`, `SocketSink`, `HttpServerSink`, `HttpDashboardHandler`, `ToonFileHandler`, `MarkdownFileHandler`, `GitHubStepSummaryHandler`, `HtmlFileHandler`, `HtmlFileSink`) is instantiated in a local scope without calling `dispose()` or returning ownership.
 
 #### 13. `logd_unawaited_log_context` (Warning · Quick-Fix)
 Fires when `LogContext.run(ctx, () async { ... })` returns a `Future` that is discarded without `await` or `return`, risking lost or interleaved ambient zone context.

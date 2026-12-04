@@ -5,13 +5,23 @@ description: >
 publish_to: none
 
 environment:
-  sdk: '>=3.6.0 <4.0.0'
+  sdk: '^3.10.0'
 
 dependencies:
   logd:
     path: ../../logd
+  logd_dio:
+    path: ../../logd_dio
+  logd_sqlite:
+    path: ../../logd_sqlite
+  logd_toon:
+    path: ../../logd_toon
   meta: ^1.17.0
 
 dev_dependencies:
   logd_linters:
     path: ../
+
+dependency_overrides:
+  logd:
+    path: ../../logd

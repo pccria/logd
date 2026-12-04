@@ -337,6 +337,12 @@ const htmlFileHandlerChecker = PackageTypeChecker(
   packageName: 'logd_html',
 );
 
+/// Matches `HtmlFileSink` from `package:logd_html`.
+const htmlFileSinkChecker = PackageTypeChecker(
+  'HtmlFileSink',
+  packageName: 'logd_html',
+);
+
 /// Type checkers for handlers and sinks that hold stateful resources
 /// (isolates, files, sockets, databases, HTTP servers, or summary buffers)
 /// and require an explicit `dispose()` call.
@@ -355,6 +361,7 @@ const statefulDisposeCheckers = <PackageTypeChecker>[
   markdownFileHandlerChecker,
   githubStepSummaryHandlerChecker,
   htmlFileHandlerChecker,
+  htmlFileSinkChecker,
 ];
 
 /// Returns `true` if [type] represents a stateful `logd` handler or sink that

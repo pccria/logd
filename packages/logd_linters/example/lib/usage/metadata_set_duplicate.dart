@@ -20,10 +20,7 @@ void configureFormatter() {
 
   // OK: unique values
   const formatterOk = PlainFormatter(
-    metadata: {
-      LogMetadata.timestamp,
-      LogMetadata.logger,
-    },
+    metadata: {LogMetadata.timestamp, LogMetadata.logger},
   );
 
   // ignore: unused_local_variable

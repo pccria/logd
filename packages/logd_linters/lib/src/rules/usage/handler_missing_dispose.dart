@@ -22,10 +22,11 @@ import '../../utils/type_checkers.dart';
 
 /// **C6** — Fires when an `AsyncHandler` or stateful `logd` / satellite
 /// handler or sink (such as `SqliteHandler`, `ToonFileHandler`,
-/// `MarkdownFileHandler`, `HtmlFileHandler`, `HttpDashboardHandler`,
-/// `GitHubStepSummaryHandler`, `FileSink`, `HttpSink`, `SocketSink`, or
-/// `HttpServerSink`) is instantiated in a local function scope without a
-/// corresponding call to `dispose()` (or ownership transfer via `return`).
+/// `MarkdownFileHandler`, `HtmlFileHandler`, `HtmlFileSink`,
+/// `HttpDashboardHandler`, `GitHubStepSummaryHandler`, `FileSink`, `HttpSink`,
+/// `SocketSink`, or `HttpServerSink`) is instantiated in a local function
+/// scope without a corresponding call to `dispose()` (or ownership transfer
+/// via `return`).
 ///
 /// Failing to call `dispose()` leaks background worker isolates, open files,
 /// database connections, HTTP servers, or IPC control ports.
