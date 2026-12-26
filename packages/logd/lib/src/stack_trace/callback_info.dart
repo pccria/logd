@@ -49,11 +49,11 @@ class CallbackInfo {
 
   @override
   int get hashCode => Object.hash(
-        className,
-        methodName,
-        filePath,
-        lineNumber,
-        columnNumber,
-        fullMethod,
-      );
+    className,
+    methodName,
+    filePath,
+    lineNumber,
+    columnNumber,
+    fullMethod,
+  );
 }

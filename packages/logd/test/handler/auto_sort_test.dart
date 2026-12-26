@@ -74,10 +74,7 @@ void main() {
       final handler = Handler(
         sink: sink,
         formatter: const StructuredFormatter(),
-        decorators: const [
-          StyleDecorator(),
-          StyleDecorator(),
-        ],
+        decorators: const [StyleDecorator(), StyleDecorator()],
       );
 
       final entry = LogEntry(

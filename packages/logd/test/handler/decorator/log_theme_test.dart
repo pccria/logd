@@ -127,11 +127,7 @@ class NoMessageTheme extends LogTheme {
     var style = LogStyle(color: colorScheme.colorForLevel(level));
 
     if ((tags & LogTag.header) != 0) {
-      style = LogStyle(
-        color: style.color,
-        bold: true,
-        inverse: true,
-      );
+      style = LogStyle(color: style.color, bold: true, inverse: true);
     }
 
     return style;

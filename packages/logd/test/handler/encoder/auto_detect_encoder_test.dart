@@ -68,37 +68,34 @@ void main() {
     group('AutoConsoleEncoder', () {
       const encoder = AutoConsoleEncoder();
 
-      test('auto-detects custom formatter metadata and uses protocol encoder',
-          () {
-        const formatter = _CustomFormatter();
-        final entry = LogEntry(
-          level: LogLevel.info,
-          message: 'Hello Protocol',
-          loggerName: 'test',
-          timestamp: '2026-08-01 10:00:00.000',
-          origin: 'test.dart:10',
-        );
+      test(
+        'auto-detects custom formatter metadata and uses protocol encoder',
+        () {
+          const formatter = _CustomFormatter();
+          final entry = LogEntry(
+            level: LogLevel.info,
+            message: 'Hello Protocol',
+            loggerName: 'test',
+            timestamp: '2026-08-01 10:00:00.000',
+            origin: 'test.dart:10',
+          );
 
-        final document = formatDoc(formatter, entry);
+          final document = formatDoc(formatter, entry);
 
-        try {
-          final context = HandlerContext();
-          encoder
-            ..preamble(
-              context,
-              LogLevel.info,
-              factory,
-              document: document,
-            )
-            ..encode(entry, document, LogLevel.info, context, factory);
-          final output = const Utf8Decoder().convert(context.takeBytes());
+          try {
+            final context = HandlerContext();
+            encoder
+              ..preamble(context, LogLevel.info, factory, document: document)
+              ..encode(entry, document, LogLevel.info, context, factory);
+            final output = const Utf8Decoder().convert(context.takeBytes());
 
-          expect(output, contains('custom_protocol[]:'));
-          expect(output, contains('[PROTOCOL:Hello Protocol]'));
-        } finally {
-          document.releaseRecursive(Arena.instance);
-        }
-      });
+            expect(output, contains('custom_protocol[]:'));
+            expect(output, contains('[PROTOCOL:Hello Protocol]'));
+          } finally {
+            document.releaseRecursive(Arena.instance);
+          }
+        },
+      );
 
       test('auto-detects JsonFormatter metadata and uses JsonEncoder', () {
         const formatter = JsonFormatter();
@@ -125,29 +122,31 @@ void main() {
         }
       });
 
-      test('auto-detects custom formatter encoder under AutoEncoder.encoderKey',
-          () {
-        const formatter = _CustomFormatter();
-        final entry = LogEntry(
-          level: LogLevel.info,
-          message: 'Custom Message',
-          loggerName: 'test',
-          timestamp: '2026-08-01 10:00:00.000',
-          origin: 'test.dart:10',
-        );
+      test(
+        'auto-detects custom formatter encoder under AutoEncoder.encoderKey',
+        () {
+          const formatter = _CustomFormatter();
+          final entry = LogEntry(
+            level: LogLevel.info,
+            message: 'Custom Message',
+            loggerName: 'test',
+            timestamp: '2026-08-01 10:00:00.000',
+            origin: 'test.dart:10',
+          );
 
-        final document = formatDoc(formatter, entry);
+          final document = formatDoc(formatter, entry);
 
-        try {
-          final context = HandlerContext();
-          encoder.encode(entry, document, LogLevel.info, context, factory);
-          final output = const Utf8Decoder().convert(context.takeBytes());
+          try {
+            final context = HandlerContext();
+            encoder.encode(entry, document, LogLevel.info, context, factory);
+            final output = const Utf8Decoder().convert(context.takeBytes());
 
-          expect(output, contains('[PROTOCOL:Custom Message]'));
-        } finally {
-          document.releaseRecursive(Arena.instance);
-        }
-      });
+            expect(output, contains('[PROTOCOL:Custom Message]'));
+          } finally {
+            document.releaseRecursive(Arena.instance);
+          }
+        },
+      );
     });
 
     group('AutoTextEncoder', () {
@@ -168,12 +167,7 @@ void main() {
         try {
           final context = HandlerContext();
           encoder
-            ..preamble(
-              context,
-              LogLevel.warning,
-              factory,
-              document: document,
-            )
+            ..preamble(context, LogLevel.warning, factory, document: document)
             ..encode(entry, document, LogLevel.warning, context, factory);
           final output = const Utf8Decoder().convert(context.takeBytes());
 
@@ -184,30 +178,32 @@ void main() {
         }
       });
 
-      test('falls back to PlainTextEncoder for standard StructuredFormatter',
-          () {
-        const formatter = PlainFormatter();
-        final entry = LogEntry(
-          level: LogLevel.info,
-          message: 'Plain Text Log',
-          loggerName: 'test',
-          timestamp: '2026-08-01 10:00:00.000',
-          origin: 'test.dart:10',
-        );
+      test(
+        'falls back to PlainTextEncoder for standard StructuredFormatter',
+        () {
+          const formatter = PlainFormatter();
+          final entry = LogEntry(
+            level: LogLevel.info,
+            message: 'Plain Text Log',
+            loggerName: 'test',
+            timestamp: '2026-08-01 10:00:00.000',
+            origin: 'test.dart:10',
+          );
 
-        final document = formatDoc(formatter, entry);
+          final document = formatDoc(formatter, entry);
 
-        try {
-          final context = HandlerContext();
-          encoder.encode(entry, document, LogLevel.info, context, factory);
-          final output = const Utf8Decoder().convert(context.takeBytes());
+          try {
+            final context = HandlerContext();
+            encoder.encode(entry, document, LogLevel.info, context, factory);
+            final output = const Utf8Decoder().convert(context.takeBytes());
 
-          expect(output, contains('Plain Text Log'));
-          expect(output, isNot(contains('logs[]')));
-        } finally {
-          document.releaseRecursive(Arena.instance);
-        }
-      });
+            expect(output, contains('Plain Text Log'));
+            expect(output, isNot(contains('logs[]')));
+          } finally {
+            document.releaseRecursive(Arena.instance);
+          }
+        },
+      );
     });
   });
 }

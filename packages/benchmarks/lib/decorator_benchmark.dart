@@ -86,7 +86,7 @@ class SuffixDecoratorBenchmark extends DecoratorBenchmark {
 
 class HierarchyDepthPrefixDecoratorBenchmark extends DecoratorBenchmark {
   HierarchyDepthPrefixDecoratorBenchmark()
-      : super('HierarchyDepthPrefixDecorator');
+    : super('HierarchyDepthPrefixDecorator');
 
   @override
   LogDecorator createDecorator() => const HierarchyDepthPrefixDecorator();

@@ -7,13 +7,15 @@ import 'package:test/test.dart';
 
 void main() {
   group('LogBrightness & Theme Presets', () {
-    test('should report correct LogBrightness for DarkTheme and LightTheme',
-        () {
-      const darkTheme = DarkTheme();
-      const lightTheme = LightTheme();
+    test(
+      'should report correct LogBrightness for DarkTheme and LightTheme',
+      () {
+        const darkTheme = DarkTheme();
+        const lightTheme = LightTheme();
 
-      expect(darkTheme.brightness, equals(LogBrightness.dark));
-      expect(lightTheme.brightness, equals(LogBrightness.light));
-    });
+        expect(darkTheme.brightness, equals(LogBrightness.dark));
+        expect(lightTheme.brightness, equals(LogBrightness.light));
+      },
+    );
   });
 }

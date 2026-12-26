@@ -19,9 +19,7 @@ void main() async {
     formatter: StructuredFormatter(),
     decorators: [
       StyleDecorator(),
-      BoxDecorator(
-        borderStyle: BorderStyle.rounded,
-      ),
+      BoxDecorator(borderStyle: BorderStyle.rounded),
       HierarchyDepthPrefixDecorator(),
     ],
     sink: ConsoleSink(lineLength: 100),
@@ -51,9 +49,7 @@ void main() async {
         compress: true,
       ),
     ),
-    filters: const [
-      LevelFilter(LogLevel.error),
-    ],
+    filters: const [LevelFilter(LogLevel.error)],
   );
 
   // JSON handler for log aggregation
@@ -67,17 +63,11 @@ void main() async {
 
   Logger.configure(
     'app',
-    handlers: [
-      consoleHandler,
-      fileHandler,
-      errorHandler,
-      jsonHandler,
-    ],
+    handlers: [consoleHandler, fileHandler, errorHandler, jsonHandler],
     logLevel: LogLevel.debug,
   );
 
   Logger.get('app')
-
     // Simulate application logging
     ..debug('Application starting')
     ..info('Server listening on port 8080')

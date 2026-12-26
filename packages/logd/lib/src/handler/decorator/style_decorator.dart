@@ -17,9 +17,7 @@ final class StyleDecorator extends VisualDecorator {
   /// Creates a [StyleDecorator].
   ///
   /// [theme] defines the styling rules. Defaults to [DarkTheme].
-  const StyleDecorator([
-    this.theme = const DarkTheme(),
-  ]);
+  const StyleDecorator([this.theme = const DarkTheme()]);
 
   /// The theme used to resolve styles.
   final LogTheme theme;
@@ -180,10 +178,9 @@ extension _StyledTextCopy on StyledText {
     final String? text,
     final int? tags,
     final LogStyle? style,
-  }) =>
-      StyledText(
-        text ?? this.text,
-        tags: tags ?? this.tags,
-        style: style ?? this.style,
-      );
+  }) => StyledText(
+    text ?? this.text,
+    tags: tags ?? this.tags,
+    style: style ?? this.style,
+  );
 }

@@ -18,11 +18,7 @@ void main() {
       const decorator = StyleDecorator();
       final doc = createTestDocument(lines);
       try {
-        decorator.decorate(
-          doc,
-          infoEntry,
-          Arena.instance,
-        );
+        decorator.decorate(doc, infoEntry, Arena.instance);
         final rendered = renderLines(doc);
 
         expect(rendered.length, equals(2));
@@ -99,9 +95,7 @@ void main() {
     });
 
     test('respects custom theme (no message coloring)', () {
-      const decorator = StyleDecorator(
-        NoMessageTheme(),
-      );
+      const decorator = StyleDecorator(NoMessageTheme());
       final arena = Arena.instance;
       final headerDoc = arena.checkoutDocument();
       headerDoc.nodes.add(
@@ -114,11 +108,7 @@ void main() {
       );
 
       try {
-        decorator.decorate(
-          headerDoc,
-          infoEntry,
-          arena,
-        );
+        decorator.decorate(headerDoc, infoEntry, arena);
         final rendered = renderLines(headerDoc);
 
         // Header line should have inverted color code (\x1B[7m) - defined in NoMessageTheme

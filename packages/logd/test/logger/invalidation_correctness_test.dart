@@ -33,21 +33,26 @@ void main() {
       expect(child.logLevel, LogLevel.error);
     });
 
-    test('does not invalidate siblings or parent when sibling is configured',
-        () {
-      Logger.configure('parent', logLevel: LogLevel.info);
-      final sibling1 = Logger.get('parent.sib1');
-      final sibling2 = Logger.get('parent.sib2');
+    test(
+      'does not invalidate siblings or parent when sibling is configured',
+      () {
+        Logger.configure('parent', logLevel: LogLevel.info);
+        final sibling1 = Logger.get('parent.sib1');
+        final sibling2 = Logger.get('parent.sib2');
 
-      expect(sibling1.logLevel, LogLevel.info);
-      expect(sibling2.logLevel, LogLevel.info);
+        expect(sibling1.logLevel, LogLevel.info);
+        expect(sibling2.logLevel, LogLevel.info);
 
-      Logger.configure('parent.sib1', logLevel: LogLevel.error);
+        Logger.configure('parent.sib1', logLevel: LogLevel.error);
 
-      expect(sibling1.logLevel, LogLevel.error);
-      expect(sibling2.logLevel, LogLevel.info); // sibling2 unaffected
-      expect(Logger.get('parent').logLevel, LogLevel.info); // parent unaffected
-    });
+        expect(sibling1.logLevel, LogLevel.error);
+        expect(sibling2.logLevel, LogLevel.info); // sibling2 unaffected
+        expect(
+          Logger.get('parent').logLevel,
+          LogLevel.info,
+        ); // parent unaffected
+      },
+    );
 
     test('correctly updates descendants index on reset', () {
       Logger.configure('parent', logLevel: LogLevel.info);

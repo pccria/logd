@@ -30,8 +30,9 @@ void main() {
 
     test('terminal escape sequences do not reach the file', () async {
       const esc = '\u001B';
-      final contents =
-          await logAndRead('before $esc[2J$esc]0;owned\u0007 after');
+      final contents = await logAndRead(
+        'before $esc[2J$esc]0;owned\u0007 after',
+      );
       expect(contents.contains(esc), isFalse);
       expect(contents.contains('\u0007'), isFalse);
       expect(contents, contains('before'));
@@ -50,22 +51,25 @@ void main() {
       }
     });
 
-    test('text after an embedded newline cannot pass as a new record',
-        () async {
-      final contents =
-          await logAndRead('real message\n[CRITICAL] forged record');
-      final forged = contents
-          .split('\n')
-          .where((final l) => l.trimLeft().startsWith('[CRITICAL]'));
-      expect(forged, isNotEmpty);
-      for (final line in forged) {
-        expect(
-          line.startsWith('[CRITICAL]'),
-          isFalse,
-          reason: 'forged tag at column 0: "$line"',
+    test(
+      'text after an embedded newline cannot pass as a new record',
+      () async {
+        final contents = await logAndRead(
+          'real message\n[CRITICAL] forged record',
         );
-      }
-    });
+        final forged = contents
+            .split('\n')
+            .where((final l) => l.trimLeft().startsWith('[CRITICAL]'));
+        expect(forged, isNotEmpty);
+        for (final line in forged) {
+          expect(
+            line.startsWith('[CRITICAL]'),
+            isFalse,
+            reason: 'forged tag at column 0: "$line"',
+          );
+        }
+      },
+    );
 
     test('carriage returns cannot overwrite earlier text', () async {
       final contents = await logAndRead('visible\rOVERWRITE');

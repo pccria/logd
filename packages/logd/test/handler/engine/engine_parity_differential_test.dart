@@ -6,14 +6,14 @@ base class TestEncodingSink extends EncodingSink {
   TestEncodingSink({required final int width}) : this._(width, <List<int>>[]);
 
   TestEncodingSink._(final int width, final List<List<int>> chunks)
-      : byteChunks = chunks,
-        super(
-          encoder: const AnsiEncoder(),
-          preferredWidth: width,
-          delegate: (final data) {
-            chunks.add(data);
-          },
-        );
+    : byteChunks = chunks,
+      super(
+        encoder: const AnsiEncoder(),
+        preferredWidth: width,
+        delegate: (final data) {
+          chunks.add(data);
+        },
+      );
   final List<List<int>> byteChunks;
 
   String get outputText {
@@ -52,24 +52,12 @@ void main() {
     // 4. Decorators
     final decoratorCombinations = <String, List<LogDecorator>>{
       'None': [],
-      'Prefix': [
-        const PrefixDecorator('>>> '),
-      ],
-      'Suffix': [
-        const SuffixDecorator(' <<<', aligned: false),
-      ],
-      'SuffixAligned': [
-        const SuffixDecorator(' <<<', aligned: true),
-      ],
-      'RoundedBox': [
-        const BoxDecorator(borderStyle: BorderStyle.rounded),
-      ],
-      'DoubleBox': [
-        const BoxDecorator(borderStyle: BorderStyle.double),
-      ],
-      'HierarchyDepth': [
-        const HierarchyDepthPrefixDecorator(indent: '| '),
-      ],
+      'Prefix': [const PrefixDecorator('>>> ')],
+      'Suffix': [const SuffixDecorator(' <<<', aligned: false)],
+      'SuffixAligned': [const SuffixDecorator(' <<<', aligned: true)],
+      'RoundedBox': [const BoxDecorator(borderStyle: BorderStyle.rounded)],
+      'DoubleBox': [const BoxDecorator(borderStyle: BorderStyle.double)],
+      'HierarchyDepth': [const HierarchyDepthPrefixDecorator(indent: '| ')],
       'ComposedComplex': [
         const HierarchyDepthPrefixDecorator(indent: '| '),
         const PrefixDecorator('>>> '),
@@ -144,7 +132,8 @@ void main() {
                 timestamp: originalEntry.timestamp,
               );
 
-              final testName = 'L:$level | W:$width | F:$formatterName | '
+              final testName =
+                  'L:$level | W:$width | F:$formatterName | '
                   'D:$decoratorName | P:$payloadName';
 
               test(testName, () async {
@@ -182,7 +171,8 @@ void main() {
                 expect(
                   nativeLines.length,
                   stdLines.length,
-                  reason: 'Mismatch in line counts. '
+                  reason:
+                      'Mismatch in line counts. '
                       'Standard had ${stdLines.length} lines, Native had '
                       '${nativeLines.length} lines.\n'
                       'Standard:\n$stdOut\n'
@@ -193,7 +183,8 @@ void main() {
                   expect(
                     nativeLines[i],
                     stdLines[i],
-                    reason: 'Rendering mismatch on line $i.\n'
+                    reason:
+                        'Rendering mismatch on line $i.\n'
                         'Standard:\n$stdOut\n'
                         'Native:\n$nativeOut',
                   );

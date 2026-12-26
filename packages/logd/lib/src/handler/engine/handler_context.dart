@@ -8,11 +8,11 @@ part of 'engine.dart';
 class HandlerContext {
   /// By default, allocates 64KB per buffer to accommodate very large log lines.
   HandlerContext({final int capacity = 64 * 1024})
-      : _buffer = Uint8List(capacity);
+    : _buffer = Uint8List(capacity);
 
   @internal
   HandlerContext.pooled({final int capacity = 64 * 1024})
-      : _buffer = Uint8List(capacity);
+    : _buffer = Uint8List(capacity);
 
   final Uint8List _buffer;
   int _length = 0;

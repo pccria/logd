@@ -16,10 +16,7 @@ void main() async {
   print('=== Logd / Plain Formatter Fine Grained Coloring Benchmark ===\n');
   final plainHandler = Handler(
     formatter: const PlainFormatter(
-      metadata: {
-        LogMetadata.timestamp,
-        LogMetadata.logger,
-      },
+      metadata: {LogMetadata.timestamp, LogMetadata.logger},
     ),
     decorators: [
       BoxDecorator(borderStyle: BorderStyle.rounded),
@@ -40,7 +37,8 @@ void main() async {
     );
 
   print(
-      '\n=== Logd / Plain Formatter Fine Grained Coloring Benchmark Complete ===\n');
+    '\n=== Logd / Plain Formatter Fine Grained Coloring Benchmark Complete ===\n',
+  );
 
   const structuredHandler = Handler(
     formatter: StructuredFormatter(),
@@ -48,16 +46,15 @@ void main() async {
       BoxDecorator(borderStyle: BorderStyle.rounded),
       StyleDecorator(_ProfoundConsoleTheme()),
     ],
-    sink: ConsoleSink(
-      lineLength: 75,
-    ),
+    sink: ConsoleSink(lineLength: 75),
   );
 
   Logger.configure('structured.console', handlers: [structuredHandler]);
   final log = Logger.get('structured.console');
 
   print(
-      '=== Logd / Structured Formatter Fine Grained Coloring Benchmark ===\n');
+    '=== Logd / Structured Formatter Fine Grained Coloring Benchmark ===\n',
+  );
 
   log
     ..info('System core initialized. Environment: Sandbox-Alpha.')
@@ -69,13 +66,14 @@ void main() async {
     );
 
   print(
-      '\n=== Structured Formatter Fine Grained Coloring Benchmark Complete ===');
+    '\n=== Structured Formatter Fine Grained Coloring Benchmark Complete ===',
+  );
 }
 
 /// A custom theme that overrides specific semantic colors.
 class _ProfoundConsoleTheme extends LogTheme {
   const _ProfoundConsoleTheme()
-      : super(colorScheme: LogColorScheme.defaultScheme);
+    : super(colorScheme: LogColorScheme.defaultScheme);
 
   @override
   LogStyle getStyle(final LogLevel level, final int tags) {

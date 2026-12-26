@@ -18,12 +18,7 @@ void main() {
       final sink = CaptureSink();
       Logger.configure(
         'sync.test',
-        handlers: [
-          Handler(
-            formatter: const PlainFormatter(),
-            sink: sink,
-          ),
-        ],
+        handlers: [Handler(formatter: const PlainFormatter(), sink: sink)],
       );
 
       LogContext.run({'requestId': 'req-101', 'env': 'prod'}, () {
@@ -42,43 +37,35 @@ void main() {
       );
     });
 
-    test('LogContext.run propagates across asynchronous awaits and microtasks',
-        () async {
-      final sink = CaptureSink();
-      Logger.configure(
-        'async.test',
-        handlers: [
-          Handler(
-            formatter: const PlainFormatter(),
-            sink: sink,
-          ),
-        ],
-      );
+    test(
+      'LogContext.run propagates across asynchronous awaits and microtasks',
+      () async {
+        final sink = CaptureSink();
+        Logger.configure(
+          'async.test',
+          handlers: [Handler(formatter: const PlainFormatter(), sink: sink)],
+        );
 
-      await LogContext.run({'traceId': 'trace-999'}, () async {
-        Logger.get('async.test').info('Before await');
-        await Future<void>.delayed(const Duration(milliseconds: 20));
-        Logger.get('async.test').info('After delay');
-        await Future<void>.microtask(() {});
-        Logger.get('async.test').info('After microtask');
-      });
+        await LogContext.run({'traceId': 'trace-999'}, () async {
+          Logger.get('async.test').info('Before await');
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+          Logger.get('async.test').info('After delay');
+          await Future<void>.microtask(() {});
+          Logger.get('async.test').info('After microtask');
+        });
 
-      expect(sink.logs, hasLength(3));
-      for (final log in sink.logs) {
-        expect(log.context, equals({'traceId': 'trace-999'}));
-      }
-    });
+        expect(sink.logs, hasLength(3));
+        for (final log in sink.logs) {
+          expect(log.context, equals({'traceId': 'trace-999'}));
+        }
+      },
+    );
 
     test('Nested LogContext scopes merge and shadow outer keys correctly', () {
       final sink = CaptureSink();
       Logger.configure(
         'nested.test',
-        handlers: [
-          Handler(
-            formatter: const PlainFormatter(),
-            sink: sink,
-          ),
-        ],
+        handlers: [Handler(formatter: const PlainFormatter(), sink: sink)],
       );
 
       LogContext.run({'tenant': 'acme', 'version': 1}, () {
@@ -92,30 +79,19 @@ void main() {
       });
 
       expect(sink.logs, hasLength(3));
-      expect(
-        sink.logs[0].context,
-        equals({'tenant': 'acme', 'version': 1}),
-      );
+      expect(sink.logs[0].context, equals({'tenant': 'acme', 'version': 1}));
       expect(
         sink.logs[1].context,
         equals({'tenant': 'acme', 'version': 2, 'user': 'alice'}),
       );
-      expect(
-        sink.logs[2].context,
-        equals({'tenant': 'acme', 'version': 1}),
-      );
+      expect(sink.logs[2].context, equals({'tenant': 'acme', 'version': 1}));
     });
 
     test('Concurrent async branches maintain strict Zone isolation', () async {
       final sink = CaptureSink();
       Logger.configure(
         'concurrent.test',
-        handlers: [
-          Handler(
-            formatter: const PlainFormatter(),
-            sink: sink,
-          ),
-        ],
+        handlers: [Handler(formatter: const PlainFormatter(), sink: sink)],
       );
 
       final taskA = LogContext.run({'worker': 'A', 'step': 0}, () async {
@@ -135,10 +111,12 @@ void main() {
       await Future.wait([taskA, taskB]);
 
       expect(sink.logs, hasLength(6));
-      final logsA =
-          sink.logs.where((final l) => l.message.contains('Task A')).toList();
-      final logsB =
-          sink.logs.where((final l) => l.message.contains('Task B')).toList();
+      final logsA = sink.logs
+          .where((final l) => l.message.contains('Task A'))
+          .toList();
+      final logsB = sink.logs
+          .where((final l) => l.message.contains('Task B'))
+          .toList();
 
       expect(logsA, hasLength(3));
       for (final log in logsA) {
@@ -155,19 +133,13 @@ void main() {
       final sink = CaptureSink();
       Logger.configure(
         'override.test',
-        handlers: [
-          Handler(
-            formatter: const PlainFormatter(),
-            sink: sink,
-          ),
-        ],
+        handlers: [Handler(formatter: const PlainFormatter(), sink: sink)],
       );
 
       LogContext.run({'requestId': 'req-1', 'status': 'pending'}, () {
-        Logger.get('override.test').info(
-          'Updated',
-          context: {'status': 'completed', 'durationMs': 120},
-        );
+        Logger.get(
+          'override.test',
+        ).info('Updated', context: {'status': 'completed', 'durationMs': 120});
       });
 
       expect(sink.logs, hasLength(1));
@@ -188,9 +160,7 @@ void main() {
         handlers: [
           Handler(
             formatter: const PlainFormatter(),
-            filters: const [
-              ContextFilter('env', value: 'prod'),
-            ],
+            filters: const [ContextFilter('env', value: 'prod')],
             sink: sink,
           ),
         ],
@@ -214,12 +184,7 @@ void main() {
       final sink = CaptureSink();
       Logger.configure(
         'json.context',
-        handlers: [
-          Handler(
-            formatter: const JsonFormatter(),
-            sink: sink,
-          ),
-        ],
+        handlers: [Handler(formatter: const JsonFormatter(), sink: sink)],
       );
 
       LogContext.run({'service': 'auth', 'ip': '192.168.1.1'}, () {
@@ -237,12 +202,7 @@ void main() {
       final sink = CaptureSink();
       Logger.configure(
         'empty.test',
-        handlers: [
-          Handler(
-            formatter: const PlainFormatter(),
-            sink: sink,
-          ),
-        ],
+        handlers: [Handler(formatter: const PlainFormatter(), sink: sink)],
       );
 
       final result = LogContext.run({}, () {

@@ -25,15 +25,15 @@ class PlainFileHandler extends Handler {
     super.engine = const StandardEngine(),
     super.timeout,
   }) : super(
-          formatter: formatter ?? const PlainFormatter(),
-          sink: FileSink(
-            path,
-            encoder: const AutoTextEncoder(),
-            fileRotation: fileRotation,
-            lineLength: lineLength,
-          ),
-          decorators: decorators ?? const [],
-        );
+         formatter: formatter ?? const PlainFormatter(),
+         sink: FileSink(
+           path,
+           encoder: const AutoTextEncoder(),
+           fileRotation: fileRotation,
+           lineLength: lineLength,
+         ),
+         decorators: decorators ?? const [],
+       );
 
   /// Creates an asynchronous [PlainFileHandler] offloaded to a background
   /// isolate.
@@ -46,18 +46,17 @@ class PlainFileHandler extends Handler {
     final List<LogFilter> filters = const [],
     final LogEngine engine = const StandardEngine(),
     final Duration? timeout,
-  }) =>
-      AsyncHandler(
-        formatter: formatter ?? const PlainFormatter(),
-        sink: FileSink(
-          path,
-          encoder: const AutoTextEncoder(),
-          fileRotation: fileRotation,
-          lineLength: lineLength,
-        ),
-        decorators: decorators ?? const [],
-        filters: filters,
-        engine: engine,
-        timeout: timeout,
-      );
+  }) => AsyncHandler(
+    formatter: formatter ?? const PlainFormatter(),
+    sink: FileSink(
+      path,
+      encoder: const AutoTextEncoder(),
+      fileRotation: fileRotation,
+      lineLength: lineLength,
+    ),
+    decorators: decorators ?? const [],
+    filters: filters,
+    engine: engine,
+    timeout: timeout,
+  );
 }

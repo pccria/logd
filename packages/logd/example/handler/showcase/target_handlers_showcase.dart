@@ -10,7 +10,8 @@ void main() async {
   print('       LOGD: PRE-WIRED TARGET HANDLERS SHOWCASE (v0.9.3+)       ');
   print('=================================================================');
   print(
-      'Demonstrating 4 core pre-wired handlers across terminal, memory, and disk.\n');
+    'Demonstrating 4 core pre-wired handlers across terminal, memory, and disk.\n',
+  );
 
   final tempDir = Directory('temp_showcase_logs');
   if (tempDir.existsSync()) {
@@ -64,14 +65,9 @@ void main() async {
       path: jsonFile.path,
       pretty: true,
     );
-    final plainHandler = PlainFileHandler.async(
-      path: plainFile.path,
-    );
+    final plainHandler = PlainFileHandler.async(path: plainFile.path);
 
-    Logger.configure('app.async_file', handlers: [
-      jsonHandler,
-      plainHandler,
-    ]);
+    Logger.configure('app.async_file', handlers: [jsonHandler, plainHandler]);
 
     final asyncLogger = Logger.get('app.async_file');
     asyncLogger.info(

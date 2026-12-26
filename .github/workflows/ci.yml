@@ -64,6 +64,10 @@ jobs:
             dart pub get
           fi
 
+      - name: Format check
+        if: ${{ !matrix.sdk }}
+        run: dart format --output=none --set-exit-if-changed ${{ matrix.package }}
+
       - name: Analyze
         run: |
           cd ${{ matrix.package }}

@@ -16,8 +16,8 @@ class LogSnap {
   }) {
     final LogEncoder encoder =
         document.metadata.containsKey(AutoEncoder.encoderKey)
-            ? (document.metadata[AutoEncoder.encoderKey]! as LogEncoder)
-            : (useAnsi ? const AnsiEncoder() : const PlainTextEncoder());
+        ? (document.metadata[AutoEncoder.encoderKey]! as LogEncoder)
+        : (useAnsi ? const AnsiEncoder() : const PlainTextEncoder());
 
     // Dummy entry for capture
     final entry = LogEntry(
@@ -59,8 +59,8 @@ class LogSnap {
       return '';
     }
 
-    final LogEncoder encoder = sink.lastDocument!.metadata
-            .containsKey(AutoEncoder.encoderKey)
+    final LogEncoder encoder =
+        sink.lastDocument!.metadata.containsKey(AutoEncoder.encoderKey)
         ? (sink.lastDocument!.metadata[AutoEncoder.encoderKey]! as LogEncoder)
         : (useAnsi ? const AnsiEncoder() : const PlainTextEncoder());
     final context = HandlerContext();

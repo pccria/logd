@@ -9,11 +9,7 @@ final class SuffixDecorator extends ContentDecorator {
   /// - [aligned]: Whether to align the suffix to the end of the available
   /// width. Defaults to true.
   /// - [style]: Optional style for the suffix.
-  const SuffixDecorator(
-    this.suffix, {
-    this.aligned = true,
-    this.style,
-  });
+  const SuffixDecorator(this.suffix, {this.aligned = true, this.style});
 
   /// The suffix string to append.
   final String suffix;

@@ -47,14 +47,8 @@ void main() {
     });
 
     test('FileRotation validates negative backupCount', () {
-      expect(
-        () => SizeRotation(backupCount: -1),
-        throwsArgumentError,
-      );
-      expect(
-        () => TimeRotation(backupCount: -1),
-        throwsArgumentError,
-      );
+      expect(() => SizeRotation(backupCount: -1), throwsArgumentError);
+      expect(() => TimeRotation(backupCount: -1), throwsArgumentError);
     });
 
     test('FileSink validates basePath', () {

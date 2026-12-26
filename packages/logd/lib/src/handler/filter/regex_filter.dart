@@ -31,11 +31,11 @@ class RegexFilter implements LogFilter {
 
   @override
   int get hashCode => Object.hash(
-        regex.pattern,
-        regex.isCaseSensitive,
-        regex.isMultiLine,
-        regex.isUnicode,
-        regex.isDotAll,
-        invert,
-      );
+    regex.pattern,
+    regex.isCaseSensitive,
+    regex.isMultiLine,
+    regex.isUnicode,
+    regex.isDotAll,
+    invert,
+  );
 }

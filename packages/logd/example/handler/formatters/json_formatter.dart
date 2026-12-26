@@ -14,9 +14,7 @@ void main() async {
   // Goal: Baseline test for single-line, machine-readable output.
   // ---------------------------------------------------------------------------
   const rawHandler = Handler(
-    formatter: JsonFormatter(
-      metadata: {LogMetadata.timestamp},
-    ),
+    formatter: JsonFormatter(metadata: {LogMetadata.timestamp}),
     sink: ConsoleSink(lineLength: 100),
   );
 
@@ -28,10 +26,11 @@ void main() async {
   // ---------------------------------------------------------------------------
   final inspectorHandler = Handler(
     formatter: const JsonPrettyFormatter(
-        color: true, // Enable semantic tagging for StyleDecorator
-        metadata: {},
-        indent: '  ',
-        keyWrapThreshold: 51),
+      color: true, // Enable semantic tagging for StyleDecorator
+      metadata: {},
+      indent: '  ',
+      keyWrapThreshold: 51,
+    ),
     decorators: [
       StyleDecorator(JsonInspectorTheme()),
       const HierarchyDepthPrefixDecorator(indent: '│ '),
@@ -39,7 +38,8 @@ void main() async {
       const BoxDecorator(borderStyle: BorderStyle.sharp),
     ],
     sink: const ConsoleSink(
-        lineLength: 100), // Narrow enough to force internal wrapping of values
+      lineLength: 100,
+    ), // Narrow enough to force internal wrapping of values
   );
 
   // Configure Global Loggers
@@ -47,8 +47,9 @@ void main() async {
   Logger.configure('data.inspect', handlers: [inspectorHandler]);
 
   print('TEST A: Raw JSON (Single Line)');
-  Logger.get('data.raw.service')
-      .info('User login successful', error: {'uid': '882', 'ip': '1.1.1.1'});
+  Logger.get(
+    'data.raw.service',
+  ).info('User login successful', error: {'uid': '882', 'ip': '1.1.1.1'});
 
   print('\n${'=' * 60}\n');
 
@@ -66,8 +67,10 @@ void main() async {
     );
 
   print('\nTEST C: Stringified JSON Auto-expansion');
-  inspector.info('{"system_status": "yellow", "load_avg": [1.5, 2.3, 2.1],'
-      ' "tasks": {"pending": 45, "active": 202}}');
+  inspector.info(
+    '{"system_status": "yellow", "load_avg": [1.5, 2.3, 2.1],'
+    ' "tasks": {"pending": 45, "active": 202}}',
+  );
 
   print('\nTEST D: Alphabetical Sorting & Max Depth (80 chars)');
   final sortedHandler = Handler(
@@ -84,15 +87,18 @@ void main() async {
     sink: const ConsoleSink(lineLength: 80),
   );
   Logger.configure('data.sorted', handlers: [sortedHandler]);
-  Logger.get('data.sorted').info('Sorted overview', error: {
-    'zebra': 'last',
-    'alpha': 'first',
-    'complex': {
-      'nested_1': {
-        'nested_2': {'nested_3': 'should be truncated'}
-      }
-    }
-  });
+  Logger.get('data.sorted').info(
+    'Sorted overview',
+    error: {
+      'zebra': 'last',
+      'alpha': 'first',
+      'complex': {
+        'nested_1': {
+          'nested_2': {'nested_3': 'should be truncated'},
+        },
+      },
+    },
+  );
 
   // ---------------------------------------------------------------------------
   // SCENARIO E: Narrow Terminal Adaptation
@@ -101,10 +107,7 @@ void main() async {
   void demonstrateNarrow(final int width) {
     print('\nNARROW ADAPTATION TEST ($width chars)');
     final narrowHandler = Handler(
-      formatter: const JsonPrettyFormatter(
-        color: true,
-        metadata: {},
-      ),
+      formatter: const JsonPrettyFormatter(color: true, metadata: {}),
       decorators: [
         StyleDecorator(JsonInspectorTheme()),
         const BoxDecorator(borderStyle: BorderStyle.sharp),
@@ -112,15 +115,15 @@ void main() async {
       sink: ConsoleSink(lineLength: width),
     );
     Logger.configure('data.narrow.$width', handlers: [narrowHandler]);
-    Logger.get('data.narrow.$width').info('Narrow layout', error: {
-      'status': 'critical',
-      'tags': ['web', 'mobile'], // Short list -> compact
-      'details': {
-        'retry_count': 3,
-        'user_id': 1002,
-      }, // Small map -> compact
-      'long_key_to_force_stacking': {'a': 1}, // Long key -> stack
-    });
+    Logger.get('data.narrow.$width').info(
+      'Narrow layout',
+      error: {
+        'status': 'critical',
+        'tags': ['web', 'mobile'], // Short list -> compact
+        'details': {'retry_count': 3, 'user_id': 1002}, // Small map -> compact
+        'long_key_to_force_stacking': {'a': 1}, // Long key -> stack
+      },
+    );
   }
 
   demonstrateNarrow(40);

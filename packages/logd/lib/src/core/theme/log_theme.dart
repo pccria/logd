@@ -144,14 +144,14 @@ class LogStyle {
 
   @override
   int get hashCode => Object.hash(
-        color,
-        backgroundColor,
-        bold,
-        dim,
-        italic,
-        inverse,
-        underline,
-      );
+    color,
+    backgroundColor,
+    bold,
+    dim,
+    italic,
+    inverse,
+    underline,
+  );
 }
 
 /// Abstract color definitions for log rendering.
@@ -171,7 +171,7 @@ enum LogColor {
   brightBlue,
   brightMagenta,
   brightCyan,
-  brightWhite;
+  brightWhite,
 }
 
 /// Defines the semantic level color palette for a logging session.
@@ -207,12 +207,12 @@ class LogColorScheme {
 
   /// Resolves the base color for a given [LogLevel].
   LogColor colorForLevel(final LogLevel level) => switch (level) {
-        LogLevel.trace => trace,
-        LogLevel.debug => debug,
-        LogLevel.info => info,
-        LogLevel.warning => warning,
-        LogLevel.error => error,
-      };
+    LogLevel.trace => trace,
+    LogLevel.debug => debug,
+    LogLevel.info => info,
+    LogLevel.warning => warning,
+    LogLevel.error => error,
+  };
 
   /// Standard default color scheme.
   static const defaultScheme = LogColorScheme(
@@ -425,17 +425,17 @@ class LogTheme {
 
   @override
   int get hashCode => Object.hashAll([
-        colorScheme,
-        brightness,
-        timestampStyle,
-        loggerNameStyle,
-        levelStyle,
-        messageStyle,
-        borderStyle,
-        stackFrameStyle,
-        exceptionStyle,
-        hierarchyStyle,
-      ]);
+    colorScheme,
+    brightness,
+    timestampStyle,
+    loggerNameStyle,
+    levelStyle,
+    messageStyle,
+    borderStyle,
+    stackFrameStyle,
+    exceptionStyle,
+    hierarchyStyle,
+  ]);
 }
 
 /// A standard dark terminal theme.

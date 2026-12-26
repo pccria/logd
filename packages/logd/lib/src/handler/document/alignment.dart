@@ -16,9 +16,9 @@ enum LogAlignment {
 
   /// Returns the B-IR alignment type code.
   int get binaryType => switch (this) {
-        left => 0,
-        center => 1,
-        right => 2,
-        justify => 3,
-      };
+    left => 0,
+    center => 1,
+    right => 2,
+    justify => 3,
+  };
 }

@@ -27,33 +27,36 @@ void main() {
       expect(testLogger.logs, isEmpty);
     });
 
-    test('CaptureSink.clear() removes all logs and new logs are captured',
-        () async {
-      final testLogger = TestLogger('test_clear');
-      addTearDown(testLogger.dispose);
-
-      testLogger.logger.info('First message');
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-      expect(testLogger.logs, hasLength(1));
-
-      testLogger.clear();
-      expect(testLogger.logs, isEmpty);
-
-      testLogger.logger.warning('After clear');
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-      expect(testLogger.logs, hasLength(1));
-      expect(testLogger.logs.first.message, equals('After clear'));
-      expect(testLogger.logs.first.level, equals(LogLevel.warning));
-    });
-
     test(
-        'hasLog matcher should match level, message (String, RegExp, Matcher)'
+      'CaptureSink.clear() removes all logs and new logs are captured',
+      () async {
+        final testLogger = TestLogger('test_clear');
+        addTearDown(testLogger.dispose);
+
+        testLogger.logger.info('First message');
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        expect(testLogger.logs, hasLength(1));
+
+        testLogger.clear();
+        expect(testLogger.logs, isEmpty);
+
+        testLogger.logger.warning('After clear');
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        expect(testLogger.logs, hasLength(1));
+        expect(testLogger.logs.first.message, equals('After clear'));
+        expect(testLogger.logs.first.level, equals(LogLevel.warning));
+      },
+    );
+
+    test('hasLog matcher should match level, message (String, RegExp, Matcher)'
         ' and context', () async {
       final testLogger = TestLogger('test_matcher');
       addTearDown(testLogger.dispose);
 
-      testLogger.logger
-          .info('Click event fired', context: {'action': 'click', 'id': 42});
+      testLogger.logger.info(
+        'Click event fired',
+        context: {'action': 'click', 'id': 42},
+      );
       testLogger.logger.warning('Deprecated API usage');
       await Future<void>.delayed(const Duration(milliseconds: 50));
 

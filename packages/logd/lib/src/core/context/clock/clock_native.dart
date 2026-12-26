@@ -15,10 +15,7 @@ String fetchNativeTimezoneName() {
     case 'ios':
     case 'macos':
       // Resolve /etc/localtime symlink without spawning systemsetup
-      for (final path in [
-        '/etc/localtime',
-        '/var/db/timezone/localtime',
-      ]) {
+      for (final path in ['/etc/localtime', '/var/db/timezone/localtime']) {
         try {
           final name = resolveTimezonePath(path);
           if (name != null) {
@@ -66,8 +63,9 @@ String? resolveTimezonePath(final String path) {
   final realPath = link.resolveSymbolicLinksSync();
   const zoneInfoPrefix = '/usr/share/zoneinfo/';
   if (realPath.contains(zoneInfoPrefix)) {
-    return realPath
-        .substring(realPath.indexOf(zoneInfoPrefix) + zoneInfoPrefix.length);
+    return realPath.substring(
+      realPath.indexOf(zoneInfoPrefix) + zoneInfoPrefix.length,
+    );
   }
   return null;
 }

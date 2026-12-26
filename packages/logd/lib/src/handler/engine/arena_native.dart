@@ -250,10 +250,9 @@ class Arena implements LogPipelineFactory {
       final newCapacity = max(buffer.size * 2, buffer.offset + alignedSize);
       final newBuffer = _checkoutNewBuffer(newCapacity);
       if (buffer.offset > 0) {
-        newBuffer.pointer.asTypedList(buffer.offset).setAll(
-              0,
-              buffer.pointer.asTypedList(buffer.offset),
-            );
+        newBuffer.pointer
+            .asTypedList(buffer.offset)
+            .setAll(0, buffer.pointer.asTypedList(buffer.offset));
         newBuffer.offset = buffer.offset;
       }
       buffer.offset = 0;
@@ -316,17 +315,16 @@ class Arena implements LogPipelineFactory {
     final Object? error,
     final StackTrace? stackTrace,
     final Map<String, dynamic>? context,
-  }) =>
-      (_logEntries.isNotEmpty ? _logEntries.removeLast() : LogEntry.pooled())
-        ..loggerName = loggerName
-        ..origin = origin
-        ..level = level
-        ..message = message
-        ..timestamp = timestamp
-        ..stackFrames = stackFrames
-        ..error = error
-        ..stackTrace = stackTrace
-        ..context = context;
+  }) => (_logEntries.isNotEmpty ? _logEntries.removeLast() : LogEntry.pooled())
+    ..loggerName = loggerName
+    ..origin = origin
+    ..level = level
+    ..message = message
+    ..timestamp = timestamp
+    ..stackFrames = stackFrames
+    ..error = error
+    ..stackTrace = stackTrace
+    ..context = context;
 
   /// Releases a [LogEntry] back to the pool.
   @internal

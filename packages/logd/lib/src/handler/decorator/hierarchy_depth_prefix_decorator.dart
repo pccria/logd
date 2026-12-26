@@ -8,10 +8,7 @@ final class HierarchyDepthPrefixDecorator extends StructuralDecorator {
   ///
   /// - [indent]: The string used for each level of depth (default: '│   ').
   /// - [style]: Optional style for the hierarchy prefix.
-  const HierarchyDepthPrefixDecorator({
-    this.indent = '│ ',
-    this.style,
-  });
+  const HierarchyDepthPrefixDecorator({this.indent = '│ ', this.style});
 
   /// The string used for each level of depth.
   final String indent;

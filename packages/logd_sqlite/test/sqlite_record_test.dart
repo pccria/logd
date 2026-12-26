@@ -71,15 +71,16 @@ void main() {
         // ['level'] must return int, NOT LogLevel, preserving exact DB
         // column contract
         expect(record['id'], equals(7));
-      expect(record['level'], equals(4));
-      expect(record['level'], isA<int>());
-      expect(record['level_name'], equals('error'));
-      expect(record['logger_name'], equals('auth.service'));
-      expect(record['origin'], equals('Auth.login'));
-      expect(record['message'], equals('Invalid credentials'));
-      expect(record['created_at'], equals(1770000010000));
-      expect(record['non_existent_key'], isNull);
-    });
+        expect(record['level'], equals(4));
+        expect(record['level'], isA<int>());
+        expect(record['level_name'], equals('error'));
+        expect(record['logger_name'], equals('auth.service'));
+        expect(record['origin'], equals('Auth.login'));
+        expect(record['message'], equals('Invalid credentials'));
+        expect(record['created_at'], equals(1770000010000));
+        expect(record['non_existent_key'], isNull);
+      },
+    );
 
     test('toMap and fromRow round-trip preserving equality', () {
       const record = SqliteLogRecord(

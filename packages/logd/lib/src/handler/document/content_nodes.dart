@@ -12,19 +12,13 @@ part of 'document.dart';
 /// poolable mutable objects. Use `Arena` to check out and release them.
 sealed class ContentNode extends LogNode {
   /// Creates a [ContentNode].
-  ContentNode({
-    required this.segments,
-    super.tags,
-  });
+  ContentNode({required this.segments, super.tags});
 
   /// The list of styled text segments that make up this content.
   List<StyledText> segments;
 
   /// Creates a copy of this node with optional new segments or tags.
-  ContentNode copyWith({
-    final List<StyledText>? segments,
-    final int? tags,
-  });
+  ContentNode copyWith({final List<StyledText>? segments, final int? tags});
 
   @override
   void reset() {
@@ -56,10 +50,7 @@ sealed class ContentNode extends LogNode {
 /// Primary metadata section (timestamp, level, logger).
 final class HeaderNode extends ContentNode {
   /// Creates a [HeaderNode].
-  HeaderNode({
-    required super.segments,
-    super.tags = LogTag.header,
-  });
+  HeaderNode({required super.segments, super.tags = LogTag.header});
 
   /// Named constructor for arena pool allocation.
   @internal
@@ -72,10 +63,7 @@ final class HeaderNode extends ContentNode {
   }
 
   @override
-  HeaderNode copyWith({
-    final List<StyledText>? segments,
-    final int? tags,
-  }) =>
+  HeaderNode copyWith({final List<StyledText>? segments, final int? tags}) =>
       HeaderNode(
         segments: segments ?? List<StyledText>.from(this.segments),
         tags: tags ?? this.tags,
@@ -85,10 +73,7 @@ final class HeaderNode extends ContentNode {
 /// The main log message.
 final class MessageNode extends ContentNode {
   /// Creates a [MessageNode].
-  MessageNode({
-    required super.segments,
-    super.tags = LogTag.message,
-  });
+  MessageNode({required super.segments, super.tags = LogTag.message});
 
   /// Named constructor for arena pool allocation.
   @internal
@@ -101,10 +86,7 @@ final class MessageNode extends ContentNode {
   }
 
   @override
-  MessageNode copyWith({
-    final List<StyledText>? segments,
-    final int? tags,
-  }) =>
+  MessageNode copyWith({final List<StyledText>? segments, final int? tags}) =>
       MessageNode(
         segments: segments ?? List<StyledText>.from(this.segments),
         tags: tags ?? this.tags,
@@ -114,10 +96,7 @@ final class MessageNode extends ContentNode {
 /// Error information.
 final class ErrorNode extends ContentNode {
   /// Creates an [ErrorNode].
-  ErrorNode({
-    required super.segments,
-    super.tags = LogTag.error,
-  });
+  ErrorNode({required super.segments, super.tags = LogTag.error});
 
   /// Named constructor for arena pool allocation.
   @internal
@@ -130,10 +109,7 @@ final class ErrorNode extends ContentNode {
   }
 
   @override
-  ErrorNode copyWith({
-    final List<StyledText>? segments,
-    final int? tags,
-  }) =>
+  ErrorNode copyWith({final List<StyledText>? segments, final int? tags}) =>
       ErrorNode(
         segments: segments ?? List<StyledText>.from(this.segments),
         tags: tags ?? this.tags,
@@ -143,20 +119,14 @@ final class ErrorNode extends ContentNode {
 /// Supplementary info (origin, stack trace).
 final class FooterNode extends ContentNode {
   /// Creates a [FooterNode].
-  FooterNode({
-    required super.segments,
-    super.tags = LogTag.none,
-  });
+  FooterNode({required super.segments, super.tags = LogTag.none});
 
   /// Named constructor for arena pool allocation.
   @internal
   FooterNode.pooled() : super(segments: []);
 
   @override
-  FooterNode copyWith({
-    final List<StyledText>? segments,
-    final int? tags,
-  }) =>
+  FooterNode copyWith({final List<StyledText>? segments, final int? tags}) =>
       FooterNode(
         segments: segments ?? List<StyledText>.from(this.segments),
         tags: tags ?? this.tags,
@@ -166,20 +136,14 @@ final class FooterNode extends ContentNode {
 /// Diagnostic metadata sections.
 final class MetadataNode extends ContentNode {
   /// Creates a [MetadataNode].
-  MetadataNode({
-    required super.segments,
-    super.tags = LogTag.none,
-  });
+  MetadataNode({required super.segments, super.tags = LogTag.none});
 
   /// Named constructor for arena pool allocation.
   @internal
   MetadataNode.pooled() : super(segments: []);
 
   @override
-  MetadataNode copyWith({
-    final List<StyledText>? segments,
-    final int? tags,
-  }) =>
+  MetadataNode copyWith({final List<StyledText>? segments, final int? tags}) =>
       MetadataNode(
         segments: segments ?? List<StyledText>.from(this.segments),
         tags: tags ?? this.tags,
@@ -193,10 +157,7 @@ final class FillerNode extends LogNode {
 
   /// Named constructor for arena pool allocation.
   @internal
-  FillerNode.pooled()
-      : char = '',
-        style = null,
-        count = 0;
+  FillerNode.pooled() : char = '', style = null, count = 0;
 
   /// The character used to fill the space.
   String char;
@@ -226,12 +187,11 @@ final class FillerNode extends LogNode {
     final int? tags,
     final LogStyle? style,
     final int? count,
-  }) =>
-      FillerNode(
-        char ?? this.char,
-        tags: tags ?? this.tags,
-        style: style ?? this.style,
-      )..count = count ?? this.count;
+  }) => FillerNode(
+    char ?? this.char,
+    tags: tags ?? this.tags,
+    style: style ?? this.style,
+  )..count = count ?? this.count;
 
   @override
   bool operator ==(final Object other) =>
@@ -286,20 +246,17 @@ final class MapNode extends LogNode {
 
   @override
   int get hashCode => Object.hash(
-        runtimeType,
-        Object.hashAll(
-          (map.entries.toList()
-                ..sort((final a, final b) => a.key.compareTo(b.key)))
-              .map((final e) => Object.hash(e.key, e.value)),
-        ),
-        tags,
-      );
+    runtimeType,
+    Object.hashAll(
+      (map.entries.toList()..sort((final a, final b) => a.key.compareTo(b.key)))
+          .map((final e) => Object.hash(e.key, e.value)),
+    ),
+    tags,
+  );
 
   @override
-  String toString() => convert.jsonEncode(
-        map,
-        toEncodable: (final object) => object.toString(),
-      );
+  String toString() =>
+      convert.jsonEncode(map, toEncodable: (final object) => object.toString());
 }
 
 /// A node that carries raw structured data as a list.
@@ -337,7 +294,7 @@ final class ListNode extends LogNode {
 
   @override
   String toString() => convert.jsonEncode(
-        list,
-        toEncodable: (final object) => object.toString(),
-      );
+    list,
+    toEncodable: (final object) => object.toString(),
+  );
 }

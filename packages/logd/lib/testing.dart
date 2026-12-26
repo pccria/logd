@@ -104,12 +104,7 @@ class TestLogger {
   TestLogger(this.name) {
     Logger.configure(
       name,
-      handlers: [
-        Handler(
-          formatter: const PlainFormatter(),
-          sink: sink,
-        ),
-      ],
+      handlers: [Handler(formatter: const PlainFormatter(), sink: sink)],
     );
   }
 
@@ -144,21 +139,15 @@ Matcher hasLog({
   final Object? message,
   final String? loggerName,
   final Map<String, dynamic>? context,
-}) =>
-    _HasLogMatcher(
-      level: level,
-      message: message,
-      loggerName: loggerName,
-      context: context,
-    );
+}) => _HasLogMatcher(
+  level: level,
+  message: message,
+  loggerName: loggerName,
+  context: context,
+);
 
 class _HasLogMatcher extends Matcher {
-  _HasLogMatcher({
-    this.level,
-    this.message,
-    this.loggerName,
-    this.context,
-  });
+  _HasLogMatcher({this.level, this.message, this.loggerName, this.context});
 
   final LogLevel? level;
   final Object? message;

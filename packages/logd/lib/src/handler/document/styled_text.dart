@@ -6,11 +6,7 @@ part of 'document.dart';
 @immutable
 class StyledText {
   /// Creates a [StyledText].
-  const StyledText(
-    this.text, {
-    this.tags = LogTag.none,
-    this.style,
-  });
+  const StyledText(this.text, {this.tags = LogTag.none, this.style});
 
   /// The textual content.
   final String text;

@@ -9,11 +9,7 @@ Future<void> main() async {
   // SCENARIO 1: Simple Indentation (Tree Style)
   const treeHandler = Handler(
     formatter: PlainFormatter(metadata: {}),
-    decorators: [
-      HierarchyDepthPrefixDecorator(
-        indent: '│   ',
-      ),
-    ],
+    decorators: [HierarchyDepthPrefixDecorator(indent: '│   ')],
     sink: ConsoleSink(),
   );
 
@@ -35,9 +31,7 @@ Future<void> main() async {
   const boxedHandler = Handler(
     formatter: StructuredFormatter(),
     decorators: [
-      HierarchyDepthPrefixDecorator(
-        indent: '    ',
-      ),
+      HierarchyDepthPrefixDecorator(indent: '    '),
       BoxDecorator(borderStyle: BorderStyle.rounded),
     ],
     sink: ConsoleSink(lineLength: 50),
@@ -58,8 +52,9 @@ Future<void> main() async {
 
 void _log(final String root, final int depth, final String msg) {
   // Generate logger name to reflect depth
-  final name =
-      depth == 0 ? root : '$root.${List.filled(depth, 'sub').join('.')}';
+  final name = depth == 0
+      ? root
+      : '$root.${List.filled(depth, 'sub').join('.')}';
 
   Logger.get(name).info(msg);
 }

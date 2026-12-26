@@ -17,8 +17,9 @@ String fetchNativeTimezoneName() {
     if (intl == null) {
       throw Exception('Intl API not available');
     }
-    final dtfConstructor =
-        intl.getProperty<jsi.JSFunction?>('DateTimeFormat'.toJS);
+    final dtfConstructor = intl.getProperty<jsi.JSFunction?>(
+      'DateTimeFormat'.toJS,
+    );
     if (dtfConstructor == null) {
       throw Exception('DateTimeFormat not available');
     }

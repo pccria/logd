@@ -22,15 +22,16 @@ base class ConsoleSink extends EncodingSink {
     super.enabled,
     this.usePrint,
   }) : super(
-          encoder: encoder ??
-              (allowSgr
-                  ? const AutoConsoleEncoder(allowSgr: true)
-                  : const AutoConsoleEncoder()),
-          delegate: usePrint == true
-              ? PrintSink.staticWrite
-              : (usePrint == false ? _stdoutWrite : _staticWrite),
-          preferredWidth: lineLength,
-        );
+         encoder:
+             encoder ??
+             (allowSgr
+                 ? const AutoConsoleEncoder(allowSgr: true)
+                 : const AutoConsoleEncoder()),
+         delegate: usePrint == true
+             ? PrintSink.staticWrite
+             : (usePrint == false ? _stdoutWrite : _staticWrite),
+         preferredWidth: lineLength,
+       );
 
   /// The maximum line length for the output.
   final int? lineLength;

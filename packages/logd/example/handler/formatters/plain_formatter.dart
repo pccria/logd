@@ -58,8 +58,9 @@ void main() async {
   Logger.get('sys.indent').info('Starting top-level operation.');
 
   Logger.get('sys.indent.sub.feature.module').debug(
-      'This is a very long message that must wrap multiple times because the '
-      'indentation has consumed most of the 45-character width.');
+    'This is a very long message that must wrap multiple times because the '
+    'indentation has consumed most of the 45-character width.',
+  );
   print('-' * 40);
 
   // --- Run Scenario B: Micro-Box ---

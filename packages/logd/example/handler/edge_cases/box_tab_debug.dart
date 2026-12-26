@@ -4,9 +4,7 @@ void main() {
   print('=== Box Tab Debug: Standard Engine ===');
   final standardHandler = Handler(
     formatter: const PlainFormatter(metadata: {}),
-    decorators: const [
-      BoxDecorator(borderStyle: BorderStyle.sharp),
-    ],
+    decorators: const [BoxDecorator(borderStyle: BorderStyle.sharp)],
     sink: const ConsoleSink(lineLength: 40),
     engine: const StandardEngine(),
   );
@@ -19,9 +17,7 @@ void main() {
   print('\n=== Box Tab Debug: Native Engine ===');
   final nativeHandler = Handler(
     formatter: const PlainFormatter(metadata: {}),
-    decorators: const [
-      BoxDecorator(borderStyle: BorderStyle.sharp),
-    ],
+    decorators: const [BoxDecorator(borderStyle: BorderStyle.sharp)],
     sink: const ConsoleSink(lineLength: 40),
     engine: NativeEngine(),
   );

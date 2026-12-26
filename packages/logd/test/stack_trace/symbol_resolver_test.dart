@@ -23,30 +23,27 @@ void main() {
       expect(result.caller, isNotNull);
       expect(result.caller!.className, equals('UserService'));
       expect(result.caller!.methodName, equals('fetchProfile'));
-      expect(
-        result.caller!.fullMethod,
-        equals('UserService.fetchProfile'),
-      );
+      expect(result.caller!.fullMethod, equals('UserService.fetchProfile'));
 
       expect(result.frames, hasLength(2));
       expect(result.frames[1].className, equals('AuthManager'));
       expect(result.frames[1].methodName, equals('login'));
     });
 
-    test('falls back to original frame info if symbolResolver returns null',
-        () {
-      final obfuscatedTrace = StackTrace.fromString('''
+    test(
+      'falls back to original frame info if symbolResolver returns null',
+      () {
+        final obfuscatedTrace = StackTrace.fromString('''
 #0 _unknownSymbol (package:myapp/main.dart:10:5)
 ''');
 
-      final parser = StackTraceParser(
-        symbolResolver: (final symbol) => null,
-      );
+        final parser = StackTraceParser(symbolResolver: (final symbol) => null);
 
-      final result = parser.parse(stackTrace: obfuscatedTrace);
+        final result = parser.parse(stackTrace: obfuscatedTrace);
 
-      expect(result.caller, isNotNull);
-      expect(result.caller!.methodName, equals('_unknownSymbol'));
-    });
+        expect(result.caller, isNotNull);
+        expect(result.caller!.methodName, equals('_unknownSymbol'));
+      },
+    );
   });
 }

@@ -68,22 +68,19 @@ void main() {
         final handler = ConsoleHandler();
         Logger.configure('test.console.default', handlers: [handler]);
 
-        await IOOverrides.runZoned(
-          () async {
-            await runZoned(
-              () async {
-                Logger.get('test.console.default').info(rawAnsi);
-                await handler.flush();
+        await IOOverrides.runZoned(() async {
+          await runZoned(
+            () async {
+              Logger.get('test.console.default').info(rawAnsi);
+              await handler.flush();
+            },
+            zoneSpecification: ZoneSpecification(
+              print: (final self, final parent, final zone, final line) {
+                capturedPrint.add(line);
               },
-              zoneSpecification: ZoneSpecification(
-                print: (final self, final parent, final zone, final line) {
-                  capturedPrint.add(line);
-                },
-              ),
-            );
-          },
-          stdout: () => mockStdout,
-        );
+            ),
+          );
+        }, stdout: () => mockStdout);
 
         await handler.dispose();
 
@@ -104,22 +101,19 @@ void main() {
         final handler = ConsoleHandler(allowSgr: true);
         Logger.configure('test.console.allowsgr', handlers: [handler]);
 
-        await IOOverrides.runZoned(
-          () async {
-            await runZoned(
-              () async {
-                Logger.get('test.console.allowsgr').info(rawAnsi);
-                await handler.flush();
+        await IOOverrides.runZoned(() async {
+          await runZoned(
+            () async {
+              Logger.get('test.console.allowsgr').info(rawAnsi);
+              await handler.flush();
+            },
+            zoneSpecification: ZoneSpecification(
+              print: (final self, final parent, final zone, final line) {
+                capturedPrint.add(line);
               },
-              zoneSpecification: ZoneSpecification(
-                print: (final self, final parent, final zone, final line) {
-                  capturedPrint.add(line);
-                },
-              ),
-            );
-          },
-          stdout: () => mockStdout,
-        );
+            ),
+          );
+        }, stdout: () => mockStdout);
 
         await handler.dispose();
 
@@ -186,57 +180,51 @@ void main() {
       },
     );
 
-    test(
-      'with ConsoleSink(allowSgr: true) and a non-terminal stdout '
-      'the default encoder does not emit theme styling codes',
-      () async {
-        final mockStdout = _CapturingStdout(supportsAnsi: false);
-        final capturedPrint = <String>[];
-        const factory = StandardPipelineFactory();
-        final doc = StandardDocument()
-          ..nodes.add(
-            MessageNode(
-              segments: [
-                const StyledText(
-                  'styled error message',
-                  style: LogStyle(color: LogColor.red),
-                ),
-              ],
-            ),
-          );
-        final entry = LogEntry(
-          level: LogLevel.error,
-          message: 'styled error message',
-          loggerName: 'test.nonterminal',
-          origin: 'test',
-          timestamp: '2026-11-07T00:00:00Z',
-        );
-
-        const sink = ConsoleSink(allowSgr: true);
-
-        await IOOverrides.runZoned(
-          () async {
-            await runZoned(
-              () async {
-                await sink.output(doc, entry, LogLevel.error, factory);
-              },
-              zoneSpecification: ZoneSpecification(
-                print: (final self, final parent, final zone, final line) {
-                  capturedPrint.add(line);
-                },
+    test('with ConsoleSink(allowSgr: true) and a non-terminal stdout '
+        'the default encoder does not emit theme styling codes', () async {
+      final mockStdout = _CapturingStdout(supportsAnsi: false);
+      final capturedPrint = <String>[];
+      const factory = StandardPipelineFactory();
+      final doc = StandardDocument()
+        ..nodes.add(
+          MessageNode(
+            segments: [
+              const StyledText(
+                'styled error message',
+                style: LogStyle(color: LogColor.red),
               ),
-            );
-          },
-          stdout: () => mockStdout,
+            ],
+          ),
         );
+      final entry = LogEntry(
+        level: LogLevel.error,
+        message: 'styled error message',
+        loggerName: 'test.nonterminal',
+        origin: 'test',
+        timestamp: '2026-11-07T00:00:00Z',
+      );
 
-        final output = mockStdout.bytes.isNotEmpty
-            ? utf8.decode(mockStdout.bytes)
-            : capturedPrint.join('\n');
-        expect(output, contains('styled error message'));
-        expect(output, isNot(contains('\u001B[')));
-      },
-    );
+      const sink = ConsoleSink(allowSgr: true);
+
+      await IOOverrides.runZoned(() async {
+        await runZoned(
+          () async {
+            await sink.output(doc, entry, LogLevel.error, factory);
+          },
+          zoneSpecification: ZoneSpecification(
+            print: (final self, final parent, final zone, final line) {
+              capturedPrint.add(line);
+            },
+          ),
+        );
+      }, stdout: () => mockStdout);
+
+      final output = mockStdout.bytes.isNotEmpty
+          ? utf8.decode(mockStdout.bytes)
+          : capturedPrint.join('\n');
+      expect(output, contains('styled error message'));
+      expect(output, isNot(contains('\u001B[')));
+    });
 
     test(
       'PlainFileHandler is unaffected either way (neutralizes ANSI codes)',

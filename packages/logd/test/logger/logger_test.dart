@@ -123,27 +123,29 @@ void main() {
       Logger.reset();
     });
 
-    test('freezeInheritance snapshots current effective config to children',
-        () {
-      Logger.configure('global', enabled: false, logLevel: LogLevel.error);
-      final parent = Logger.get('app');
-      final child = Logger.get('app.ui');
+    test(
+      'freezeInheritance snapshots current effective config to children',
+      () {
+        Logger.configure('global', enabled: false, logLevel: LogLevel.error);
+        final parent = Logger.get('app');
+        final child = Logger.get('app.ui');
 
-      // Before freeze: children have no explicit config for these fields
-      parent.freezeInheritance();
+        // Before freeze: children have no explicit config for these fields
+        parent.freezeInheritance();
 
-      // Now parent/child should have explicit config entries in registry
-      // (internally, but we check effective values stay the same)
-      expect(child.enabled, isFalse);
-      expect(child.logLevel, equals(LogLevel.error));
+        // Now parent/child should have explicit config entries in registry
+        // (internally, but we check effective values stay the same)
+        expect(child.enabled, isFalse);
+        expect(child.logLevel, equals(LogLevel.error));
 
-      // Change global: frozen children should NOT change
-      Logger.configure('global', enabled: true, logLevel: LogLevel.trace);
-      expect(parent.enabled, isFalse);
-      expect(parent.logLevel, equals(LogLevel.error));
-      expect(child.enabled, isFalse);
-      expect(child.logLevel, equals(LogLevel.error));
-    });
+        // Change global: frozen children should NOT change
+        Logger.configure('global', enabled: true, logLevel: LogLevel.trace);
+        expect(parent.enabled, isFalse);
+        expect(parent.logLevel, equals(LogLevel.error));
+        expect(child.enabled, isFalse);
+        expect(child.logLevel, equals(LogLevel.error));
+      },
+    );
 
     test('freezeInheritance does not override explicit child config', () {
       Logger.configure('global', logLevel: LogLevel.info);
@@ -197,9 +199,7 @@ void main() {
         'buffer_test',
         handlers: [
           Handler(
-            formatter: const PlainFormatter(
-              metadata: {},
-            ),
+            formatter: const PlainFormatter(metadata: {}),
             sink: logCollector,
           ),
         ],
@@ -227,27 +227,29 @@ void main() {
       Logger.reset();
     });
 
-    test('InternalLogger does not recursively log when a handler fails',
-        () async {
-      await runZoned(
-        () async {
-          final failingHandler = Handler(
-            formatter: const PlainFormatter(),
-            sink: FailingSink(),
-          );
+    test(
+      'InternalLogger does not recursively log when a handler fails',
+      () async {
+        await runZoned(
+          () async {
+            final failingHandler = Handler(
+              formatter: const PlainFormatter(),
+              sink: FailingSink(),
+            );
 
-          Logger.configure('global', handlers: [failingHandler]);
+            Logger.configure('global', handlers: [failingHandler]);
 
-          // This should NOT cause a stack overflow
-          Logger.get().info('trigger failure');
-        },
-        zoneSpecification: ZoneSpecification(
-          print: (final self, final parent, final zone, final line) {
-            // Suppress printing
+            // This should NOT cause a stack overflow
+            Logger.get().info('trigger failure');
           },
-        ),
-      );
-    });
+          zoneSpecification: ZoneSpecification(
+            print: (final self, final parent, final zone, final line) {
+              // Suppress printing
+            },
+          ),
+        );
+      },
+    );
   });
 
   group('Logger Hierarchy Edge Cases', () {
@@ -302,10 +304,7 @@ void main() {
       Logger.configure(
         'app',
         handlers: [
-          const Handler(
-            formatter: PlainFormatter(),
-            sink: ConsoleSink(),
-          ),
+          const Handler(formatter: PlainFormatter(), sink: ConsoleSink()),
         ],
       );
       expect(Logger.get('app').handlers, hasLength(1));
@@ -327,10 +326,7 @@ void main() {
         includeFileLineInHeader: false,
         stackMethodCount: {LogLevel.error: 3},
         handlers: [
-          const Handler(
-            formatter: PlainFormatter(),
-            sink: ConsoleSink(),
-          ),
+          const Handler(formatter: PlainFormatter(), sink: ConsoleSink()),
         ],
       );
 
@@ -397,40 +393,36 @@ void main() {
       Logger.reset();
     });
 
-    test('merges partial stackMethodCount maps up the hierarchy and defaults',
-        () {
-      // Parent configures LogLevel.warning and LogLevel.info
-      Logger.configure(
-        'app',
-        stackMethodCount: {
-          LogLevel.warning: 4,
-          LogLevel.info: 1,
-        },
-      );
+    test(
+      'merges partial stackMethodCount maps up the hierarchy and defaults',
+      () {
+        // Parent configures LogLevel.warning and LogLevel.info
+        Logger.configure(
+          'app',
+          stackMethodCount: {LogLevel.warning: 4, LogLevel.info: 1},
+        );
 
-      // Child configures only LogLevel.error and LogLevel.info
-      Logger.configure(
-        'app.child',
-        stackMethodCount: {
-          LogLevel.error: 12,
-          LogLevel.info: 2,
-        },
-      );
+        // Child configures only LogLevel.error and LogLevel.info
+        Logger.configure(
+          'app.child',
+          stackMethodCount: {LogLevel.error: 12, LogLevel.info: 2},
+        );
 
-      final child = Logger.get('app.child');
-      final childSMC = child.stackMethodCount;
+        final child = Logger.get('app.child');
+        final childSMC = child.stackMethodCount;
 
-      // Child explicit/overridden values
-      expect(childSMC[LogLevel.error], equals(12));
-      expect(childSMC[LogLevel.info], equals(2));
+        // Child explicit/overridden values
+        expect(childSMC[LogLevel.error], equals(12));
+        expect(childSMC[LogLevel.info], equals(2));
 
-      // Parent inherited value
-      expect(childSMC[LogLevel.warning], equals(4));
+        // Parent inherited value
+        expect(childSMC[LogLevel.warning], equals(4));
 
-      // Default fallback values
-      expect(childSMC[LogLevel.debug], equals(0));
-      expect(childSMC[LogLevel.trace], equals(0));
-    });
+        // Default fallback values
+        expect(childSMC[LogLevel.debug], equals(0));
+        expect(childSMC[LogLevel.trace], equals(0));
+      },
+    );
 
     test('should fallback to console print when all handlers fail', () async {
       final printed = <String>[];
@@ -439,10 +431,7 @@ void main() {
           Logger.configure(
             'fallback_test',
             handlers: [
-              Handler(
-                formatter: const PlainFormatter(),
-                sink: FailingSink(),
-              ),
+              Handler(formatter: const PlainFormatter(), sink: FailingSink()),
             ],
           );
           Logger.get('fallback_test').info('Test fallback message');
@@ -471,21 +460,14 @@ void main() {
       final originalHandler = Logger.fallbackHandler;
       addTearDown(() => Logger.fallbackHandler = originalHandler);
 
-      Logger.fallbackHandler = (
-        final entry,
-        final error,
-        final stackTrace,
-      ) {
+      Logger.fallbackHandler = (final entry, final error, final stackTrace) {
         customPrinted.add('CUSTOM_FALLBACK: ${entry.message}');
       };
 
       Logger.configure(
         'custom_fallback_test',
         handlers: [
-          Handler(
-            formatter: const PlainFormatter(),
-            sink: FailingSink(),
-          ),
+          Handler(formatter: const PlainFormatter(), sink: FailingSink()),
         ],
       );
 
@@ -495,9 +477,8 @@ void main() {
       expect(customPrinted, isNotEmpty);
       expect(
         customPrinted.any(
-          (final line) => line.contains(
-            'CUSTOM_FALLBACK: Test custom fallback message',
-          ),
+          (final line) =>
+              line.contains('CUSTOM_FALLBACK: Test custom fallback message'),
         ),
         isTrue,
       );
@@ -614,10 +595,7 @@ void main() {
         'newer pattern rules override older pattern rules when both match',
         () {
           Logger.configurePattern('app.*', logLevel: LogLevel.info);
-          Logger.configurePattern(
-            'app.services.*',
-            logLevel: LogLevel.warning,
-          );
+          Logger.configurePattern('app.services.*', logLevel: LogLevel.warning);
 
           final auth = Logger.get('app.services.auth');
           final ui = Logger.get('app.ui');
@@ -716,47 +694,44 @@ void main() {
         },
       );
 
-      test(
-        'resets warned deep loggers set when Logger.reset() is called',
-        () {
-          final logs = <String>[];
-          final previousMax = Logger.maxHierarchyDepth;
-          Logger.maxHierarchyDepth = 3;
-          try {
-            runZoned(
-              () {
-                Logger.get('a.b.c.d');
+      test('resets warned deep loggers set when Logger.reset() is called', () {
+        final logs = <String>[];
+        final previousMax = Logger.maxHierarchyDepth;
+        Logger.maxHierarchyDepth = 3;
+        try {
+          runZoned(
+            () {
+              Logger.get('a.b.c.d');
+            },
+            zoneSpecification: ZoneSpecification(
+              print: (final self, final parent, final zone, final line) {
+                logs.add(line);
               },
-              zoneSpecification: ZoneSpecification(
-                print: (final self, final parent, final zone, final line) {
-                  logs.add(line);
-                },
-              ),
-            );
-            expect(logs, hasLength(1));
-            logs.clear();
+            ),
+          );
+          expect(logs, hasLength(1));
+          logs.clear();
 
-            // Reset globally
-            Logger.reset();
+          // Reset globally
+          Logger.reset();
 
-            runZoned(
-              () {
-                // Access again after reset: should warn again
-                Logger.get('a.b.c.d');
+          runZoned(
+            () {
+              // Access again after reset: should warn again
+              Logger.get('a.b.c.d');
+            },
+            zoneSpecification: ZoneSpecification(
+              print: (final self, final parent, final zone, final line) {
+                logs.add(line);
               },
-              zoneSpecification: ZoneSpecification(
-                print: (final self, final parent, final zone, final line) {
-                  logs.add(line);
-                },
-              ),
-            );
-            expect(logs, hasLength(1));
-          } finally {
-            Logger.maxHierarchyDepth = previousMax;
-            Logger.reset();
-          }
-        },
-      );
+            ),
+          );
+          expect(logs, hasLength(1));
+        } finally {
+          Logger.maxHierarchyDepth = previousMax;
+          Logger.reset();
+        }
+      });
 
       test(
         'disables hierarchy depth warning check when maxHierarchyDepth is <= 0',

@@ -111,8 +111,10 @@ packages/logd/src/logger/logger.dart 1664:12
 #1      otherFunction (package:my_app/src/file.dart:56:78)
 ''');
 
-        final resultDefault =
-            parserDefault.parse(stackTrace: trace, maxFrames: 3);
+        final resultDefault = parserDefault.parse(
+          stackTrace: trace,
+          maxFrames: 3,
+        );
         expect(resultDefault.frames, hasLength(2));
         expect(
           resultDefault.frames.any(
@@ -123,8 +125,10 @@ packages/logd/src/logger/logger.dart 1664:12
 
         // 2. includeAsyncOrigin = true
         const parserWithAsync = StackTraceParser(includeAsyncOrigin: true);
-        final resultWithAsync =
-            parserWithAsync.parse(stackTrace: trace, maxFrames: 3);
+        final resultWithAsync = parserWithAsync.parse(
+          stackTrace: trace,
+          maxFrames: 3,
+        );
         expect(resultWithAsync.frames, hasLength(3));
         expect(
           resultWithAsync.frames[1].methodName,
@@ -161,16 +165,18 @@ packages/logd/src/logger/logger.dart 1664:12
       },
     );
 
-    test('should parse actual native stack trace correctly on current platform',
-        () {
-      const parser = StackTraceParser();
-      final trace = StackTrace.current;
-      final result = parser.parse(stackTrace: trace, maxFrames: 1);
+    test(
+      'should parse actual native stack trace correctly on current platform',
+      () {
+        const parser = StackTraceParser();
+        final trace = StackTrace.current;
+        final result = parser.parse(stackTrace: trace, maxFrames: 1);
 
-      expect(result.caller, isNotNull);
-      expect(result.caller!.methodName, isNotEmpty);
-      expect(result.caller!.filePath, isNotEmpty);
-      expect(result.caller!.lineNumber, greaterThan(0));
-    });
+        expect(result.caller, isNotNull);
+        expect(result.caller!.methodName, isNotEmpty);
+        expect(result.caller!.filePath, isNotEmpty);
+        expect(result.caller!.lineNumber, greaterThan(0));
+      },
+    );
   });
 }

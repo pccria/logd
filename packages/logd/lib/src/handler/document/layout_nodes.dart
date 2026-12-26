@@ -13,11 +13,7 @@ part of 'document.dart';
 /// poolable mutable objects. Use `Arena` to check out and release them.
 sealed class LayoutNode extends LogNode {
   /// Creates a [LayoutNode].
-  LayoutNode({
-    required this.children,
-    this.title,
-    super.tags,
-  });
+  LayoutNode({required this.children, this.title, super.tags});
 
   /// The child nodes contained within this layout structure.
   List<LogNode> children;
@@ -57,12 +53,8 @@ sealed class LayoutNode extends LogNode {
           tags == other.tags;
 
   @override
-  int get hashCode => Object.hash(
-        runtimeType,
-        Object.hashAll(children),
-        title,
-        tags,
-      );
+  int get hashCode =>
+      Object.hash(runtimeType, Object.hashAll(children), title, tags);
 }
 
 /// A framed container (box).
@@ -79,9 +71,9 @@ final class BoxNode extends LayoutNode {
   /// Named constructor for arena pool allocation.
   @internal
   BoxNode.pooled()
-      : border = BoxBorderStyle.rounded,
-        style = null,
-        super(children: []);
+    : border = BoxBorderStyle.rounded,
+      style = null,
+      super(children: []);
 
   /// The visual style of the box borders.
   BoxBorderStyle border;
@@ -103,14 +95,13 @@ final class BoxNode extends LayoutNode {
     final int? tags,
     final BoxBorderStyle? border,
     final LogStyle? style,
-  }) =>
-      BoxNode(
-        children: children ?? List<LogNode>.from(this.children),
-        title: title ?? this.title,
-        tags: tags ?? this.tags,
-        border: border ?? this.border,
-        style: style ?? this.style,
-      );
+  }) => BoxNode(
+    children: children ?? List<LogNode>.from(this.children),
+    title: title ?? this.title,
+    tags: tags ?? this.tags,
+    border: border ?? this.border,
+    style: style ?? this.style,
+  );
 
   @override
   bool operator ==(final Object other) =>
@@ -145,17 +136,17 @@ enum BoxBorderStyle {
     }
     return switch (this) {
       BoxBorderStyle.rounded || BoxBorderStyle.sharp => switch (pos) {
-          BoxBorderPosition.horizontal => '─',
-          BoxBorderPosition.vertical => '│',
-          BoxBorderPosition.middle => '├',
-          _ => '',
-        },
+        BoxBorderPosition.horizontal => '─',
+        BoxBorderPosition.vertical => '│',
+        BoxBorderPosition.middle => '├',
+        _ => '',
+      },
       BoxBorderStyle.double => switch (pos) {
-          BoxBorderPosition.horizontal => '═',
-          BoxBorderPosition.vertical => '║',
-          BoxBorderPosition.middle => '╠',
-          _ => '',
-        },
+        BoxBorderPosition.horizontal => '═',
+        BoxBorderPosition.vertical => '║',
+        BoxBorderPosition.middle => '╠',
+        _ => '',
+      },
       _ => '',
     };
   }
@@ -167,29 +158,23 @@ enum BoxBorderStyle {
     }
     return switch (this) {
       BoxBorderStyle.rounded => switch (pos) {
-          BoxBorderPosition.top => corner == BoxBorderCorner.left ? '╭' : '╮',
-          BoxBorderPosition.bottom =>
-            corner == BoxBorderCorner.left ? '╰' : '╯',
-          BoxBorderPosition.middle =>
-            corner == BoxBorderCorner.left ? '├' : '┤',
-          _ => '',
-        },
+        BoxBorderPosition.top => corner == BoxBorderCorner.left ? '╭' : '╮',
+        BoxBorderPosition.bottom => corner == BoxBorderCorner.left ? '╰' : '╯',
+        BoxBorderPosition.middle => corner == BoxBorderCorner.left ? '├' : '┤',
+        _ => '',
+      },
       BoxBorderStyle.sharp => switch (pos) {
-          BoxBorderPosition.top => corner == BoxBorderCorner.left ? '┌' : '┐',
-          BoxBorderPosition.bottom =>
-            corner == BoxBorderCorner.left ? '└' : '┘',
-          BoxBorderPosition.middle =>
-            corner == BoxBorderCorner.left ? '├' : '┤',
-          _ => '',
-        },
+        BoxBorderPosition.top => corner == BoxBorderCorner.left ? '┌' : '┐',
+        BoxBorderPosition.bottom => corner == BoxBorderCorner.left ? '└' : '┘',
+        BoxBorderPosition.middle => corner == BoxBorderCorner.left ? '├' : '┤',
+        _ => '',
+      },
       BoxBorderStyle.double => switch (pos) {
-          BoxBorderPosition.top => corner == BoxBorderCorner.left ? '╔' : '╗',
-          BoxBorderPosition.bottom =>
-            corner == BoxBorderCorner.left ? '╚' : '╝',
-          BoxBorderPosition.middle =>
-            corner == BoxBorderCorner.left ? '╠' : '╣',
-          _ => '',
-        },
+        BoxBorderPosition.top => corner == BoxBorderCorner.left ? '╔' : '╗',
+        BoxBorderPosition.bottom => corner == BoxBorderCorner.left ? '╚' : '╝',
+        BoxBorderPosition.middle => corner == BoxBorderCorner.left ? '╠' : '╣',
+        _ => '',
+      },
       _ => '',
     };
   }
@@ -210,7 +195,7 @@ enum BoxBorderPosition {
   horizontal,
 
   /// Vertical line character.
-  vertical;
+  vertical,
 }
 
 /// Horizontal corners of a box.
@@ -219,7 +204,7 @@ enum BoxBorderCorner {
   left,
 
   /// Right corner.
-  right;
+  right,
 }
 
 /// A nested/indented container.
@@ -236,9 +221,9 @@ final class IndentationNode extends LayoutNode {
   /// Named constructor for arena pool allocation.
   @internal
   IndentationNode.pooled()
-      : indentString = '│ ',
-        style = null,
-        super(children: []);
+    : indentString = '│ ',
+      style = null,
+      super(children: []);
 
   /// The indentation string.
   String indentString;
@@ -260,14 +245,13 @@ final class IndentationNode extends LayoutNode {
     final int? tags,
     final String? indentString,
     final LogStyle? style,
-  }) =>
-      IndentationNode(
-        children: children ?? List<LogNode>.from(this.children),
-        title: title ?? this.title,
-        tags: tags ?? this.tags,
-        indentString: indentString ?? this.indentString,
-        style: style ?? this.style,
-      );
+  }) => IndentationNode(
+    children: children ?? List<LogNode>.from(this.children),
+    title: title ?? this.title,
+    tags: tags ?? this.tags,
+    indentString: indentString ?? this.indentString,
+    style: style ?? this.style,
+  );
 
   @override
   bool operator ==(final Object other) =>
@@ -295,12 +279,11 @@ final class GroupNode extends LayoutNode {
     final List<LogNode>? children,
     final StyledText? title,
     final int? tags,
-  }) =>
-      GroupNode(
-        children: children ?? List<LogNode>.from(this.children),
-        title: title ?? this.title,
-        tags: tags ?? this.tags,
-      );
+  }) => GroupNode(
+    children: children ?? List<LogNode>.from(this.children),
+    title: title ?? this.title,
+    tags: tags ?? this.tags,
+  );
 }
 
 /// A node that applies decoration (prefix/suffix) to its content.
@@ -325,17 +308,17 @@ final class DecoratedNode extends LayoutNode {
   /// Named constructor for arena pool allocation.
   @internal
   DecoratedNode.pooled()
-      : leadingWidth = 0,
-        trailingWidth = 0,
-        leadingHint = null,
-        trailingHint = null,
-        leading = null,
-        trailing = null,
-        repeatLeading = false,
-        repeatTrailing = false,
-        alignTrailing = true,
-        style = null,
-        super(children: []);
+    : leadingWidth = 0,
+      trailingWidth = 0,
+      leadingHint = null,
+      trailingHint = null,
+      leading = null,
+      trailing = null,
+      repeatLeading = false,
+      repeatTrailing = false,
+      alignTrailing = true,
+      style = null,
+      super(children: []);
 
   /// Width reserved for leading decoration.
   int leadingWidth;
@@ -397,22 +380,21 @@ final class DecoratedNode extends LayoutNode {
     final bool? repeatTrailing,
     final bool? alignTrailing,
     final LogStyle? style,
-  }) =>
-      DecoratedNode(
-        children: children ?? List<LogNode>.from(this.children),
-        title: title ?? this.title,
-        tags: tags ?? this.tags,
-        leadingWidth: leadingWidth ?? this.leadingWidth,
-        trailingWidth: trailingWidth ?? this.trailingWidth,
-        leadingHint: leadingHint ?? this.leadingHint,
-        trailingHint: trailingHint ?? this.trailingHint,
-        leading: leading ?? this.leading,
-        trailing: trailing ?? this.trailing,
-        repeatLeading: repeatLeading ?? this.repeatLeading,
-        repeatTrailing: repeatTrailing ?? this.repeatTrailing,
-        alignTrailing: alignTrailing ?? this.alignTrailing,
-        style: style ?? this.style,
-      );
+  }) => DecoratedNode(
+    children: children ?? List<LogNode>.from(this.children),
+    title: title ?? this.title,
+    tags: tags ?? this.tags,
+    leadingWidth: leadingWidth ?? this.leadingWidth,
+    trailingWidth: trailingWidth ?? this.trailingWidth,
+    leadingHint: leadingHint ?? this.leadingHint,
+    trailingHint: trailingHint ?? this.trailingHint,
+    leading: leading ?? this.leading,
+    trailing: trailing ?? this.trailing,
+    repeatLeading: repeatLeading ?? this.repeatLeading,
+    repeatTrailing: repeatTrailing ?? this.repeatTrailing,
+    alignTrailing: alignTrailing ?? this.alignTrailing,
+    style: style ?? this.style,
+  );
 
   @override
   bool operator ==(final Object other) =>
@@ -432,18 +414,18 @@ final class DecoratedNode extends LayoutNode {
 
   @override
   int get hashCode => Object.hash(
-        super.hashCode,
-        leadingWidth,
-        trailingWidth,
-        leadingHint,
-        trailingHint,
-        leading != null ? Object.hashAll(leading!) : null,
-        trailing != null ? Object.hashAll(trailing!) : null,
-        repeatLeading,
-        repeatTrailing,
-        alignTrailing,
-        style,
-      );
+    super.hashCode,
+    leadingWidth,
+    trailingWidth,
+    leadingHint,
+    trailingHint,
+    leading != null ? Object.hashAll(leading!) : null,
+    trailing != null ? Object.hashAll(trailing!) : null,
+    repeatLeading,
+    repeatTrailing,
+    alignTrailing,
+    style,
+  );
 
   @override
   void releaseRecursive(final LogPipelineFactory factory) {
@@ -471,11 +453,10 @@ final class ParagraphNode extends LayoutNode {
     final List<LogNode>? children,
     final StyledText? title,
     final int? tags,
-  }) =>
-      ParagraphNode(
-        children: children ?? List<LogNode>.from(this.children),
-        tags: tags ?? this.tags,
-      );
+  }) => ParagraphNode(
+    children: children ?? List<LogNode>.from(this.children),
+    tags: tags ?? this.tags,
+  );
 }
 
 /// A node that lays out its children horizontally on a single physical line.
@@ -492,27 +473,22 @@ final class RowNode extends LayoutNode {
     final List<LogNode>? children,
     final StyledText? title,
     final int? tags,
-  }) =>
-      RowNode(
-        children: children ?? List<LogNode>.from(this.children),
-        tags: tags ?? this.tags,
-      );
+  }) => RowNode(
+    children: children ?? List<LogNode>.from(this.children),
+    tags: tags ?? this.tags,
+  );
 }
 
 /// A collapsible/expandable section.
 final class SectionNode extends LayoutNode {
   /// Creating a [SectionNode].
-  SectionNode({
-    required super.children,
-    required this.summary,
-    super.tags,
-  });
+  SectionNode({required super.children, required this.summary, super.tags});
 
   /// Named constructor for arena pool allocation.
   @internal
   SectionNode.pooled()
-      : summary = ParagraphNode(children: []),
-        super(children: []);
+    : summary = ParagraphNode(children: []),
+      super(children: []);
 
   /// The summary/header that acts as a trigger for the section.
   LogNode summary;
@@ -535,12 +511,11 @@ final class SectionNode extends LayoutNode {
     final StyledText? title,
     final int? tags,
     final LogNode? summary,
-  }) =>
-      SectionNode(
-        children: children ?? List<LogNode>.from(this.children),
-        summary: summary ?? this.summary,
-        tags: tags ?? this.tags,
-      );
+  }) => SectionNode(
+    children: children ?? List<LogNode>.from(this.children),
+    summary: summary ?? this.summary,
+    tags: tags ?? this.tags,
+  );
 }
 
 /// A container that applies horizontal alignment to its children.
@@ -555,9 +530,7 @@ final class AlignmentNode extends LayoutNode {
 
   /// Named constructor for arena pool allocation.
   @internal
-  AlignmentNode.pooled()
-      : alignment = LogAlignment.left,
-        super(children: []);
+  AlignmentNode.pooled() : alignment = LogAlignment.left, super(children: []);
 
   /// The horizontal alignment to apply.
   LogAlignment alignment;
@@ -574,13 +547,12 @@ final class AlignmentNode extends LayoutNode {
     final StyledText? title,
     final int? tags,
     final LogAlignment? alignment,
-  }) =>
-      AlignmentNode(
-        children: children ?? List<LogNode>.from(this.children),
-        title: title ?? this.title,
-        tags: tags ?? this.tags,
-        alignment: alignment ?? this.alignment,
-      );
+  }) => AlignmentNode(
+    children: children ?? List<LogNode>.from(this.children),
+    title: title ?? this.title,
+    tags: tags ?? this.tags,
+    alignment: alignment ?? this.alignment,
+  );
 }
 
 /// A structural node for grid-based layouts.
@@ -595,9 +567,7 @@ final class TableNode extends LayoutNode {
 
   /// Named constructor for arena pool allocation.
   @internal
-  TableNode.pooled()
-      : columnWidths = [],
-        super(children: []);
+  TableNode.pooled() : columnWidths = [], super(children: []);
 
   /// Explicit widths for each column.
   /// If empty, columns are sized dynamically.
@@ -615,13 +585,12 @@ final class TableNode extends LayoutNode {
     final StyledText? title,
     final int? tags,
     final List<int>? columnWidths,
-  }) =>
-      TableNode(
-        children: children ?? List<LogNode>.from(this.children),
-        title: title ?? this.title,
-        tags: tags ?? this.tags,
-        columnWidths: columnWidths ?? List<int>.from(this.columnWidths),
-      );
+  }) => TableNode(
+    children: children ?? List<LogNode>.from(this.children),
+    title: title ?? this.title,
+    tags: tags ?? this.tags,
+    columnWidths: columnWidths ?? List<int>.from(this.columnWidths),
+  );
 }
 
 /// A row within a [TableNode].
@@ -638,11 +607,10 @@ final class TableRowNode extends LayoutNode {
     final List<LogNode>? children,
     final StyledText? title,
     final int? tags,
-  }) =>
-      TableRowNode(
-        children: children ?? List<LogNode>.from(this.children),
-        tags: tags ?? this.tags,
-      );
+  }) => TableRowNode(
+    children: children ?? List<LogNode>.from(this.children),
+    tags: tags ?? this.tags,
+  );
 }
 
 /// A cell within a [TableRowNode].
@@ -657,10 +625,7 @@ final class TableCellNode extends LayoutNode {
 
   /// Named constructor for arena pool allocation.
   @internal
-  TableCellNode.pooled()
-      : colSpan = 1,
-        rowSpan = 1,
-        super(children: []);
+  TableCellNode.pooled() : colSpan = 1, rowSpan = 1, super(children: []);
 
   /// Number of columns this cell spans.
   int colSpan;
@@ -682,11 +647,10 @@ final class TableCellNode extends LayoutNode {
     final int? tags,
     final int? colSpan,
     final int? rowSpan,
-  }) =>
-      TableCellNode(
-        children: children ?? List<LogNode>.from(this.children),
-        colSpan: colSpan ?? this.colSpan,
-        rowSpan: rowSpan ?? this.rowSpan,
-        tags: tags ?? this.tags,
-      );
+  }) => TableCellNode(
+    children: children ?? List<LogNode>.from(this.children),
+    colSpan: colSpan ?? this.colSpan,
+    rowSpan: rowSpan ?? this.rowSpan,
+    tags: tags ?? this.tags,
+  );
 }

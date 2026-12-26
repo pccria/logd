@@ -13,10 +13,7 @@ class StandardEngineBenchmark extends BenchmarkBase {
   void setup() {
     handler = Handler(
       formatter: const JsonFormatter(),
-      sink: EncodingSink(
-        encoder: const JsonEncoder(),
-        delegate: (final _) {},
-      ),
+      sink: EncodingSink(encoder: const JsonEncoder(), delegate: (final _) {}),
       engine: const StandardEngine(),
     );
 
@@ -45,10 +42,7 @@ class AsyncHandlerBenchmark extends AsyncBenchmarkBase {
   Future<void> setup() async {
     handler = AsyncHandler(
       formatter: const JsonFormatter(),
-      sink: EncodingSink(
-        encoder: const JsonEncoder(),
-        delegate: (final _) {},
-      ),
+      sink: EncodingSink(encoder: const JsonEncoder(), delegate: (final _) {}),
     );
     await handler.ready;
 

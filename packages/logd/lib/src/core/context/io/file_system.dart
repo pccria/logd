@@ -4,13 +4,7 @@ import 'dart:typed_data';
 
 export 'file_system_stub.dart' if (dart.library.io) 'file_system_io.dart';
 
-enum LogFileMode {
-  read,
-  write,
-  append,
-  writeOnly,
-  writeOnlyAppend,
-}
+enum LogFileMode { read, write, append, writeOnly, writeOnlyAppend }
 
 abstract class FileSystem {
   File file(final String path);

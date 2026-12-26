@@ -31,12 +31,12 @@ base class IsolateSink extends LogSink<Uint8List> {
   /// across isolates. This means they cannot contain non-static closures or
   /// native resources (unless they are handled via [SendPort] themselves).
   IsolateSink(this.target)
-      : _worker = IsolateWorker(
-          entryPoint: _spawnWorker,
-          initArg: target,
-          debugName: 'IsolateSink',
-        ),
-        super(enabled: target.enabled) {
+    : _worker = IsolateWorker(
+        entryPoint: _spawnWorker,
+        initArg: target,
+        debugName: 'IsolateSink',
+      ),
+      super(enabled: target.enabled) {
     _start();
   }
 
@@ -71,13 +71,7 @@ base class IsolateSink extends LogSink<Uint8List> {
     final copy = Uint8List.fromList(data);
     final transferable = TransferableTypedData.fromList([copy]);
 
-    _worker.send(
-      IsolateLog(
-        data: transferable,
-        entry: entry,
-        level: level,
-      ),
-    );
+    _worker.send(IsolateLog(data: transferable, entry: entry, level: level));
   }
 
   @override
@@ -110,71 +104,65 @@ base class IsolateSink extends LogSink<Uint8List> {
   }
 
   static void _spawnWorker(final List<dynamic> args) {
-    unawaited(
-      () async {
-        final sendPort = args[0] as SendPort;
-        final target = args[1] as LogSink<Uint8List>;
+    unawaited(() async {
+      final sendPort = args[0] as SendPort;
+      final target = args[1] as LogSink<Uint8List>;
 
-        final receivePort = ReceivePort();
-        sendPort.send(receivePort.sendPort);
+      final receivePort = ReceivePort();
+      sendPort.send(receivePort.sendPort);
 
-        await for (final message in receivePort) {
-          if (message is IsolateLog) {
+      await for (final message in receivePort) {
+        if (message is IsolateLog) {
+          try {
+            final data = message.data.materialize().asUint8List();
+            const factory = StandardPipelineFactory();
+            await target.output(data, message.entry, message.level, factory);
+          } catch (e, s) {
+            InternalLogger.log(
+              LogLevel.error,
+              'IsolateSink target output failed',
+              error: e,
+              stackTrace: s,
+            );
+          }
+        } else if (message is IsolateCommand) {
+          if (message.type == IsolateCommandType.flush) {
             try {
-              final data = message.data.materialize().asUint8List();
-              const factory = StandardPipelineFactory();
-              await target.output(data, message.entry, message.level, factory);
+              await target.flush();
             } catch (e, s) {
               InternalLogger.log(
                 LogLevel.error,
-                'IsolateSink target output failed',
+                'IsolateSink target flush failed',
                 error: e,
                 stackTrace: s,
               );
+            } finally {
+              message.replyPort?.send(null);
             }
-          } else if (message is IsolateCommand) {
-            if (message.type == IsolateCommandType.flush) {
-              try {
-                await target.flush();
-              } catch (e, s) {
-                InternalLogger.log(
-                  LogLevel.error,
-                  'IsolateSink target flush failed',
-                  error: e,
-                  stackTrace: s,
-                );
-              } finally {
-                message.replyPort?.send(null);
-              }
-            } else if (message.type == IsolateCommandType.stop) {
-              try {
-                await target.dispose();
-              } catch (e, s) {
-                InternalLogger.log(
-                  LogLevel.error,
-                  'IsolateSink target disposal failed',
-                  error: e,
-                  stackTrace: s,
-                );
-              } finally {
-                message.replyPort?.send(null);
-                receivePort.close();
-              }
+          } else if (message.type == IsolateCommandType.stop) {
+            try {
+              await target.dispose();
+            } catch (e, s) {
+              InternalLogger.log(
+                LogLevel.error,
+                'IsolateSink target disposal failed',
+                error: e,
+                stackTrace: s,
+              );
+            } finally {
+              message.replyPort?.send(null);
+              receivePort.close();
             }
           }
         }
-      }(),
-    );
+      }
+    }());
   }
 }
 
 @internal
 class IsolateLog {
-  IsolateLog({
-    required this.data,
-    required this.entry,
-    required this.level,
-  });
+  IsolateLog({required this.data, required this.entry, required this.level});
   final TransferableTypedData data;
   final LogEntry entry;
   final LogLevel level;
@@ -315,11 +303,7 @@ base class NativeIsolateSink extends LogSink<dynamic> {
     }
     final copy = Uint8List.fromList(data);
     final transferable = TransferableTypedData.fromList([copy]);
-    final msg = IsolateLog(
-      data: transferable,
-      entry: entry,
-      level: level,
-    );
+    final msg = IsolateLog(data: transferable, entry: entry, level: level);
 
     if (_worker.isReady) {
       _worker.send(msg);

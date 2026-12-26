@@ -34,8 +34,9 @@ void main() async {
   print('--- GALLERY 1: THE CLOUD ARCHITECT ---');
   print('(Structured + Box + Aligned Suffix + Dark Style)\n');
 
-  Logger.get('backend.init')
-      .info('System initialization started. Loading modules...');
+  Logger.get(
+    'backend.init',
+  ).info('System initialization started. Loading modules...');
   Logger.get('backend.db').error(
     'Failed to connect to database cluster "db-alpha".',
     error: 'ConnectionTimeoutException: Unable to reach host on port 5432',
@@ -45,9 +46,7 @@ void main() async {
   // 2. THE DATA SCIENTIST (Structured + Custom Prefix + Style)
   // ===========================================================================
   const dataHandler = Handler(
-    formatter: StructuredFormatter(
-      metadata: {LogMetadata.timestamp},
-    ),
+    formatter: StructuredFormatter(metadata: {LogMetadata.timestamp}),
     decorators: [
       StyleDecorator(),
       PrefixDecorator(
@@ -62,10 +61,12 @@ void main() async {
   print('\n--- GALLERY 2: THE DATA SCIENTIST ---');
   print('(Structured + Custom Styled Prefix + Standard Styling)\n');
 
-  Logger.get('telemetry.sensor_a')
-      .debug('Sensor A | value=0.452 | state=nominal');
-  Logger.get('telemetry.core')
-      .warning('Reactor Core | temp=1240K | cooling=offline');
+  Logger.get(
+    'telemetry.sensor_a',
+  ).debug('Sensor A | value=0.452 | state=nominal');
+  Logger.get(
+    'telemetry.core',
+  ).warning('Reactor Core | temp=1240K | cooling=offline');
 
   // ===========================================================================
   // 3. THE INSPECTOR (JsonPretty + Nested Expansion + Hierarchy + Double Box)
@@ -99,7 +100,7 @@ void main() async {
       'body':
           '{"user": "pooria", "action": "login"}', // Nested stringified JSON
     },
-    'response': {'status': 200, 'headers': 'Content-Type: application/json'}
+    'response': {'status': 200, 'headers': 'Content-Type: application/json'},
   };
 
   Logger.get('proxy.ingress').info('Intercepted packet flow', error: payload);

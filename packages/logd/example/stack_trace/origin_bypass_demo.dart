@@ -14,21 +14,13 @@ void main() async {
     'demo.with_origin',
     includeOrigin: true,
     includeFileLineInHeader: true,
-    handlers: [
-      ConsoleHandler(
-        formatter: const StructuredFormatter(),
-      ),
-    ],
+    handlers: [ConsoleHandler(formatter: const StructuredFormatter())],
   );
 
   Logger.configure(
     'demo.no_origin',
     includeOrigin: false,
-    handlers: [
-      ConsoleHandler(
-        formatter: const StructuredFormatter(),
-      ),
-    ],
+    handlers: [ConsoleHandler(formatter: const StructuredFormatter())],
   );
 
   print('\n[With Origin Enabled (includeOrigin: true)]');
@@ -43,24 +35,16 @@ void main() async {
   Logger.configure(
     'demo.errors',
     includeOrigin: false,
-    stackMethodCount: const {
-      LogLevel.error: 3,
-    },
-    handlers: [
-      ConsoleHandler(
-        formatter: const PlainFormatter(),
-      ),
-    ],
+    stackMethodCount: const {LogLevel.error: 3},
+    handlers: [ConsoleHandler(formatter: const PlainFormatter())],
   );
 
   try {
     throw const SocketException('Connection refused by host: 127.0.0.1:8080');
   } catch (e, st) {
-    Logger.get('demo.errors').error(
-      'Failed to reach database node',
-      error: e,
-      stackTrace: st,
-    );
+    Logger.get(
+      'demo.errors',
+    ).error('Failed to reach database node', error: e, stackTrace: st);
   }
 
   // 3. Hot-Path Latency Measurement (10,000 logs in-memory)
@@ -106,9 +90,11 @@ void main() async {
   final timeWithout = swWithout.elapsedMicroseconds / 10000;
 
   print(
-      'Average Dispatch Time (includeOrigin: true) : ${timeWith.toStringAsFixed(2)} µs/log');
+    'Average Dispatch Time (includeOrigin: true) : ${timeWith.toStringAsFixed(2)} µs/log',
+  );
   print(
-      'Average Dispatch Time (includeOrigin: false): ${timeWithout.toStringAsFixed(2)} µs/log');
+    'Average Dispatch Time (includeOrigin: false): ${timeWithout.toStringAsFixed(2)} µs/log',
+  );
   print('Speedup: ${(timeWith / timeWithout).toStringAsFixed(2)}x faster\n');
 
   print('===============================================================');

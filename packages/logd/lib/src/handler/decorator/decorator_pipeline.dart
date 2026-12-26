@@ -43,8 +43,9 @@ class DecoratorPipeline {
     final uniqueDecorators = decorators.toSet().toList();
     final indexedDecorators = uniqueDecorators.asMap().entries.toList()
       ..sort((final a, final b) {
-        final priorityComparison =
-            _priority(a.value).compareTo(_priority(b.value));
+        final priorityComparison = _priority(
+          a.value,
+        ).compareTo(_priority(b.value));
         if (priorityComparison != 0) {
           return priorityComparison;
         }
@@ -52,9 +53,7 @@ class DecoratorPipeline {
         return a.key.compareTo(b.key);
       });
 
-    return List.unmodifiable(
-      indexedDecorators.map((final e) => e.value),
-    );
+    return List.unmodifiable(indexedDecorators.map((final e) => e.value));
   }
 
   /// The pre-sorted, deduplicated decorators ordered by structural priority.

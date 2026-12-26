@@ -7,9 +7,7 @@ void main() async {
   // Ensures clamping and logic doesn't crash on negative widths.
   const tinyHandler = Handler(
     formatter: StructuredFormatter(),
-    decorators: [
-      BoxDecorator(borderStyle: BorderStyle.rounded),
-    ],
+    decorators: [BoxDecorator(borderStyle: BorderStyle.rounded)],
     sink: ConsoleSink(lineLength: 8), // Tiny! Internal space ~2-4 chars
   );
 
@@ -26,16 +24,16 @@ void main() async {
 
   Logger.configure('glue', handlers: [glueHandler]);
   print('\nSTRESS 2: Unbreakable Word Wrapping');
-  Logger.get('glue').info('Supercalifragilisticexpialidocious_is_one_very'
-      '_long_string_without_spaces');
+  Logger.get('glue').info(
+    'Supercalifragilisticexpialidocious_is_one_very'
+    '_long_string_without_spaces',
+  );
 
   // Case 3: Tabs in Frames (Visual Alignment Test)
   // Verifies specialized box tab-expansion logic.
   const tabBoxHandler = Handler(
     formatter: PlainFormatter(metadata: {}),
-    decorators: [
-      BoxDecorator(borderStyle: BorderStyle.sharp),
-    ],
+    decorators: [BoxDecorator(borderStyle: BorderStyle.sharp)],
     sink: ConsoleSink(lineLength: 40),
   );
 
@@ -79,8 +77,9 @@ void main() async {
 
   Logger.configure('mixer', handlers: [mixHandler]);
   print('\nSTRESS 5: Tag Intersection (Structured + Box + Suffix)');
-  Logger.get('mixer')
-      .warning('Mixing Structured semantics with Box and Suffix decorators.');
+  Logger.get(
+    'mixer',
+  ).warning('Mixing Structured semantics with Box and Suffix decorators.');
 
   print('\n=== Stress Test Complete ===');
 }

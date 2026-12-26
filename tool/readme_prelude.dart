@@ -37,11 +37,7 @@ late LogSink sink;
 
 // Helper functions assumed in snippets:
 Future<void> chargePaymentGateway() async {}
-List<String> sliceLines(
-  Uint8List b, {
-  int? last,
-  int? count,
-}) => [];
+List<String> sliceLines(Uint8List b, {int? last, int? count}) => [];
 void performAction(Logger logger) {}
 
 // Namespace for snippets that access io.stdout:

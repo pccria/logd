@@ -77,8 +77,10 @@ class ManualPipelineBenchmark extends BenchmarkBase {
   void setup() {
     entry = createEntry();
     formatter = const PlainFormatter();
-    layout =
-        const TerminalLayout(width: 80, factory: StandardPipelineFactory());
+    layout = const TerminalLayout(
+      width: 80,
+      factory: StandardPipelineFactory(),
+    );
     encoder = const PlainTextEncoder();
   }
 

@@ -10,10 +10,7 @@ void main() {
       Logger.reset();
       entryCollector = EntryCollectorHandler();
       logger = Logger.get('buffer_test');
-      Logger.configure(
-        'buffer_test',
-        handlers: [entryCollector],
-      );
+      Logger.configure('buffer_test', handlers: [entryCollector]);
     });
 
     test('LogBuffer.sink() sends error and stackTrace', () async {
@@ -101,7 +98,7 @@ void main() {
 
 class EntryCollectorHandler extends Handler {
   EntryCollectorHandler()
-      : super(formatter: const PlainFormatter(), sink: const ConsoleSink());
+    : super(formatter: const PlainFormatter(), sink: const ConsoleSink());
 
   final List<LogEntry> entries = [];
 

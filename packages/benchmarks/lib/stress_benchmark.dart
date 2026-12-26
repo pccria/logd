@@ -135,10 +135,7 @@ Future<void> runStressTests() async {
   final squeeze = await profilePipeline(
     'Framing Squeeze',
     formatter: const StructuredFormatter(),
-    decorators: const [
-      HierarchyDepthPrefixDecorator(),
-      BoxDecorator(),
-    ],
+    decorators: const [HierarchyDepthPrefixDecorator(), BoxDecorator()],
     width: 40,
   );
   print(squeeze);

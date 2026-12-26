@@ -33,7 +33,8 @@ void main() {
       expect(
         avgUs,
         lessThan(200),
-        reason: 'Cached deep hierarchy resolution must take '
+        reason:
+            'Cached deep hierarchy resolution must take '
             'under 200 microseconds per lookup',
       );
     });

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.9
+
+- **Formatting & Standards Compliance**: Reformatted library, example, and test source files using the Dart `^3.10.0` formatter style.
+
 ## 0.10.8
 
 - ### Advanced Diagnostics & Metric Reporting

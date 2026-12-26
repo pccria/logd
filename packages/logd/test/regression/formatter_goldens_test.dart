@@ -20,7 +20,8 @@ void main() {
       loggerName: 'LongSnap',
       origin: 'long.dart',
       level: LogLevel.warning,
-      message: 'A very long message that should trigger wrapping across '
+      message:
+          'A very long message that should trigger wrapping across '
           'multiple lines to verify structural integrity and spacing.',
       timestamp: '2025-01-01 12:00:01',
     );
@@ -61,20 +62,25 @@ void main() {
                       ? 'test/regression/goldens'
                       : 'packages/logd/test/regression/goldens';
 
-                  final fileName = '${formatterName.toLowerCase()}_'
+                  final fileName =
+                      '${formatterName.toLowerCase()}_'
                       '${entryName.toLowerCase()}'
                       '_$width.txt';
-                  final file =
-                      File('$baseDir/${formatterName.toLowerCase()}/$fileName');
+                  final file = File(
+                    '$baseDir/${formatterName.toLowerCase()}/$fileName',
+                  );
 
                   if (!file.existsSync()) {
-                    file.parent
-                        .createSync(recursive: true); // Ensure directory exists
+                    file.parent.createSync(
+                      recursive: true,
+                    ); // Ensure directory exists
                     file.writeAsStringSync(output);
                     print('Generated golden: ${file.path}');
                   } else {
-                    final expected =
-                        file.readAsStringSync().replaceAll('\r\n', '\n');
+                    final expected = file.readAsStringSync().replaceAll(
+                      '\r\n',
+                      '\n',
+                    );
                     final normalizedOutput = output.replaceAll('\r\n', '\n');
                     expect(
                       normalizedOutput,

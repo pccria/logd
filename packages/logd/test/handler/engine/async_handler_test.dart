@@ -58,9 +58,7 @@ void main() {
       final asyncHandler = AsyncHandler(
         formatter: const PlainFormatter(),
         sink: sink,
-        filters: const [
-          ContextFilter('important', value: true),
-        ],
+        filters: const [ContextFilter('important', value: true)],
       );
 
       final logger = Logger.get('filtered_async');
@@ -84,8 +82,7 @@ void main() {
       await asyncHandler.dispose();
     });
 
-    test(
-        'should handle dispose called immediately after instantiation '
+    test('should handle dispose called immediately after instantiation '
         '(before ready)', () async {
       final receivePort = ReceivePort();
       final sink = IsolateTestSink(receivePort.sendPort);
@@ -170,8 +167,7 @@ void main() {
       await asyncHandler.dispose();
     });
 
-    test(
-        'should fall back to processing on main thread if LogEntry cannot '
+    test('should fall back to processing on main thread if LogEntry cannot '
         'be sent (non-sendable context)', () async {
       final receivePort = ReceivePort();
       final sink = IsolateTestSink(receivePort.sendPort);
@@ -209,32 +205,33 @@ void main() {
       await expectLater(asyncHandler.dispose(), completes);
     });
 
-    test('AsyncHandler compares by identity even with equal configuration',
-        () async {
-      // ignore: prefer_const_constructors
-      final h1 = AsyncHandler(
-        formatter: const PlainFormatter(),
-        sink: const ConsoleSink(),
-      );
-      // ignore: prefer_const_constructors
-      final h2 = AsyncHandler(
-        formatter: const PlainFormatter(),
-        sink: const ConsoleSink(),
-      );
-
-      expect(
-        h1 == h2,
-        isFalse,
-        reason: 'AsyncHandlers own distinct isolates and must not be equal',
-      );
-      expect(h1 == h1, isTrue);
-
-      await h1.dispose();
-      await h2.dispose();
-    });
-
     test(
-        'AsyncHandler bounds send queue and drops when '
+      'AsyncHandler compares by identity even with equal configuration',
+      () async {
+        // ignore: prefer_const_constructors
+        final h1 = AsyncHandler(
+          formatter: const PlainFormatter(),
+          sink: const ConsoleSink(),
+        );
+        // ignore: prefer_const_constructors
+        final h2 = AsyncHandler(
+          formatter: const PlainFormatter(),
+          sink: const ConsoleSink(),
+        );
+
+        expect(
+          h1 == h2,
+          isFalse,
+          reason: 'AsyncHandlers own distinct isolates and must not be equal',
+        );
+        expect(h1 == h1, isTrue);
+
+        await h1.dispose();
+        await h2.dispose();
+      },
+    );
+
+    test('AsyncHandler bounds send queue and drops when '
         'maxQueueSize is exceeded', () async {
       LoggerMetrics.reset();
       final receivePort = ReceivePort();

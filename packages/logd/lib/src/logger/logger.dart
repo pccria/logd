@@ -240,85 +240,82 @@ class LoggerConfig {
     final int? version,
     final Set<String>? frozenFields,
     final bool? implicit,
-  }) =>
-      LoggerConfig(
-        enabled: enabled == const Object() ? this.enabled : (enabled as bool?),
-        logLevel: logLevel == const Object()
-            ? this.logLevel
-            : (logLevel as LogLevel?),
-        includeFileLineInHeader: includeFileLineInHeader == const Object()
-            ? this.includeFileLineInHeader
-            : (includeFileLineInHeader as bool?),
-        includeOrigin: includeOrigin == const Object()
-            ? this.includeOrigin
-            : (includeOrigin as bool?),
-        stackMethodCount: stackMethodCount == const Object()
-            ? this.stackMethodCount
-            : (stackMethodCount as Map<LogLevel, int>?),
-        timestamp: timestamp == const Object()
-            ? this.timestamp
-            : (timestamp as Timestamp?),
-        stackTraceParser: stackTraceParser == const Object()
-            ? this.stackTraceParser
-            : (stackTraceParser as StackTraceParser?),
-        handlers: handlers == const Object()
-            ? this.handlers
-            : (handlers as List<Handler>?),
-        autoSinkBuffer: autoSinkBuffer == const Object()
-            ? this.autoSinkBuffer
-            : (autoSinkBuffer as bool?),
-        version: version ?? this.version,
-        frozenFields: frozenFields ?? this.frozenFields,
-        implicit: implicit ?? this.implicit,
-      );
+  }) => LoggerConfig(
+    enabled: enabled == const Object() ? this.enabled : (enabled as bool?),
+    logLevel: logLevel == const Object()
+        ? this.logLevel
+        : (logLevel as LogLevel?),
+    includeFileLineInHeader: includeFileLineInHeader == const Object()
+        ? this.includeFileLineInHeader
+        : (includeFileLineInHeader as bool?),
+    includeOrigin: includeOrigin == const Object()
+        ? this.includeOrigin
+        : (includeOrigin as bool?),
+    stackMethodCount: stackMethodCount == const Object()
+        ? this.stackMethodCount
+        : (stackMethodCount as Map<LogLevel, int>?),
+    timestamp: timestamp == const Object()
+        ? this.timestamp
+        : (timestamp as Timestamp?),
+    stackTraceParser: stackTraceParser == const Object()
+        ? this.stackTraceParser
+        : (stackTraceParser as StackTraceParser?),
+    handlers: handlers == const Object()
+        ? this.handlers
+        : (handlers as List<Handler>?),
+    autoSinkBuffer: autoSinkBuffer == const Object()
+        ? this.autoSinkBuffer
+        : (autoSinkBuffer as bool?),
+    version: version ?? this.version,
+    frozenFields: frozenFields ?? this.frozenFields,
+    implicit: implicit ?? this.implicit,
+  );
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        if (enabled != null) 'enabled': enabled,
-        if (logLevel != null) 'logLevel': logLevel!.name,
-        if (includeFileLineInHeader != null)
-          'includeFileLineInHeader': includeFileLineInHeader,
-        if (includeOrigin != null) 'includeOrigin': includeOrigin,
-        if (stackMethodCount != null)
-          'stackMethodCount': <String, int>{
-            for (final entry in stackMethodCount!.entries)
-              entry.key.name: entry.value,
-          },
-        if (timestamp != null)
-          'timestamp': <String, dynamic>{
-            'formatter': timestamp!.formatter.pattern,
-            if (timestamp!.timezone != null)
-              'timezone': timestamp!.timezone!.name,
-          },
-        if (stackTraceParser != null)
-          'stackTraceParser': <String, dynamic>{
-            'ignorePackages': stackTraceParser!.ignorePackages,
-            'includeAsyncOrigin': stackTraceParser!.includeAsyncOrigin,
-          },
-        if (handlers != null)
-          'handlers': handlers!
-              .map(
-                (final h) => <String, dynamic>{
-                  'formatter': LoggerSerializationRegistry.serializeFormatter(
-                    h.formatter,
-                  ),
-                  'sink': LoggerSerializationRegistry.serializeSink(h.sink),
-                  'filters': h.filters
-                      .map(LoggerSerializationRegistry.serializeFilter)
-                      .toList(),
-                  'decorators': h.decorators
-                      .map(LoggerSerializationRegistry.serializeDecorator)
-                      .toList(),
-                  'engine':
-                      LoggerSerializationRegistry.serializeEngine(h.engine),
-                  if (h.timeout != null) 'timeout': h.timeout!.inMilliseconds,
-                },
-              )
-              .toList(),
-        if (autoSinkBuffer != null) 'autoSinkBuffer': autoSinkBuffer,
-        'version': version,
-        'frozenFields': frozenFields.toList(),
-        'implicit': implicit,
-      };
+    if (enabled != null) 'enabled': enabled,
+    if (logLevel != null) 'logLevel': logLevel!.name,
+    if (includeFileLineInHeader != null)
+      'includeFileLineInHeader': includeFileLineInHeader,
+    if (includeOrigin != null) 'includeOrigin': includeOrigin,
+    if (stackMethodCount != null)
+      'stackMethodCount': <String, int>{
+        for (final entry in stackMethodCount!.entries)
+          entry.key.name: entry.value,
+      },
+    if (timestamp != null)
+      'timestamp': <String, dynamic>{
+        'formatter': timestamp!.formatter.pattern,
+        if (timestamp!.timezone != null) 'timezone': timestamp!.timezone!.name,
+      },
+    if (stackTraceParser != null)
+      'stackTraceParser': <String, dynamic>{
+        'ignorePackages': stackTraceParser!.ignorePackages,
+        'includeAsyncOrigin': stackTraceParser!.includeAsyncOrigin,
+      },
+    if (handlers != null)
+      'handlers': handlers!
+          .map(
+            (final h) => <String, dynamic>{
+              'formatter': LoggerSerializationRegistry.serializeFormatter(
+                h.formatter,
+              ),
+              'sink': LoggerSerializationRegistry.serializeSink(h.sink),
+              'filters': h.filters
+                  .map(LoggerSerializationRegistry.serializeFilter)
+                  .toList(),
+              'decorators': h.decorators
+                  .map(LoggerSerializationRegistry.serializeDecorator)
+                  .toList(),
+              'engine': LoggerSerializationRegistry.serializeEngine(h.engine),
+              if (h.timeout != null) 'timeout': h.timeout!.inMilliseconds,
+            },
+          )
+          .toList(),
+    if (autoSinkBuffer != null) 'autoSinkBuffer': autoSinkBuffer,
+    'version': version,
+    'frozenFields': frozenFields.toList(),
+    'implicit': implicit,
+  };
 }
 
 /// Internal cache for resolved Logger configurations.
@@ -509,15 +506,15 @@ class LoggerCache {
       includeFileLineInHeader: resolvedIncludeFileLineInHeader ?? false,
       includeOrigin: resolvedIncludeOrigin ?? true,
       stackMethodCount: Map.unmodifiable(finalStackMethodCount),
-      timestamp: resolvedTimestamp ??
+      timestamp:
+          resolvedTimestamp ??
           Timestamp(
             formatter: 'yyyy.MMM.dd Z HH:mm:ss.SSS',
             timezone: Timezone.local(),
           ),
-      stackTraceParser: resolvedStackTraceParser ??
-          const StackTraceParser(
-            ignorePackages: ['logd', 'flutter'],
-          ),
+      stackTraceParser:
+          resolvedStackTraceParser ??
+          const StackTraceParser(ignorePackages: ['logd', 'flutter']),
       handlers: List.unmodifiable(
         resolvedHandlers ??
             <Handler>[
@@ -676,11 +673,8 @@ class Logger {
   ///
   /// Defaults to printing a formatted message to standard output.
   /// Set to `null` to disable fallback logging entirely.
-  static void Function(
-    LogEntry entry,
-    Object? error,
-    StackTrace? stackTrace,
-  )? fallbackHandler = _defaultFallbackHandler;
+  static void Function(LogEntry entry, Object? error, StackTrace? stackTrace)?
+  fallbackHandler = _defaultFallbackHandler;
 
   /// Retrieves or creates a logger by name, with hierarchical inheritance.
   ///
@@ -711,8 +705,9 @@ class Logger {
     if (maxHierarchyDepth <= 0) {
       return;
     }
-    final depth =
-        normalized == _globalLoggerName ? 0 : normalized.split('.').length;
+    final depth = normalized == _globalLoggerName
+        ? 0
+        : normalized.split('.').length;
     if (depth > maxHierarchyDepth) {
       if (_warnedDeepLoggers.add(normalized)) {
         InternalLogger.log(
@@ -1160,13 +1155,10 @@ class Logger {
 
     final regExp = _patternToRegExp(pattern);
 
-    final existingIdx =
-        _patternRules.indexWhere((final r) => r.pattern == pattern);
-    final rule = _PatternRule(
-      pattern: pattern,
-      regExp: regExp,
-      config: config,
+    final existingIdx = _patternRules.indexWhere(
+      (final r) => r.pattern == pattern,
     );
+    final rule = _PatternRule(pattern: pattern, regExp: regExp, config: config);
     if (existingIdx != -1) {
       _patternRules[existingIdx] = rule;
     } else {
@@ -1261,8 +1253,9 @@ class Logger {
       for (final entry in registryMap.entries) {
         final name = _normalizeName(entry.key as String);
         final configJson = entry.value as Map<dynamic, dynamic>;
-        stagedRegistry[name] =
-            LoggerConfig.fromJson(Map<String, dynamic>.from(configJson));
+        stagedRegistry[name] = LoggerConfig.fromJson(
+          Map<String, dynamic>.from(configJson),
+        );
       }
     }
 
@@ -1273,15 +1266,12 @@ class Logger {
         final ruleMap = ruleObj as Map<dynamic, dynamic>;
         final pattern = ruleMap['pattern'] as String;
         final configJson = ruleMap['config'] as Map<dynamic, dynamic>;
-        final config =
-            LoggerConfig.fromJson(Map<String, dynamic>.from(configJson));
+        final config = LoggerConfig.fromJson(
+          Map<String, dynamic>.from(configJson),
+        );
         final regExp = _patternToRegExp(pattern);
         stagedRules.add(
-          _PatternRule(
-            pattern: pattern,
-            regExp: regExp,
-            config: config,
-          ),
+          _PatternRule(pattern: pattern, regExp: regExp, config: config),
         );
       }
     }
@@ -1408,8 +1398,7 @@ class Logger {
         bool shouldWrite({
           required final String field,
           required final bool isNull,
-        }) =>
-            isNull || (force && childConfig.frozenFields.contains(field));
+        }) => isNull || (force && childConfig.frozenFields.contains(field));
 
         final nextFrozenFields = Set<String>.from(childConfig.frozenFields);
         bool? newEnabled = childConfig.enabled;
@@ -1753,9 +1742,7 @@ class Logger {
         'logLevel': logger.logLevel.name,
         'includeFileLineInHeader': logger.includeFileLineInHeader,
         'includeOrigin': logger.includeOrigin,
-        'stackMethodCount': {
-          for (final e in smc.entries) e.key.name: e.value,
-        },
+        'stackMethodCount': {for (final e in smc.entries) e.key.name: e.value},
         'timestamp': logger.timestamp.formatter.pattern,
         'stackTraceParser': logger.stackTraceParser.ignorePackages.toString(),
         'handlers': logger.handlers
@@ -1801,13 +1788,15 @@ class Logger {
       final frozen = (data['frozen'] as List).cast<String>();
 
       if (explicit.isNotEmpty) {
-        final annotations =
-            explicit.map((final f) => '$f=${effective[f]}').join(', ');
+        final annotations = explicit
+            .map((final f) => '$f=${effective[f]}')
+            .join(', ');
         details.add('explicit: $annotations');
       }
       if (frozen.isNotEmpty) {
-        final annotations =
-            frozen.map((final f) => '$f=${effective[f]}').join(', ');
+        final annotations = frozen
+            .map((final f) => '$f=${effective[f]}')
+            .join(', ');
         details.add('frozen: $annotations');
       }
 
@@ -1910,10 +1899,11 @@ class Logger {
       LoggerMetrics.incrementDrops();
       return;
     }
-    logInternal(LogLevel.trace, message, error, stackTrace, context)
-        .catchError((final e) {
-      InternalLogger.log(LogLevel.error, 'Logging failure', error: e);
-    });
+    logInternal(LogLevel.trace, message, error, stackTrace, context).catchError(
+      (final e) {
+        InternalLogger.log(LogLevel.error, 'Logging failure', error: e);
+      },
+    );
   }
 
   /// Logs a debug-level message.
@@ -1933,10 +1923,11 @@ class Logger {
       LoggerMetrics.incrementDrops();
       return;
     }
-    logInternal(LogLevel.debug, message, error, stackTrace, context)
-        .catchError((final e) {
-      InternalLogger.log(LogLevel.error, 'Logging failure', error: e);
-    });
+    logInternal(LogLevel.debug, message, error, stackTrace, context).catchError(
+      (final e) {
+        InternalLogger.log(LogLevel.error, 'Logging failure', error: e);
+      },
+    );
   }
 
   /// Logs an info-level message.
@@ -1956,8 +1947,9 @@ class Logger {
       LoggerMetrics.incrementDrops();
       return;
     }
-    logInternal(LogLevel.info, message, error, stackTrace, context)
-        .catchError((final e) {
+    logInternal(LogLevel.info, message, error, stackTrace, context).catchError((
+      final e,
+    ) {
       InternalLogger.log(LogLevel.error, 'Logging failure', error: e);
     });
   }
@@ -1979,8 +1971,13 @@ class Logger {
       LoggerMetrics.incrementDrops();
       return;
     }
-    logInternal(LogLevel.warning, message, error, stackTrace, context)
-        .catchError((final e) {
+    logInternal(
+      LogLevel.warning,
+      message,
+      error,
+      stackTrace,
+      context,
+    ).catchError((final e) {
       InternalLogger.log(LogLevel.error, 'Logging failure', error: e);
     });
   }
@@ -2002,10 +1999,11 @@ class Logger {
       LoggerMetrics.incrementDrops();
       return;
     }
-    logInternal(LogLevel.error, message, error, stackTrace, context)
-        .catchError((final e) {
-      InternalLogger.log(LogLevel.error, 'Logging failure', error: e);
-    });
+    logInternal(LogLevel.error, message, error, stackTrace, context).catchError(
+      (final e) {
+        InternalLogger.log(LogLevel.error, 'Logging failure', error: e);
+      },
+    );
   }
 
   /// Internal: Processes a log event, creating and dispatching a LogEntry.
@@ -2065,8 +2063,9 @@ class Logger {
       } else {
         origin = '';
       }
-      stackFrames =
-          (needsFrames && parsed.frames.isNotEmpty) ? parsed.frames : null;
+      stackFrames = (needsFrames && parsed.frames.isNotEmpty)
+          ? parsed.frames
+          : null;
     }
 
     final effectiveContext = LogContext.merge(context);
@@ -2107,11 +2106,7 @@ class Logger {
       }
       if (!anySuccess && handlers.isNotEmpty) {
         if (fallbackHandler != null) {
-          fallbackHandler!(
-            entry,
-            entry.error,
-            entry.stackTrace,
-          );
+          fallbackHandler!(entry, entry.error, entry.stackTrace);
         }
       }
     } finally {
@@ -2164,11 +2159,12 @@ class Logger {
 
     if (!_nameRegex.hasMatch(normalized)) {
       throw ArgumentError.value(
-          name,
-          'name',
-          'Logger name must be strictly alphanumeric (with underscores) '
-              'and separated by dots (e.g. "app.ui.widget"). '
-              'Invalid name: "$normalized"');
+        name,
+        'name',
+        'Logger name must be strictly alphanumeric (with underscores) '
+            'and separated by dots (e.g. "app.ui.widget"). '
+            'Invalid name: "$normalized"',
+      );
     }
 
     return normalized;
@@ -2185,8 +2181,9 @@ class Logger {
   /// WARNING: This will remove custom configurations and cached resolution
   /// states.
   static void reset([final String? loggerName]) {
-    final name =
-        loggerName == null ? _globalLoggerName : _normalizeName(loggerName);
+    final name = loggerName == null
+        ? _globalLoggerName
+        : _normalizeName(loggerName);
     if (name == _globalLoggerName) {
       final allHandlers = <Handler>{};
       for (final config in _registry.values) {
@@ -2267,8 +2264,9 @@ class Logger {
     final Object? error,
     final StackTrace? stackTrace,
   ) {
-    final timestampStr =
-        entry.timestamp.isNotEmpty ? '${entry.timestamp} ' : '';
+    final timestampStr = entry.timestamp.isNotEmpty
+        ? '${entry.timestamp} '
+        : '';
     final levelStr = '[${entry.level.name.toUpperCase()}]';
     final nameStr = entry.loggerName.isNotEmpty ? ' [${entry.loggerName}]' : '';
     final originStr = entry.origin.isNotEmpty ? ' (${entry.origin})' : '';
@@ -2393,16 +2391,16 @@ class LoggerMetrics {
   /// // {'cacheHits': 412, 'cacheMisses': 5, ...}
   /// ```
   static Map<String, int> toJson() => <String, int>{
-        'cacheHits': _cacheHits,
-        'cacheMisses': _cacheMisses,
-        'cacheInvalidations': _cacheInvalidations,
-        'handlerFailures': _handlerFailures,
-        'bufferAllocations': _bufferAllocations,
-        'bufferReleases': _bufferReleases,
-        'bufferLeaks': _bufferLeaks,
-        'drops': _drops,
-        'droppedBatches': _droppedBatches,
-      };
+    'cacheHits': _cacheHits,
+    'cacheMisses': _cacheMisses,
+    'cacheInvalidations': _cacheInvalidations,
+    'handlerFailures': _handlerFailures,
+    'bufferAllocations': _bufferAllocations,
+    'bufferReleases': _bufferReleases,
+    'bufferLeaks': _bufferLeaks,
+    'drops': _drops,
+    'droppedBatches': _droppedBatches,
+  };
 
   /// Resets all metric counters to zero.
   ///

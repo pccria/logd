@@ -50,15 +50,22 @@ Future<void> main() async {
 
   final scenarios = [
     Scenario('1. Raw Machine (JSON)', const JsonFormatter(), []),
-    Scenario('2. Modern Human (Structured + Box)', const StructuredFormatter(),
-        [const BoxDecorator()]),
     Scenario(
-        '3. Framing Squeeze (Prefix + Box @ 40)',
-        const StructuredFormatter(),
-        [const HierarchyDepthPrefixDecorator(), const BoxDecorator()],
-        40),
-    Scenario('4. Complex Native (TOON + Box + Nesting)', const ToonFormatter(),
-        [const BoxDecorator(), const HierarchyDepthPrefixDecorator()]),
+      '2. Modern Human (Structured + Box)',
+      const StructuredFormatter(),
+      [const BoxDecorator()],
+    ),
+    Scenario(
+      '3. Framing Squeeze (Prefix + Box @ 40)',
+      const StructuredFormatter(),
+      [const HierarchyDepthPrefixDecorator(), const BoxDecorator()],
+      40,
+    ),
+    Scenario(
+      '4. Complex Native (TOON + Box + Nesting)',
+      const ToonFormatter(),
+      [const BoxDecorator(), const HierarchyDepthPrefixDecorator()],
+    ),
   ];
 
   final report = <String, List<Result>>{};
@@ -68,16 +75,31 @@ Future<void> main() async {
     final results = <Result>[];
 
     // Standard Engine
-    results.add(await profile(
-        vmService, isolateId, 'Standard', scenario, const StandardEngine()));
+    results.add(
+      await profile(
+        vmService,
+        isolateId,
+        'Standard',
+        scenario,
+        const StandardEngine(),
+      ),
+    );
 
     // Arena Engine
-    results.add(await profile(
-        vmService, isolateId, 'Arena', scenario, const ArenaEngine()));
+    results.add(
+      await profile(
+        vmService,
+        isolateId,
+        'Arena',
+        scenario,
+        const ArenaEngine(),
+      ),
+    );
 
     // Native Engine (B-IR)
-    results.add(await profile(
-        vmService, isolateId, 'Native', scenario, NativeEngine()));
+    results.add(
+      await profile(vmService, isolateId, 'Native', scenario, NativeEngine()),
+    );
 
     report[scenario.name] = results;
   }
@@ -92,7 +114,8 @@ Future<void> main() async {
     print('-' * 55);
     for (final res in entry.value) {
       print(
-          '${res.engine.padRight(8)} | ${res.opsPerSec.toStringAsFixed(0).padLeft(10)} | ${res.p90.toStringAsFixed(1).padLeft(10)}µs | ${res.gcPressureKb.toString().padLeft(10)} KB');
+        '${res.engine.padRight(8)} | ${res.opsPerSec.toStringAsFixed(0).padLeft(10)} | ${res.p90.toStringAsFixed(1).padLeft(10)}µs | ${res.gcPressureKb.toString().padLeft(10)} KB',
+      );
     }
   }
 
@@ -150,11 +173,11 @@ Future<Result> profile(
 
 base class SilentSink extends EncodingSink {
   SilentSink(final int width)
-      : super(
-          delegate: (final _) {}, // No-op
-          encoder: const AnsiEncoder(),
-          preferredWidth: width,
-        );
+    : super(
+        delegate: (final _) {}, // No-op
+        encoder: const AnsiEncoder(),
+        preferredWidth: width,
+      );
 
   @override
   Future<void> output(
@@ -164,8 +187,14 @@ base class SilentSink extends EncodingSink {
     final LogPipelineFactory factory,
   ) async {
     final context = factory.checkoutContext();
-    encoder.encode(entry, document, level, context, factory,
-        width: preferredWidth);
+    encoder.encode(
+      entry,
+      document,
+      level,
+      context,
+      factory,
+      width: preferredWidth,
+    );
     context.takeBytes();
     factory.release(context);
   }

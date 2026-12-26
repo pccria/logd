@@ -136,8 +136,10 @@ class TerminalLayout {
       for (int i = startIndex; i < out.length; i++) {
         final line = out[i];
         final currentLen = line.visibleLength;
-        final fillerLen =
-            (availableWidth - currentLen).clamp(0, availableWidth);
+        final fillerLen = (availableWidth - currentLen).clamp(
+          0,
+          availableWidth,
+        );
         if (fillerLen > 0) {
           line.segments.add(
             StyledText(
@@ -301,8 +303,9 @@ class TerminalLayout {
               var fitLen = 0;
               var takeCount = 0;
               for (final char in remaining.characters) {
-                final clen =
-                    (char == '\t') ? 8 - (fitLen % 8) : (isWide(char) ? 2 : 1);
+                final clen = (char == '\t')
+                    ? 8 - (fitLen % 8)
+                    : (isWide(char) ? 2 : 1);
                 if (fitLen + clen > availableWidth && takeCount > 0) {
                   break;
                 }
@@ -320,11 +323,7 @@ class TerminalLayout {
             }
             if (remaining.isNotEmpty) {
               currentLine.segments.add(
-                StyledText(
-                  remaining,
-                  style: segment.style,
-                  tags: segment.tags,
-                ),
+                StyledText(remaining, style: segment.style, tags: segment.tags),
               );
               currentLength = _getVisibleLength(remaining);
             }
@@ -340,8 +339,9 @@ class TerminalLayout {
             commitLine();
           }
 
-          currentLine.segments
-              .add(StyledText(word, style: segment.style, tags: segment.tags));
+          currentLine.segments.add(
+            StyledText(word, style: segment.style, tags: segment.tags),
+          );
           currentLength += _getVisibleLength(word, currentLength);
         }
       }
@@ -362,8 +362,11 @@ class TerminalLayout {
       final last = line.segments.last;
       final trimmedText = last.text.replaceFirst(RegExp(r' +$'), '');
       if (trimmedText != last.text) {
-        line.segments[line.segments.length - 1] =
-            StyledText(trimmedText, style: last.style, tags: last.tags);
+        line.segments[line.segments.length - 1] = StyledText(
+          trimmedText,
+          style: last.style,
+          tags: last.tags,
+        );
       }
     }
   }
@@ -399,20 +402,12 @@ class TerminalLayout {
 
       final titleLine = factory.checkoutPhysicalLine();
       titleLine.segments.addAll([
-        StyledText(
-          titleBar,
-          style: node.style,
-          tags: LogTag.border,
-        ),
+        StyledText(titleBar, style: node.style, tags: LogTag.border),
         StyledText(
           '  ${' ' * padLeft}${node.title!.text}${' ' * padRight}  ',
           tags: LogTag.header,
         ),
-        StyledText(
-          titleBar,
-          style: node.style,
-          tags: LogTag.border,
-        ),
+        StyledText(titleBar, style: node.style, tags: LogTag.border),
       ]);
       out.add(titleLine);
 
@@ -450,19 +445,11 @@ class TerminalLayout {
 
       final boxLine = factory.checkoutPhysicalLine();
       boxLine.segments.addAll([
-        StyledText(
-          sideChar,
-          style: node.style,
-          tags: LogTag.border,
-        ),
+        StyledText(sideChar, style: node.style, tags: LogTag.border),
         StyledText(' ', style: node.style, tags: LogTag.none),
         ..._expandTabs(line.segments, 2),
         StyledText('$padding ', style: node.style, tags: LogTag.none),
-        StyledText(
-          sideChar,
-          style: node.style,
-          tags: LogTag.border,
-        ),
+        StyledText(sideChar, style: node.style, tags: LogTag.border),
       ]);
       out.add(boxLine);
 
@@ -571,8 +558,10 @@ class TerminalLayout {
     final indentWidth = _getVisibleLength(node.indentString);
 
     for (final child in node.children) {
-      final childContentWidth =
-          (availableWidth - indentWidth).clamp(0, 1000000);
+      final childContentWidth = (availableWidth - indentWidth).clamp(
+        0,
+        1000000,
+      );
       final rawLines = <PhysicalLine>[];
       _renderNode(child, document, level, childContentWidth, rawLines);
       for (final rawLine in rawLines) {
@@ -609,8 +598,10 @@ class TerminalLayout {
     final int availableWidth,
     final List<PhysicalLine> out,
   ) {
-    final contentWidth =
-        max(0, availableWidth - node.leadingWidth - node.trailingWidth);
+    final contentWidth = max(
+      0,
+      availableWidth - node.leadingWidth - node.trailingWidth,
+    );
 
     // Fallback: If decoration consumes too much space, switch to vertical
     // stack. This is crucial for PlainFormatter's hanging indents in
@@ -640,48 +631,52 @@ class TerminalLayout {
 
     for (var i = 0; i < childLines.length; i++) {
       final rawLine = childLines[i];
-      final line =
-          rawLine.truncate(factory, contentWidth, startX: node.leadingWidth);
+      final line = rawLine.truncate(
+        factory,
+        contentWidth,
+        startX: node.leadingWidth,
+      );
       final isFirst = i == 0;
 
       final leadingSegments =
           (node.leading != null && (isFirst || node.repeatLeading))
-              ? node.leading!
-              : (node.leadingWidth > 0
-                  ? [
-                      StyledText(
-                        _getDecorationString(
-                          node.leadingHint,
-                          node.leadingWidth,
-                          isContinuation: !isFirst,
-                        ),
-                        style: node.style,
-                        tags: LogTag.hierarchy,
+          ? node.leading!
+          : (node.leadingWidth > 0
+                ? [
+                    StyledText(
+                      _getDecorationString(
+                        node.leadingHint,
+                        node.leadingWidth,
+                        isContinuation: !isFirst,
                       ),
-                    ]
-                  : const <StyledText>[]);
+                      style: node.style,
+                      tags: LogTag.hierarchy,
+                    ),
+                  ]
+                : const <StyledText>[]);
 
       final trailingSegments =
           (node.trailing != null && (isFirst || node.repeatTrailing))
-              ? node.trailing!
-              : (node.trailingWidth > 0
-                  ? [
-                      StyledText(
-                        _getDecorationString(
-                          node.trailingHint,
-                          node.trailingWidth,
-                          isContinuation: !isFirst,
-                        ),
-                        style: node.style,
-                        tags: LogTag.hierarchy,
+          ? node.trailing!
+          : (node.trailingWidth > 0
+                ? [
+                    StyledText(
+                      _getDecorationString(
+                        node.trailingHint,
+                        node.trailingWidth,
+                        isContinuation: !isFirst,
                       ),
-                    ]
-                  : const <StyledText>[]);
+                      style: node.style,
+                      tags: LogTag.hierarchy,
+                    ),
+                  ]
+                : const <StyledText>[]);
 
       final paddingNeeded =
           contentWidth - line.getVisibleLength(startX: node.leadingWidth);
-      final padChar =
-          node.leadingHint == DecorationHint.structuredSeparator ? '_' : ' ';
+      final padChar = node.leadingHint == DecorationHint.structuredSeparator
+          ? '_'
+          : ' ';
       final padding = (node.alignTrailing && paddingNeeded > 0)
           ? (padChar * paddingNeeded)
           : '';

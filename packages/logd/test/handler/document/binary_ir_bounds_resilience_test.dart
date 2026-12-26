@@ -34,8 +34,24 @@ void main() {
         ptr.cast<ffi.Uint32>()[3] = 32;
 
         const encoder = BinaryToonEncoder();
+        expect(() => encoder.encode(ptr), throwsA(isA<FormatException>()));
+      } finally {
+        calloc.free(ptr);
+      }
+    });
+
+    test('BinaryAnsiEncoder throws FormatException when '
+        'totalLength < headerSize', () {
+      final ptr = calloc<ffi.Uint8>(32);
+      try {
+        ptr.cast<ffi.Uint32>()[0] = BinaryIR.magic;
+        ptr.cast<ffi.Uint16>()[2] = BinaryIR.version;
+        ptr.cast<ffi.Uint32>()[2] = 0;
+        ptr.cast<ffi.Uint32>()[3] = 0; // totalLength = 0
+
+        const encoder = BinaryAnsiEncoder();
         expect(
-          () => encoder.encode(ptr),
+          () => encoder.encode(ptr, length: 0, terminalWidth: 80),
           throwsA(isA<FormatException>()),
         );
       } finally {
@@ -43,30 +59,7 @@ void main() {
       }
     });
 
-    test(
-      'BinaryAnsiEncoder throws FormatException when '
-      'totalLength < headerSize',
-      () {
-        final ptr = calloc<ffi.Uint8>(32);
-        try {
-          ptr.cast<ffi.Uint32>()[0] = BinaryIR.magic;
-          ptr.cast<ffi.Uint16>()[2] = BinaryIR.version;
-          ptr.cast<ffi.Uint32>()[2] = 0;
-          ptr.cast<ffi.Uint32>()[3] = 0; // totalLength = 0
-
-          const encoder = BinaryAnsiEncoder();
-          expect(
-            () => encoder.encode(ptr, length: 0, terminalWidth: 80),
-            throwsA(isA<FormatException>()),
-          );
-        } finally {
-          calloc.free(ptr);
-        }
-      },
-    );
-
-    test(
-        'BinaryToonEncoder throws FormatException when '
+    test('BinaryToonEncoder throws FormatException when '
         'totalLength < headerSize', () {
       final ptr = calloc<ffi.Uint8>(32);
       try {
@@ -118,39 +111,34 @@ void main() {
         ptr[16] = 0xFE;
 
         const encoder = BinaryToonEncoder();
-        expect(
-          () => encoder.encode(ptr),
-          throwsA(isA<FormatException>()),
-        );
+        expect(() => encoder.encode(ptr), throwsA(isA<FormatException>()));
       } finally {
         calloc.free(ptr);
       }
     });
 
-    test('BinaryToonEncoder safely parses metadata without out-of-bounds reads',
-        () {
-      final arena = Arena.instance..clear();
-      final doc = arena.checkoutDocument() as ArenaDocument;
-      doc.metadata['toon_columns'] = ['id', 'message'];
-      doc.metadata['toon_array'] = 'events';
+    test(
+      'BinaryToonEncoder safely parses metadata without out-of-bounds reads',
+      () {
+        final arena = Arena.instance..clear();
+        final doc = arena.checkoutDocument() as ArenaDocument;
+        doc.metadata['toon_columns'] = ['id', 'message'];
+        doc.metadata['toon_array'] = 'events';
 
-      doc.writeNode(
-        MapNode(
-          {'id': '101', 'message': 'first entry'},
-        ),
-      );
+        doc.writeNode(MapNode({'id': '101', 'message': 'first entry'}));
 
-      final writer = BinaryIRWriter(doc);
-      final ptr = writer.write(doc);
+        final writer = BinaryIRWriter(doc);
+        final ptr = writer.write(doc);
 
-      const toonEncoder = BinaryToonEncoder();
-      final output = toonEncoder.encode(ptr);
+        const toonEncoder = BinaryToonEncoder();
+        final output = toonEncoder.encode(ptr);
 
-      expect(output, contains('events[]id,message:'));
-      expect(output, contains('101'));
-      expect(output, contains('first entry'));
+        expect(output, contains('events[]id,message:'));
+        expect(output, contains('101'));
+        expect(output, contains('first entry'));
 
-      doc.releaseRecursive(arena);
-    });
+        doc.releaseRecursive(arena);
+      },
+    );
   });
 }

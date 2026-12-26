@@ -164,14 +164,16 @@ void main() {
       }
     });
 
-    test("entry has 'implicit' key defaulting to false for configured loggers",
-        () {
-      Logger.configure('global', logLevel: LogLevel.debug);
-      final hierarchy = Logger.exportHierarchy();
-      final global = hierarchy['global'] as Map<String, dynamic>;
-      expect(global.containsKey('implicit'), isTrue);
-      expect(global['implicit'], isFalse);
-    });
+    test(
+      "entry has 'implicit' key defaulting to false for configured loggers",
+      () {
+        Logger.configure('global', logLevel: LogLevel.debug);
+        final hierarchy = Logger.exportHierarchy();
+        final global = hierarchy['global'] as Map<String, dynamic>;
+        expect(global.containsKey('implicit'), isTrue);
+        expect(global['implicit'], isFalse);
+      },
+    );
   });
 
   // ──────────────────────────────────────────────────────────────────────────
@@ -253,19 +255,21 @@ void main() {
       expect(child.frozenFields, contains('enabled'));
     });
 
-    test('non-specified frozen fields remain frozen after selective unfreeze',
-        () {
-      Logger.configure('global', logLevel: LogLevel.trace, enabled: false);
-      // Materialise child before freeze.
-      final child = Logger.get('app.ui');
-      Logger.get('app').freezeInheritance();
+    test(
+      'non-specified frozen fields remain frozen after selective unfreeze',
+      () {
+        Logger.configure('global', logLevel: LogLevel.trace, enabled: false);
+        // Materialise child before freeze.
+        final child = Logger.get('app.ui');
+        Logger.get('app').freezeInheritance();
 
-      Logger.get('app').unfreezeInheritance(fields: {'logLevel'});
+        Logger.get('app').unfreezeInheritance(fields: {'logLevel'});
 
-      // 'enabled' should still be frozen
-      expect(child.frozenFields, contains('enabled'));
-      expect(child.explicitFields, isNot(contains('enabled')));
-    });
+        // 'enabled' should still be frozen
+        expect(child.frozenFields, contains('enabled'));
+        expect(child.explicitFields, isNot(contains('enabled')));
+      },
+    );
 
     test('selectively unfrozen field resolves dynamically from parent', () {
       Logger.configure('global', logLevel: LogLevel.trace);
@@ -285,9 +289,9 @@ void main() {
       Logger.configure('global', logLevel: LogLevel.trace);
       Logger.get('app').freezeInheritance();
       expect(
-        () => Logger.get('app').unfreezeInheritance(
-          fields: {'logLevel', 'nonExistentField'},
-        ),
+        () => Logger.get(
+          'app',
+        ).unfreezeInheritance(fields: {'logLevel', 'nonExistentField'}),
         returnsNormally,
       );
     });
@@ -323,20 +327,22 @@ void main() {
       expect(app.frozenFields, contains('logLevel'));
     });
 
-    test('includeSelf: false still clears frozen fields on strict descendants',
-        () {
-      Logger.configure('global', logLevel: LogLevel.trace);
+    test(
+      'includeSelf: false still clears frozen fields on strict descendants',
+      () {
+        Logger.configure('global', logLevel: LogLevel.trace);
 
-      // Materialise loggers before freeze.
-      final app = Logger.get('app');
-      final child = Logger.get('app.ui');
-      Logger.get('global').freezeInheritance();
+        // Materialise loggers before freeze.
+        final app = Logger.get('app');
+        final child = Logger.get('app.ui');
+        Logger.get('global').freezeInheritance();
 
-      expect(child.frozenFields, contains('logLevel'));
+        expect(child.frozenFields, contains('logLevel'));
 
-      app.unfreezeInheritance(includeSelf: false);
-      expect(child.frozenFields, isNot(contains('logLevel')));
-    });
+        app.unfreezeInheritance(includeSelf: false);
+        expect(child.frozenFields, isNot(contains('logLevel')));
+      },
+    );
 
     test('includeSelf: true (default) clears both self and descendants', () {
       Logger.configure('global', logLevel: LogLevel.trace);
@@ -397,25 +403,26 @@ void main() {
     });
 
     test(
-        'force: true re-snapshots previously frozen fields after parent change',
-        () {
-      Logger.configure('global', logLevel: LogLevel.trace);
+      'force: true re-snapshots previously frozen fields after parent change',
+      () {
+        Logger.configure('global', logLevel: LogLevel.trace);
 
-      // Materialise app.ui before freeze so it is in the registry.
-      final child = Logger.get('app.ui');
-      Logger.get('global').freezeInheritance();
+        // Materialise app.ui before freeze so it is in the registry.
+        final child = Logger.get('app.ui');
+        Logger.get('global').freezeInheritance();
 
-      expect(child.logLevel, LogLevel.trace);
+        expect(child.logLevel, LogLevel.trace);
 
-      // Parent changes
-      Logger.configure('global', logLevel: LogLevel.error);
-      expect(child.logLevel, LogLevel.trace); // still frozen
+        // Parent changes
+        Logger.configure('global', logLevel: LogLevel.error);
+        expect(child.logLevel, LogLevel.trace); // still frozen
 
-      // Re-snapshot from global (which dynamically resolves to 'error').
-      Logger.get('global').freezeInheritance(force: true);
-      // Now the frozen value should reflect the new effective value
-      expect(child.logLevel, LogLevel.error);
-    });
+        // Re-snapshot from global (which dynamically resolves to 'error').
+        Logger.get('global').freezeInheritance(force: true);
+        // Now the frozen value should reflect the new effective value
+        expect(child.logLevel, LogLevel.error);
+      },
+    );
 
     test('force: true does NOT overwrite an explicitly configured field', () {
       Logger.configure('global', logLevel: LogLevel.trace);
@@ -482,15 +489,17 @@ void main() {
       expect(output, contains('implicit'));
     });
 
-    test('unfreezeInheritance on a non-implicit node keeps it non-implicit',
-        () {
-      Logger.configure('app', logLevel: LogLevel.info);
-      Logger.get('app').freezeInheritance();
-      Logger.get('app').unfreezeInheritance();
+    test(
+      'unfreezeInheritance on a non-implicit node keeps it non-implicit',
+      () {
+        Logger.configure('app', logLevel: LogLevel.info);
+        Logger.get('app').freezeInheritance();
+        Logger.get('app').unfreezeInheritance();
 
-      final hierarchy = Logger.exportHierarchy();
-      final app = hierarchy['app'] as Map<String, dynamic>;
-      expect(app['implicit'], isFalse);
-    });
+        final hierarchy = Logger.exportHierarchy();
+        final app = hierarchy['app'] as Map<String, dynamic>;
+        expect(app['implicit'], isFalse);
+      },
+    );
   });
 }

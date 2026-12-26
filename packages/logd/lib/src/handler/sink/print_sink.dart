@@ -17,10 +17,7 @@ base class PrintSink extends EncodingSink {
     this.lineLength,
     super.encoder = const AutoConsoleEncoder(),
     super.enabled,
-  }) : super(
-          delegate: staticWrite,
-          preferredWidth: lineLength,
-        );
+  }) : super(delegate: staticWrite, preferredWidth: lineLength);
 
   /// The maximum line length for the output.
   final int? lineLength;

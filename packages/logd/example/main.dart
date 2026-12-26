@@ -103,9 +103,7 @@ Future<void> _showcaseTargetHandlers() async {
   _section('3. Pre-Wired Target Handlers (v0.9.3+)');
 
   // ConsoleHandler with customized theme
-  final console = ConsoleHandler(
-    theme: const LogTheme.dark(),
-  );
+  final console = ConsoleHandler(theme: const LogTheme.dark());
 
   // In-memory ring-buffer with direct programmatic inspection
   final memory = MemoryHandler(capacity: 10);
@@ -132,16 +130,18 @@ Future<void> _showcaseStructuredContext() async {
 
   final logger = Logger.get('app.order');
 
-  await LogContext.run({'requestId': 'req-9812', 'tenant': 'eu-central'},
-      () async {
-    logger.info('Processing incoming order submission');
+  await LogContext.run(
+    {'requestId': 'req-9812', 'tenant': 'eu-central'},
+    () async {
+      logger.info('Processing incoming order submission');
 
-    await Future<void>.delayed(const Duration(milliseconds: 10));
-    logger.info(
-      'Payment verified',
-      context: {'amount': 120.50, 'currency': 'EUR'},
-    );
-  });
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      logger.info(
+        'Payment verified',
+        context: {'amount': 120.50, 'currency': 'EUR'},
+      );
+    },
+  );
 }
 
 /// 5. Pipeline Architecture: Handlers, Formatters, & Decorators
@@ -156,9 +156,7 @@ void _showcasePipelines() {
       BoxDecorator(borderStyle: BorderStyle.double),
       StyleDecorator(),
     ],
-    sink: ConsoleSink(
-      lineLength: 60,
-    ),
+    sink: ConsoleSink(lineLength: 60),
   );
 
   Logger.configure('app.api', handlers: [prettyHandler]);
@@ -167,10 +165,7 @@ void _showcasePipelines() {
   // Multi-Sink: Send logs to multiple places (e.g., Console + File)
   final multiHandler = Handler(
     formatter: const PlainFormatter(),
-    sink: MultiSink([
-      const ConsoleSink(),
-      FileSink('logs/demo.log'),
-    ]),
+    sink: MultiSink([const ConsoleSink(), FileSink('logs/demo.log')]),
   );
 
   Logger.configure('app.audit', handlers: [multiHandler]);
@@ -196,10 +191,7 @@ void _showcaseTimeAndLocalization() {
   // Reset to Local time
   Logger.configure(
     'global',
-    timestamp: Timestamp(
-      formatter: 'HH:mm:ss',
-      timezone: Timezone.local(),
-    ),
+    timestamp: Timestamp(formatter: 'HH:mm:ss', timezone: Timezone.local()),
   );
   Logger.get('app').info('Now we are back to Local time.');
 
@@ -216,10 +208,7 @@ void _showcaseTimeAndLocalization() {
   // Reset to default for the rest of the demo
   Logger.configure(
     'global',
-    timestamp: Timestamp(
-      formatter: 'HH:mm:ss',
-      timezone: Timezone.local(),
-    ),
+    timestamp: Timestamp(formatter: 'HH:mm:ss', timezone: Timezone.local()),
   );
 }
 
@@ -229,22 +218,23 @@ void _showcaseAdvancedLayouts() {
   _section('7. Advanced Layouts');
 
   // Comic-style structured logs (with explicit schema for machine parsing)
-  Logger.configure('app.structured', handlers: [
-    const Handler(
-      formatter: StructuredFormatter(),
-      sink: ConsoleSink(),
-    )
-  ]);
-  Logger.get('app.structured')
-      .warning('Something unusual happened in the story!');
+  Logger.configure(
+    'app.structured',
+    handlers: [
+      const Handler(formatter: StructuredFormatter(), sink: ConsoleSink()),
+    ],
+  );
+  Logger.get(
+    'app.structured',
+  ).warning('Something unusual happened in the story!');
 
   // Vibrant JSON for deep inspection
-  Logger.configure('app.vibrant', handlers: [
-    const Handler(
-      formatter: JsonPrettyFormatter(),
-      sink: ConsoleSink(),
-    )
-  ]);
+  Logger.configure(
+    'app.vibrant',
+    handlers: [
+      const Handler(formatter: JsonPrettyFormatter(), sink: ConsoleSink()),
+    ],
+  );
   Logger.get('app.vibrant').info('Inspection of complex data.');
 }
 

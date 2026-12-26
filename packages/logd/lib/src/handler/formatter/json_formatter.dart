@@ -216,10 +216,7 @@ final class JsonPrettyFormatter implements LogFormatter {
         header.segments.addAll(prefixSegments);
       }
       header.segments.add(
-        StyledText(
-          '{',
-          tags: color ? LogTag.punctuation : LogTag.none,
-        ),
+        StyledText('{', tags: color ? LogTag.punctuation : LogTag.none),
       );
 
       // Add breadcrumb summary for the collapsed state
@@ -247,8 +244,9 @@ final class JsonPrettyFormatter implements LogFormatter {
 
         final isComposite = processedValue is Map || processedValue is List;
         final keyText = '"${entry.key}": ';
-        final int keyTag =
-            color ? (LogTag.key | LogTag.punctuation) : LogTag.none;
+        final int keyTag = color
+            ? (LogTag.key | LogTag.punctuation)
+            : LogTag.none;
 
         // WISDOM: Check if we can compact this composite into a single line
         // Only compact if the key itself isn't too long to force stacking.
@@ -258,17 +256,11 @@ final class JsonPrettyFormatter implements LogFormatter {
           final msg = factory.checkoutMessage()
             ..segments.add(StyledText(keyText, tags: keyTag))
             ..segments.add(
-              StyledText(
-                scalarStr,
-                tags: color ? LogTag.value : LogTag.none,
-              ),
+              StyledText(scalarStr, tags: color ? LogTag.value : LogTag.none),
             );
           if (!isEntryLast) {
             msg.segments.add(
-              StyledText(
-                ',',
-                tags: color ? LogTag.punctuation : LogTag.none,
-              ),
+              StyledText(',', tags: color ? LogTag.punctuation : LogTag.none),
             );
           }
           body.add(factory.checkoutParagraph()..children.add(msg));
@@ -350,10 +342,7 @@ final class JsonPrettyFormatter implements LogFormatter {
         header.segments.addAll(prefixSegments);
       }
       header.segments.add(
-        StyledText(
-          '[',
-          tags: color ? LogTag.punctuation : LogTag.none,
-        ),
+        StyledText('[', tags: color ? LogTag.punctuation : LogTag.none),
       );
 
       // Add breadcrumb summary for the collapsed state
@@ -417,25 +406,17 @@ final class JsonPrettyFormatter implements LogFormatter {
         );
 
         final msg = factory.checkoutMessage()
-          ..segments.add(
-            StyledText(
-              valStr,
-              tags: valueTag,
-            ),
-          );
+          ..segments.add(StyledText(valStr, tags: valueTag));
         if (!isLast) {
           msg.segments.add(
-            StyledText(
-              ',',
-              tags: color ? LogTag.punctuation : LogTag.none,
-            ),
+            StyledText(',', tags: color ? LogTag.punctuation : LogTag.none),
           );
         }
 
         destination.add(
           factory.checkoutDecorated()
-            ..leading =
-                (factory.checkoutDataList<StyledText>()..addAll(prefixSegments))
+            ..leading = (factory.checkoutDataList<StyledText>()
+              ..addAll(prefixSegments))
             ..leadingWidth = keyWidth
             ..repeatLeading = false
             ..children.add(factory.checkoutParagraph()..children.add(msg)),
@@ -449,18 +430,10 @@ final class JsonPrettyFormatter implements LogFormatter {
         if (prefixSegments != null) {
           msg.segments.addAll(prefixSegments);
         }
-        msg.segments.add(
-          StyledText(
-            valStr,
-            tags: valueTag,
-          ),
-        );
+        msg.segments.add(StyledText(valStr, tags: valueTag));
         if (!isLast) {
           msg.segments.add(
-            StyledText(
-              ',',
-              tags: color ? LogTag.punctuation : LogTag.none,
-            ),
+            StyledText(',', tags: color ? LogTag.punctuation : LogTag.none),
           );
         }
         destination.add(factory.checkoutParagraph()..children.add(msg));
@@ -471,18 +444,10 @@ final class JsonPrettyFormatter implements LogFormatter {
       if (prefixSegments != null) {
         msg.segments.addAll(prefixSegments);
       }
-      msg.segments.add(
-        StyledText(
-          valStr,
-          tags: valueTag,
-        ),
-      );
+      msg.segments.add(StyledText(valStr, tags: valueTag));
       if (!isLast) {
         msg.segments.add(
-          StyledText(
-            ',',
-            tags: color ? LogTag.punctuation : LogTag.none,
-          ),
+          StyledText(',', tags: color ? LogTag.punctuation : LogTag.none),
         );
       }
       destination.add(factory.checkoutParagraph()..children.add(msg));
@@ -525,7 +490,8 @@ final class JsonPrettyFormatter implements LogFormatter {
           ..add(
             StyledText(
               i == 0 ? ' $k' : ', $k',
-              tags: (color ? LogTag.key | LogTag.punctuation : LogTag.none) |
+              tags:
+                  (color ? LogTag.key | LogTag.punctuation : LogTag.none) |
                   previewTag,
               style: dimStyle,
             ),
@@ -653,11 +619,9 @@ final class JsonPrettyFormatter implements LogFormatter {
     } else if (value is Map || value is List) {
       if (sortKeys && value is Map) {
         final sortedMap = Map.fromEntries(
-          value.entries.toList()
-            ..sort(
-              (final a, final b) =>
-                  a.key.toString().compareTo(b.key.toString()),
-            ),
+          value.entries.toList()..sort(
+            (final a, final b) => a.key.toString().compareTo(b.key.toString()),
+          ),
         );
         return convert.jsonEncode(sortedMap);
       }
@@ -698,12 +662,12 @@ final class JsonPrettyFormatter implements LogFormatter {
 
   @override
   int get hashCode => Object.hash(
-        indent,
-        color,
-        keyWrapThreshold,
-        stackThreshold,
-        sortKeys,
-        maxDepth,
-        Object.hashAll(metadata),
-      );
+    indent,
+    color,
+    keyWrapThreshold,
+    stackThreshold,
+    sortKeys,
+    maxDepth,
+    Object.hashAll(metadata),
+  );
 }

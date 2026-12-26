@@ -262,8 +262,9 @@ void main() {
       expect(utf8.decode(currentFile.content), equals('Log 2\n'));
 
       // Rotated file exists (app-2025-01-01.log or similar, default formatter)
-      final rotatedFiles =
-          fs.files.keys.where((final k) => k != 'app.log').toList();
+      final rotatedFiles = fs.files.keys
+          .where((final k) => k != 'app.log')
+          .toList();
       expect(rotatedFiles, isNotEmpty);
       final rotated = fs.files[rotatedFiles.first]!;
       expect(utf8.decode(rotated.content), contains('Log 1'));
@@ -479,14 +480,8 @@ void main() {
     });
 
     test('FileRotation throws ArgumentError on negative backupCount', () {
-      expect(
-        () => SizeRotation(backupCount: -1),
-        throwsArgumentError,
-      );
-      expect(
-        () => TimeRotation(backupCount: -1),
-        throwsArgumentError,
-      );
+      expect(() => SizeRotation(backupCount: -1), throwsArgumentError);
+      expect(() => TimeRotation(backupCount: -1), throwsArgumentError);
     });
   });
 }

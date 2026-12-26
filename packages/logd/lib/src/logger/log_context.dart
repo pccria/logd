@@ -52,10 +52,7 @@ abstract final class LogContext {
   /// keys in [context] taking precedence over parent keys.
   ///
   /// Returns the result of invoking [body].
-  static R run<R>(
-    final Map<String, dynamic> context,
-    final R Function() body,
-  ) {
+  static R run<R>(final Map<String, dynamic> context, final R Function() body) {
     if (context.isEmpty) {
       return body();
     }

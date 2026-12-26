@@ -7,10 +7,10 @@ import 'package:test/test.dart';
 
 base class TestEncodingSink extends EncodingSink {
   TestEncodingSink(this.sendPort)
-      : super(
-          encoder: const PlainTextEncoder(),
-          delegate: TestEncodingSink.staticWrite,
-        );
+    : super(
+        encoder: const PlainTextEncoder(),
+        delegate: TestEncodingSink.staticWrite,
+      );
 
   final SendPort sendPort;
 
@@ -67,43 +67,45 @@ void main() {
       await isolateSink.dispose();
     });
 
-    test('pre-ready buffer is capped at 200 and drops oldest log entries',
-        () async {
-      final receivePort = ReceivePort();
-      final receivedData = <Uint8List>[];
-      final completer = Completer<void>();
+    test(
+      'pre-ready buffer is capped at 200 and drops oldest log entries',
+      () async {
+        final receivePort = ReceivePort();
+        final receivedData = <Uint8List>[];
+        final completer = Completer<void>();
 
-      receivePort.listen((final data) {
-        if (data is Uint8List) {
-          receivedData.add(data);
-          if (receivedData.length == 200) {
-            completer.complete();
+        receivePort.listen((final data) {
+          if (data is Uint8List) {
+            receivedData.add(data);
+            if (receivedData.length == 200) {
+              completer.complete();
+            }
           }
+        });
+
+        final delegateSink = TestEncodingSink(receivePort.sendPort);
+        final isolateSink = NativeIsolateSink(delegateSink);
+
+        const factory = StandardPipelineFactory();
+
+        // Send 250 Uint8List logs immediately
+        for (var i = 0; i < 250; i++) {
+          final bytes = Uint8List(1)..first = i;
+          await isolateSink.output(bytes, testEntry, LogLevel.info, factory);
         }
-      });
 
-      final delegateSink = TestEncodingSink(receivePort.sendPort);
-      final isolateSink = NativeIsolateSink(delegateSink);
+        // Wait for the 200 logs to be processed
+        await completer.future.timeout(const Duration(seconds: 5));
 
-      const factory = StandardPipelineFactory();
+        expect(receivedData.length, 200);
+        // The oldest 50 (indices 0 to 49) should have been dropped.
+        expect(receivedData.first.first, 50);
+        expect(receivedData.last.first, 249);
 
-      // Send 250 Uint8List logs immediately
-      for (var i = 0; i < 250; i++) {
-        final bytes = Uint8List(1)..first = i;
-        await isolateSink.output(bytes, testEntry, LogLevel.info, factory);
-      }
-
-      // Wait for the 200 logs to be processed
-      await completer.future.timeout(const Duration(seconds: 5));
-
-      expect(receivedData.length, 200);
-      // The oldest 50 (indices 0 to 49) should have been dropped.
-      expect(receivedData.first.first, 50);
-      expect(receivedData.last.first, 249);
-
-      receivePort.close();
-      await isolateSink.dispose();
-    });
+        receivePort.close();
+        await isolateSink.dispose();
+      },
+    );
 
     test('worker crash is detected and automatically recovered', () async {
       final receivePort = ReceivePort();

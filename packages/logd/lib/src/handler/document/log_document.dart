@@ -142,13 +142,11 @@ class StandardDocument extends LogDocument {
   StandardDocument({
     final List<LogNode>? nodes,
     final Map<String, Object?>? metadata,
-  })  : nodes = nodes ?? [],
-        metadata = metadata ?? {};
+  }) : nodes = nodes ?? [],
+       metadata = metadata ?? {};
 
   @internal
-  StandardDocument.pooled()
-      : nodes = [],
-        metadata = {};
+  StandardDocument.pooled() : nodes = [], metadata = {};
 
   @override
   final List<LogNode> nodes;
@@ -434,10 +432,10 @@ class StandardDocument extends LogDocument {
 
   @override
   int get hashCode => Object.hash(
-        Object.hashAll(nodes),
-        Object.hashAll(metadata.keys),
-        Object.hashAll(metadata.values),
-      );
+    Object.hashAll(nodes),
+    Object.hashAll(metadata.keys),
+    Object.hashAll(metadata.values),
+  );
 }
 
 /// The base class for all nodes in a [LogDocument] tree.

@@ -59,14 +59,8 @@ void main() {
     });
 
     test('named() throws on empty or only-whitespace name', () {
-      expect(
-        () => Timezone.named(''),
-        throwsA(isA<ArgumentError>()),
-      );
-      expect(
-        () => Timezone.named('   '),
-        throwsA(isA<ArgumentError>()),
-      );
+      expect(() => Timezone.named(''), throwsA(isA<ArgumentError>()));
+      expect(() => Timezone.named('   '), throwsA(isA<ArgumentError>()));
     });
 
     test('local() resolves to named timezone if system name matches IANA', () {
@@ -116,9 +110,7 @@ void main() {
       // Ends: Nov 2, 02:00 local -> -1 hour
 
       // Before DST (std: -05:00)
-      Context.setClock(
-        MockClock(DateTime.utc(2025, 3, 9, 6, 59)),
-      );
+      Context.setClock(MockClock(DateTime.utc(2025, 3, 9, 6, 59)));
       expect(tz.offset.inHours, equals(-5));
 
       // After DST Start (dst: -04:00)

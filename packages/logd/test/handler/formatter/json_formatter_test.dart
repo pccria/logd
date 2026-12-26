@@ -146,8 +146,7 @@ void main() {
         expect(summaryText, contains('id')); // Preview of first key
 
         // Verify LogTag.preview is present on the summary's segments
-        final previewSegment = (idSection.summary as ContentNode)
-            .segments
+        final previewSegment = (idSection.summary as ContentNode).segments
             .firstWhere((final s) => (s.tags & LogTag.preview) != 0);
         expect(previewSegment, isNotNull);
       } finally {
@@ -158,7 +157,8 @@ void main() {
     test('handles embedded JSON strings recursively', () {
       const formatter = JsonPrettyFormatter();
       final input = {
-        'outer': '{"inner": {"deep": true, "more": "data", "even": "more", '
+        'outer':
+            '{"inner": {"deep": true, "more": "data", "even": "more", '
             '"trigger": "stacking"}}',
       };
       final entryWithNested = LogEntry(
@@ -230,9 +230,7 @@ void main() {
     );
 
     test('includes only specified metadata but always crucial content', () {
-      const formatter = JsonFormatter(
-        metadata: {LogMetadata.timestamp},
-      );
+      const formatter = JsonFormatter(metadata: {LogMetadata.timestamp});
       final doc = formatDoc(formatter, entry);
       try {
         final lines = render(doc);
@@ -286,10 +284,10 @@ void main() {
       const formatter = JsonFormatter();
       final doc = formatDoc(formatter, entry);
       try {
-        final lines =
-            const TerminalLayout(width: 80, factory: StandardPipelineFactory())
-                .layout(doc, LogLevel.info)
-                .lines;
+        final lines = const TerminalLayout(
+          width: 80,
+          factory: StandardPipelineFactory(),
+        ).layout(doc, LogLevel.info).lines;
         final segment = lines.first.segments.first;
         expect((segment.tags & LogTag.noWrap) == 0, isTrue);
       } finally {

@@ -20,10 +20,10 @@ class MemoryHandler extends Handler {
     super.engine = const StandardEngine(),
     super.timeout,
   }) : super(
-          formatter: formatter ?? const StructuredFormatter(),
-          sink: MemorySink(capacity: capacity),
-          decorators: decorators ?? const [],
-        );
+         formatter: formatter ?? const StructuredFormatter(),
+         sink: MemorySink(capacity: capacity),
+         decorators: decorators ?? const [],
+       );
 
   /// Unmodifiable view of currently retained entries in [MemorySink].
   List<LogEntry> get entries => (sink as MemorySink).entries;

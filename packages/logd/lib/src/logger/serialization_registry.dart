@@ -116,10 +116,7 @@ class LoggerSerializationRegistry {
             );
           }
         }
-        return FileSink(
-          json['basePath'] as String,
-          fileRotation: rotation,
-        );
+        return FileSink(json['basePath'] as String, fileRotation: rotation);
       },
       toJson: (final val) {
         Map<String, dynamic>? rotJson;
@@ -160,8 +157,9 @@ class LoggerSerializationRegistry {
       fromJson: (final json) => MultiSink(
         (json['sinks'] as List)
             .map(
-              (final s) => deserializeSink(Map<String, dynamic>.from(s as Map))
-                  as LogSink<LogDocument>,
+              (final s) =>
+                  deserializeSink(Map<String, dynamic>.from(s as Map))
+                      as LogSink<LogDocument>,
             )
             .toList(),
       ),
@@ -173,9 +171,8 @@ class LoggerSerializationRegistry {
     // --- Filters ---
     registerFilter<LevelFilter>(
       type: 'LevelFilter',
-      fromJson: (final json) => LevelFilter(
-        LogLevel.values.byName(json['minimumLevel'] as String),
-      ),
+      fromJson: (final json) =>
+          LevelFilter(LogLevel.values.byName(json['minimumLevel'] as String)),
       toJson: (final val) => <String, dynamic>{
         'minimumLevel': val.minimumLevel.name,
       },
@@ -457,10 +454,7 @@ class LoggerSerializationRegistry {
       'registerFormatter',
     );
     final type = _lookupName(_formattersByName, spec);
-    return <String, dynamic>{
-      'type': type,
-      'config': spec.toJson(val),
-    };
+    return <String, dynamic>{'type': type, 'config': spec.toJson(val)};
   }
 
   static LogFormatter deserializeFormatter(final Map<String, dynamic> json) {
@@ -482,17 +476,9 @@ class LoggerSerializationRegistry {
 
   static Map<String, dynamic> serializeSink(final LogSink val) {
     ensureInitialized();
-    final spec = _lookupSpec(
-      _sinksByType,
-      val,
-      'LogSink',
-      'registerSink',
-    );
+    final spec = _lookupSpec(_sinksByType, val, 'LogSink', 'registerSink');
     final type = _lookupName(_sinksByName, spec);
-    return <String, dynamic>{
-      'type': type,
-      'config': spec.toJson(val),
-    };
+    return <String, dynamic>{'type': type, 'config': spec.toJson(val)};
   }
 
   static LogSink deserializeSink(final Map<String, dynamic> json) {
@@ -521,10 +507,7 @@ class LoggerSerializationRegistry {
       'registerFilter',
     );
     final type = _lookupName(_filtersByName, spec);
-    return <String, dynamic>{
-      'type': type,
-      'config': spec.toJson(val),
-    };
+    return <String, dynamic>{'type': type, 'config': spec.toJson(val)};
   }
 
   static LogFilter deserializeFilter(final Map<String, dynamic> json) {
@@ -553,10 +536,7 @@ class LoggerSerializationRegistry {
       'registerDecorator',
     );
     final type = _lookupName(_decoratorsByName, spec);
-    return <String, dynamic>{
-      'type': type,
-      'config': spec.toJson(val),
-    };
+    return <String, dynamic>{'type': type, 'config': spec.toJson(val)};
   }
 
   static LogDecorator deserializeDecorator(final Map<String, dynamic> json) {
@@ -585,10 +565,7 @@ class LoggerSerializationRegistry {
       'registerEngine',
     );
     final type = _lookupName(_enginesByName, spec);
-    return <String, dynamic>{
-      'type': type,
-      'config': spec.toJson(val),
-    };
+    return <String, dynamic>{'type': type, 'config': spec.toJson(val)};
   }
 
   static LogEngine deserializeEngine(final Map<String, dynamic> json) {
@@ -721,25 +698,23 @@ class LoggerSerializationRegistry {
 
   static Map<String, dynamic> _serializeColorScheme(
     final LogColorScheme scheme,
-  ) =>
-      <String, dynamic>{
-        'trace': scheme.trace.name,
-        'debug': scheme.debug.name,
-        'info': scheme.info.name,
-        'warning': scheme.warning.name,
-        'error': scheme.error.name,
-      };
+  ) => <String, dynamic>{
+    'trace': scheme.trace.name,
+    'debug': scheme.debug.name,
+    'info': scheme.info.name,
+    'warning': scheme.warning.name,
+    'error': scheme.error.name,
+  };
 
   static LogColorScheme _deserializeColorScheme(
     final Map<String, dynamic> json,
-  ) =>
-      LogColorScheme(
-        trace: LogColor.values.byName(json['trace'] as String),
-        debug: LogColor.values.byName(json['debug'] as String),
-        info: LogColor.values.byName(json['info'] as String),
-        warning: LogColor.values.byName(json['warning'] as String),
-        error: LogColor.values.byName(json['error'] as String),
-      );
+  ) => LogColorScheme(
+    trace: LogColor.values.byName(json['trace'] as String),
+    debug: LogColor.values.byName(json['debug'] as String),
+    info: LogColor.values.byName(json['info'] as String),
+    warning: LogColor.values.byName(json['warning'] as String),
+    error: LogColor.values.byName(json['error'] as String),
+  );
 
   static Map<String, dynamic> _serializeTheme(final LogTheme theme) =>
       <String, dynamic>{

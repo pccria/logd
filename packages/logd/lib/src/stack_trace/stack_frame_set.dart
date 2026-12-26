@@ -6,10 +6,7 @@ part of 'stack_trace.dart';
 /// stack frames collected up to the configured limit.
 @immutable
 class StackFrameSet {
-  const StackFrameSet({
-    required this.caller,
-    required this.frames,
-  });
+  const StackFrameSet({required this.caller, required this.frames});
 
   /// The first relevant caller frame, or null if no valid frame was found.
   final CallbackInfo? caller;

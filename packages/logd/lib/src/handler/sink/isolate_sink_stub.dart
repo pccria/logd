@@ -31,12 +31,11 @@ base class IsolateSink extends LogSink<Uint8List> {
     final LogEntry entry,
     final LogLevel level,
     final LogPipelineFactory factory,
-  ) =>
-      throw UnsupportedError(
-        'IsolateSink is only supported on native platforms (VM/Desktop/Mobile) '
-        'because web browsers do not support multi-threading via Dart isolates.'
-        ' Consider using standard synchronous sinks directly under Web.',
-      );
+  ) => throw UnsupportedError(
+    'IsolateSink is only supported on native platforms (VM/Desktop/Mobile) '
+    'because web browsers do not support multi-threading via Dart isolates.'
+    ' Consider using standard synchronous sinks directly under Web.',
+  );
 }
 
 /// A fallback stub for [NativeIsolateSink] on unsupported platforms (like Web).
@@ -61,11 +60,10 @@ base class NativeIsolateSink extends LogSink<dynamic> {
     final LogEntry entry,
     final LogLevel level,
     final LogPipelineFactory factory,
-  ) =>
-      throw UnsupportedError(
-        'NativeIsolateSink is only supported on native platforms '
-        '(VM/Desktop/Mobile) because web browsers do not support '
-        'multi-threading via Dart isolates.'
-        ' Consider using standard synchronous sinks directly under Web.',
-      );
+  ) => throw UnsupportedError(
+    'NativeIsolateSink is only supported on native platforms '
+    '(VM/Desktop/Mobile) because web browsers do not support '
+    'multi-threading via Dart isolates.'
+    ' Consider using standard synchronous sinks directly under Web.',
+  );
 }

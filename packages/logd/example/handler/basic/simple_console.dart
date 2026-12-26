@@ -17,16 +17,9 @@ void main() async {
     sink: ConsoleSink(lineLength: 80),
   );
 
-  Logger.configure(
-    'example',
-    handlers: [
-      handler,
-    ],
-    logLevel: LogLevel.trace,
-  );
+  Logger.configure('example', handlers: [handler], logLevel: LogLevel.trace);
 
   final logger = Logger.get('example')
-
     // Test all log levels
     ..trace('This is a trace message')
     ..debug('This is a debug message')
@@ -38,10 +31,6 @@ void main() async {
   try {
     throw Exception('Test exception');
   } catch (e, stack) {
-    logger.error(
-      'Caught an exception',
-      error: e,
-      stackTrace: stack,
-    );
+    logger.error('Caught an exception', error: e, stackTrace: stack);
   }
 }

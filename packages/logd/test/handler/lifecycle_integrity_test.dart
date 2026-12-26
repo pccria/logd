@@ -64,9 +64,7 @@ void main() {
       final testSink = TestSink();
       Logger.configure(
         'test.one',
-        handlers: [
-          Handler(formatter: const PlainFormatter(), sink: testSink),
-        ],
+        handlers: [Handler(formatter: const PlainFormatter(), sink: testSink)],
       );
 
       expect(
@@ -84,8 +82,7 @@ void main() {
       expect(level, equals(LogLevel.debug));
     });
 
-    test(
-        'Logger.configurePattern() deduplicates patterns and '
+    test('Logger.configurePattern() deduplicates patterns and '
         'removePattern works', () {
       Logger.configurePattern('db.*', logLevel: LogLevel.debug);
       Logger.configurePattern('db.*', logLevel: LogLevel.warning); // Overwrites
@@ -102,28 +99,30 @@ void main() {
       expect(level, equals(LogLevel.debug));
     });
 
-    test('Handler timeout triggers TimeoutException and increments failures',
-        () async {
-      LoggerMetrics.reset();
+    test(
+      'Handler timeout triggers TimeoutException and increments failures',
+      () async {
+        LoggerMetrics.reset();
 
-      final delaySink = DelaySink();
-      final handler = Handler(
-        formatter: const PlainFormatter(),
-        sink: delaySink,
-        timeout: const Duration(milliseconds: 10),
-      );
+        final delaySink = DelaySink();
+        final handler = Handler(
+          formatter: const PlainFormatter(),
+          sink: delaySink,
+          timeout: const Duration(milliseconds: 10),
+        );
 
-      final entry = LogEntry(
-        loggerName: 'TimeoutTest',
-        origin: 'test',
-        level: LogLevel.info,
-        message: 'hello',
-        timestamp: '2025-01-01',
-      );
+        final entry = LogEntry(
+          loggerName: 'TimeoutTest',
+          origin: 'test',
+          level: LogLevel.info,
+          message: 'hello',
+          timestamp: '2025-01-01',
+        );
 
-      // Executing handler.log directly should throw TimeoutException
-      expect(() => handler.log(entry), throwsA(isA<TimeoutException>()));
-    });
+        // Executing handler.log directly should throw TimeoutException
+        expect(() => handler.log(entry), throwsA(isA<TimeoutException>()));
+      },
+    );
 
     test('LoggerConfig.fromJson throws FormatException on invalid types', () {
       expect(
@@ -161,8 +160,9 @@ void main() {
         ),
       );
 
-      final warnings =
-          prints.where((final p) => p.contains('Handler failure')).toList();
+      final warnings = prints
+          .where((final p) => p.contains('Handler failure'))
+          .toList();
       expect(warnings, hasLength(1));
     });
 
@@ -199,8 +199,7 @@ void main() {
       await h.dispose();
     });
 
-    test(
-        'AsyncHandler attaches Finalizer and safely handles '
+    test('AsyncHandler attaches Finalizer and safely handles '
         'post-dispose log calls', () async {
       final handler = AsyncHandler(
         formatter: const PlainFormatter(),
