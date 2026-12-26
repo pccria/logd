@@ -14,11 +14,7 @@ import 'package:logd/logd.dart';
 void main() async {
   final handler = Handler(
     formatter: const StructuredFormatter(),
-    decorators: const [
-      BoxDecorator(
-        borderStyle: BorderStyle.rounded,
-      ),
-    ],
+    decorators: const [BoxDecorator(borderStyle: BorderStyle.rounded)],
     sink: FileSink('logs/concurrent.log', lineLength: 80),
   );
 

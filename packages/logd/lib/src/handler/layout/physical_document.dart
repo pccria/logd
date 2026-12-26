@@ -13,9 +13,7 @@ part of 'layout.dart';
 /// from visual styling.
 class PhysicalDocument {
   /// Creates a [PhysicalDocument].
-  const PhysicalDocument({
-    required this.lines,
-  });
+  const PhysicalDocument({required this.lines});
 
   @internal
   PhysicalDocument.pooled() : lines = [];
@@ -48,9 +46,7 @@ class PhysicalDocument {
 /// A single line in a [PhysicalDocument].
 class PhysicalLine {
   /// Creates a [PhysicalLine].
-  const PhysicalLine({
-    required this.segments,
-  });
+  const PhysicalLine({required this.segments});
 
   @internal
   PhysicalLine.pooled() : segments = [];
@@ -144,8 +140,9 @@ class PhysicalLine {
         var subWidth = 0;
         var subPos = absolutePos;
         for (final char in segment.text.characters) {
-          final charWidth =
-              (char == '\t') ? (8 - (subPos % 8)) : (isWide(char) ? 2 : 1);
+          final charWidth = (char == '\t')
+              ? (8 - (subPos % 8))
+              : (isWide(char) ? 2 : 1);
           if (subWidth + charWidth <= remaining) {
             truncatedText += char;
             subWidth += charWidth;
@@ -159,11 +156,7 @@ class PhysicalLine {
           // Just break loop.
         } else if (truncatedText.isNotEmpty) {
           newSegments.add(
-            StyledText(
-              truncatedText,
-              style: segment.style,
-              tags: segment.tags,
-            ),
+            StyledText(truncatedText, style: segment.style, tags: segment.tags),
           );
         }
         currentWidth += subWidth;

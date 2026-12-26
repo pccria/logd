@@ -17,8 +17,7 @@ class MockFormatter implements LogFormatter {
     final LogEntry entry,
     final LogDocument document,
     final LogPipelineFactory factory,
-  ) =>
-      formatFn(entry, document, factory);
+  ) => formatFn(entry, document, factory);
 }
 
 final class MockSink extends LogSink<LogDocument> {
@@ -52,13 +51,11 @@ void main() {
 
     setUp(() {
       sink = MockSink();
-      formatter = MockFormatter(
-        (final entry, final doc, final factory) {
-          final node = factory.checkoutMessage();
-          node.segments.add(StyledText('formatted: ${entry.message}'));
-          doc.nodes.add(node);
-        },
-      );
+      formatter = MockFormatter((final entry, final doc, final factory) {
+        final node = factory.checkoutMessage();
+        node.segments.add(StyledText('formatted: ${entry.message}'));
+        doc.nodes.add(node);
+      });
       testEntry = LogEntry(
         loggerName: 'test',
         origin: 'main',
@@ -88,8 +85,11 @@ void main() {
 
     test('Single filter passing allows logging', () async {
       final filter = MockFilter((final _) => true);
-      final handler =
-          Handler(formatter: formatter, sink: sink, filters: [filter]);
+      final handler = Handler(
+        formatter: formatter,
+        sink: sink,
+        filters: [filter],
+      );
       await handler.log(testEntry);
 
       expect(sink.outputs.length, equals(1));
@@ -97,8 +97,11 @@ void main() {
 
     test('Single filter failing blocks logging', () async {
       final filter = MockFilter((final _) => false);
-      final handler =
-          Handler(formatter: formatter, sink: sink, filters: [filter]);
+      final handler = Handler(
+        formatter: formatter,
+        sink: sink,
+        filters: [filter],
+      );
       await handler.log(testEntry);
 
       expect(sink.outputs, isEmpty);
@@ -110,8 +113,11 @@ void main() {
         MockFilter((final _) => false), // This one blocks
         MockFilter((final _) => true),
       ];
-      final handler =
-          Handler(formatter: formatter, sink: sink, filters: filters);
+      final handler = Handler(
+        formatter: formatter,
+        sink: sink,
+        filters: filters,
+      );
       await handler.log(testEntry);
 
       expect(sink.outputs, isEmpty);
@@ -191,8 +197,11 @@ void main() {
 
       test('excludes matching key and value', () {
         const filter = ContextFilter('userId', value: 123, exclude: true);
-        const filterWrongValue =
-            ContextFilter('userId', value: 456, exclude: true);
+        const filterWrongValue = ContextFilter(
+          'userId',
+          value: 456,
+          exclude: true,
+        );
         expect(filter.shouldLog(entryWithContext), isFalse);
         expect(filterWrongValue.shouldLog(entryWithContext), isTrue);
       });

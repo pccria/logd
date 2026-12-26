@@ -23,9 +23,7 @@ void main() async {
   final regexFilteredHandler = Handler(
     formatter: const PlainFormatter(),
     sink: const ConsoleSink(),
-    filters: [
-      RegexFilter(RegExp('ERROR|CRITICAL', caseSensitive: false)),
-    ],
+    filters: [RegexFilter(RegExp('ERROR|CRITICAL', caseSensitive: false))],
   );
 
   // Handler with multiple filters
@@ -35,10 +33,7 @@ void main() async {
     filters: [
       const LevelFilter(LogLevel.info), // Info and above
       RegexFilter(
-        RegExp(
-          'user|auth',
-          caseSensitive: false,
-        ),
+        RegExp('user|auth', caseSensitive: false),
       ), // Must contain user or auth
     ],
   );

@@ -26,7 +26,8 @@ void main() {
       loggerName: 'ParityTest',
       origin: 'parity.dart:1:1',
       level: LogLevel.info,
-      message: 'Verifying that StandardEngine and ArenaEngine produce '
+      message:
+          'Verifying that StandardEngine and ArenaEngine produce '
           'identical output.',
       timestamp: '2025-01-01 12:00:00',
     );

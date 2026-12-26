@@ -29,11 +29,7 @@ void main() {
     sourceUrl: sourceUrl,
   );
 
-  final targetLoc = SourceLocation(
-    0,
-    line: 99,
-    column: 19,
-  );
+  final targetLoc = SourceLocation(0, line: 99, column: 19);
 
   builder.addLocation(sourceLoc, targetLoc, 'loginUser');
   final sourceMapJson = builder.toJson('main.dart.js');

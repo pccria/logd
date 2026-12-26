@@ -11,10 +11,7 @@ void main() async {
 
   final nativeHandler = Handler(
     formatter: const PlainFormatter(
-      metadata: {
-        LogMetadata.timestamp,
-        LogMetadata.logger,
-      },
+      metadata: {LogMetadata.timestamp, LogMetadata.logger},
     ),
     decorators: const [
       StyleDecorator(),
@@ -44,7 +41,8 @@ void main() async {
   logger.info('Processed batch:\n$buffer');
 
   print(
-      '\n\x1B[1m=== DEMO 3: High-Volume Payload (>64KB Dynamic Expansion) ===\x1B[0m');
+    '\n\x1B[1m=== DEMO 3: High-Volume Payload (>64KB Dynamic Expansion) ===\x1B[0m',
+  );
   print('Generating an 80KB payload to exercise dynamic slab expansion...');
 
   final largeBuffer = StringBuffer();
@@ -53,7 +51,8 @@ void main() async {
   }
   final largePayload = largeBuffer.toString();
   print(
-      'Payload generated: ${largePayload.length} bytes (exceeds 64KB initial slab).');
+    'Payload generated: ${largePayload.length} bytes (exceeds 64KB initial slab).',
+  );
 
   var totalBytes = 0;
   final countingSink = EncodingSink(
@@ -72,5 +71,6 @@ void main() async {
 
   print('NativeEngine successfully processed and encoded $totalBytes bytes.');
   print(
-      '\x1B[32m✔ NativeEngine completed execution cleanly without memory faults.\x1B[0m');
+    '\x1B[32m✔ NativeEngine completed execution cleanly without memory faults.\x1B[0m',
+  );
 }

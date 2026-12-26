@@ -28,9 +28,7 @@ void _workerEntryPoint(final WorkerPayload payload) {
   final sink = StressSink(payload.sendPort);
   Logger.configure(
     'worker',
-    handlers: [
-      Handler(formatter: const PlainFormatter(), sink: sink),
-    ],
+    handlers: [Handler(formatter: const PlainFormatter(), sink: sink)],
   );
 
   final logger = Logger.get('worker');
@@ -57,8 +55,10 @@ void main() {
 
       final workers = <Isolate>[];
       for (var i = 0; i < 5; i++) {
-        final payload =
-            WorkerPayload(sendPort: receivePort.sendPort, logCount: 2000);
+        final payload = WorkerPayload(
+          sendPort: receivePort.sendPort,
+          logCount: 2000,
+        );
         final isolate = await Isolate.spawn(_workerEntryPoint, payload);
         workers.add(isolate);
       }

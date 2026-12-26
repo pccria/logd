@@ -14,10 +14,8 @@ base class MemorySink extends LogSink<LogDocument> {
   ///
   /// - [capacity]: Maximum number of entries retained in memory (default: 200).
   /// - [enabled]: Whether the sink is currently active.
-  MemorySink({
-    this.capacity = 200,
-    super.enabled,
-  }) : _entries = Queue<LogEntry>() {
+  MemorySink({this.capacity = 200, super.enabled})
+    : _entries = Queue<LogEntry>() {
     if (capacity <= 0) {
       throw ArgumentError.value(
         capacity,

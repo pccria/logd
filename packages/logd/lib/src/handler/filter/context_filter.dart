@@ -10,11 +10,7 @@ class ContextFilter implements LogFilter {
   ///   key exists.
   /// - [exclude]: If true, matching entries are excluded (dropped).
   ///   Defaults to false.
-  const ContextFilter(
-    this.key, {
-    this.value,
-    this.exclude = false,
-  });
+  const ContextFilter(this.key, {this.value, this.exclude = false});
 
   /// The context key to filter by.
   final String key;

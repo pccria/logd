@@ -27,15 +27,15 @@ class JsonFileHandler extends Handler {
     super.engine = const StandardEngine(),
     super.timeout,
   }) : super(
-          formatter: formatter ?? const JsonFormatter(),
-          sink: FileSink(
-            path,
-            encoder: JsonEncoder(indent: pretty ? '  ' : null),
-            fileRotation: fileRotation,
-            lineLength: lineLength,
-          ),
-          decorators: decorators ?? const [],
-        );
+         formatter: formatter ?? const JsonFormatter(),
+         sink: FileSink(
+           path,
+           encoder: JsonEncoder(indent: pretty ? '  ' : null),
+           fileRotation: fileRotation,
+           lineLength: lineLength,
+         ),
+         decorators: decorators ?? const [],
+       );
 
   /// Creates an asynchronous [JsonFileHandler] offloaded to a background
   /// isolate.
@@ -49,18 +49,17 @@ class JsonFileHandler extends Handler {
     final List<LogFilter> filters = const [],
     final LogEngine engine = const StandardEngine(),
     final Duration? timeout,
-  }) =>
-      AsyncHandler(
-        formatter: formatter ?? const JsonFormatter(),
-        sink: FileSink(
-          path,
-          encoder: JsonEncoder(indent: pretty ? '  ' : null),
-          fileRotation: fileRotation,
-          lineLength: lineLength,
-        ),
-        decorators: decorators ?? const [],
-        filters: filters,
-        engine: engine,
-        timeout: timeout,
-      );
+  }) => AsyncHandler(
+    formatter: formatter ?? const JsonFormatter(),
+    sink: FileSink(
+      path,
+      encoder: JsonEncoder(indent: pretty ? '  ' : null),
+      fileRotation: fileRotation,
+      lineLength: lineLength,
+    ),
+    decorators: decorators ?? const [],
+    filters: filters,
+    engine: engine,
+    timeout: timeout,
+  );
 }

@@ -40,10 +40,7 @@ void _demoDarkTheme() {
 
   final handler = Handler(
     formatter: const StructuredFormatter(),
-    decorators: const [
-      StyleDecorator(HighContrastTheme()),
-      BoxDecorator(),
-    ],
+    decorators: const [StyleDecorator(HighContrastTheme()), BoxDecorator()],
     sink: ConsoleSink(),
   );
 
@@ -88,7 +85,8 @@ void _demoPastelTheme() {
 /// 5. Custom Styled Theme
 void _demoCustomTheme() {
   print(
-      '\n\x1B[1m--- 5. CUSTOM STYLED THEME (Tailored Styles & Colors) ---\x1B[0m');
+    '\n\x1B[1m--- 5. CUSTOM STYLED THEME (Tailored Styles & Colors) ---\x1B[0m',
+  );
 
   const customTheme = LogTheme(
     colorScheme: LogColorScheme(
@@ -99,10 +97,16 @@ void _demoCustomTheme() {
       error: LogColor.brightRed,
     ),
     timestampStyle: LogStyle(color: LogColor.magenta, bold: true, italic: true),
-    loggerNameStyle:
-        LogStyle(color: LogColor.brightMagenta, bold: true, underline: true),
-    levelStyle:
-        LogStyle(color: LogColor.brightWhite, bold: true, inverse: true),
+    loggerNameStyle: LogStyle(
+      color: LogColor.brightMagenta,
+      bold: true,
+      underline: true,
+    ),
+    levelStyle: LogStyle(
+      color: LogColor.brightWhite,
+      bold: true,
+      inverse: true,
+    ),
     borderStyle: LogStyle(color: LogColor.cyan, dim: true),
   );
 

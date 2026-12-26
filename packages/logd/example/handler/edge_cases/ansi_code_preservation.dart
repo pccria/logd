@@ -16,24 +16,18 @@ void main() async {
     formatter: StructuredFormatter(),
     decorators: [
       StyleDecorator(),
-      BoxDecorator(
-        borderStyle: BorderStyle.rounded,
-      ),
+      BoxDecorator(borderStyle: BorderStyle.rounded),
     ],
-    sink: ConsoleSink(
-      lineLength: 50,
-    ),
+    sink: ConsoleSink(lineLength: 50),
   );
 
   Logger.configure('example.ansi', handlers: [handler]);
   Logger.get('example.ansi')
-
     // Long message that will wrap (colors should be preserved)
     ..info(
       'This is a long message that will wrap and the ANSI color codes '
       'should be preserved across the line breaks',
     )
-
     // Different log levels (different colors)
     ..trace('Trace: Long trace message that wraps')
     ..debug('Debug: Long debug message that wraps')

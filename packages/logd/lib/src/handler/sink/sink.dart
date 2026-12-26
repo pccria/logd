@@ -8,7 +8,8 @@ import 'dart:typed_data';
 import 'package:meta/meta.dart';
 
 import '../../core/context/io/io_stub.dart'
-    if (dart.library.io) '../../core/context/io/io_native.dart' as io;
+    if (dart.library.io) '../../core/context/io/io_native.dart'
+    as io;
 import '../../core/utils/utils.dart';
 import '../../logger/logger.dart';
 import '../document/document.dart';
@@ -30,9 +31,7 @@ abstract base class LogSink<T> {
   ///
   /// If [enabled] is `false`, the [output] method
   /// should not perform any action.
-  const LogSink({
-    this.enabled = true,
-  });
+  const LogSink({this.enabled = true});
 
   /// Whether this sink is currently active.
   final bool enabled;

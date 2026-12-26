@@ -47,112 +47,118 @@ void main() {
       Logger.reset();
     });
 
-    test('AsyncHandler.flush() awaits all in-flight logs before completing',
-        () async {
-      final receivePort = ReceivePort();
-      final events = <String>[];
-      receivePort.listen((final msg) {
-        if (msg is String) {
-          events.add(msg);
-        }
-      });
+    test(
+      'AsyncHandler.flush() awaits all in-flight logs before completing',
+      () async {
+        final receivePort = ReceivePort();
+        final events = <String>[];
+        receivePort.listen((final msg) {
+          if (msg is String) {
+            events.add(msg);
+          }
+        });
 
-      final sink = SlowTrackingSink(receivePort.sendPort);
-      final handler = AsyncHandler(
-        formatter: const PlainFormatter(),
-        sink: sink,
-      );
+        final sink = SlowTrackingSink(receivePort.sendPort);
+        final handler = AsyncHandler(
+          formatter: const PlainFormatter(),
+          sink: sink,
+        );
 
-      final logger = Logger.get('async_flush_test');
-      Logger.configure('async_flush_test', handlers: [handler]);
+        final logger = Logger.get('async_flush_test');
+        Logger.configure('async_flush_test', handlers: [handler]);
 
-      // Emit 3 logs rapidly
-      logger
-        ..info('Entry 1')
-        ..info('Entry 2')
-        ..info('Entry 3');
+        // Emit 3 logs rapidly
+        logger
+          ..info('Entry 1')
+          ..info('Entry 2')
+          ..info('Entry 3');
 
-      // flush() must ensure all entries are processed and sink.flush() called
-      await handler.flush();
+        // flush() must ensure all entries are processed and sink.flush() called
+        await handler.flush();
 
-      expect(events, contains('log:Entry 1'));
-      expect(events, contains('log:Entry 2'));
-      expect(events, contains('log:Entry 3'));
-      expect(events, contains('flushed'));
+        expect(events, contains('log:Entry 1'));
+        expect(events, contains('log:Entry 2'));
+        expect(events, contains('log:Entry 3'));
+        expect(events, contains('flushed'));
 
-      await handler.dispose();
-      receivePort.close();
-    });
+        await handler.dispose();
+        receivePort.close();
+      },
+    );
 
-    test('Logger.flush() coordinates flushing across all registered handlers',
-        () async {
-      final receivePort = ReceivePort();
-      final events = <String>[];
-      receivePort.listen((final msg) {
-        if (msg is String) {
-          events.add(msg);
-        }
-      });
+    test(
+      'Logger.flush() coordinates flushing across all registered handlers',
+      () async {
+        final receivePort = ReceivePort();
+        final events = <String>[];
+        receivePort.listen((final msg) {
+          if (msg is String) {
+            events.add(msg);
+          }
+        });
 
-      final sink = SlowTrackingSink(receivePort.sendPort);
-      final handler = AsyncHandler(
-        formatter: const PlainFormatter(),
-        sink: sink,
-      );
+        final sink = SlowTrackingSink(receivePort.sendPort);
+        final handler = AsyncHandler(
+          formatter: const PlainFormatter(),
+          sink: sink,
+        );
 
-      final logger = Logger.get('global_flush_test');
-      Logger.configure('global_flush_test', handlers: [handler]);
+        final logger = Logger.get('global_flush_test');
+        Logger.configure('global_flush_test', handlers: [handler]);
 
-      logger
-        ..info('Global 1')
-        ..info('Global 2');
+        logger
+          ..info('Global 1')
+          ..info('Global 2');
 
-      await Logger.flush();
+        await Logger.flush();
 
-      expect(events, contains('log:Global 1'));
-      expect(events, contains('log:Global 2'));
-      expect(events, contains('flushed'));
+        expect(events, contains('log:Global 1'));
+        expect(events, contains('log:Global 2'));
+        expect(events, contains('flushed'));
 
-      await Logger.shutdown();
-      receivePort.close();
-    });
+        await Logger.shutdown();
+        receivePort.close();
+      },
+    );
 
-    test('IsolateSink.flush() drains in-flight items before completing',
-        () async {
-      final receivePort = ReceivePort();
-      final events = <String>[];
-      receivePort.listen((final msg) {
-        if (msg is String) {
-          events.add(msg);
-        }
-      });
+    test(
+      'IsolateSink.flush() drains in-flight items before completing',
+      () async {
+        final receivePort = ReceivePort();
+        final events = <String>[];
+        receivePort.listen((final msg) {
+          if (msg is String) {
+            events.add(msg);
+          }
+        });
 
-      final targetSink = SlowByteSink(receivePort.sendPort);
-      final isolateSink = IsolateSink(targetSink);
+        final targetSink = SlowByteSink(receivePort.sendPort);
+        final isolateSink = IsolateSink(targetSink);
 
-      final dummyEntry = LogEntry(
-        loggerName: 'test',
-        origin: 'main',
-        level: LogLevel.info,
-        message: 'Isolate Item',
-        timestamp: 'now',
-      );
-      const factory = StandardPipelineFactory();
+        final dummyEntry = LogEntry(
+          loggerName: 'test',
+          origin: 'main',
+          level: LogLevel.info,
+          message: 'Isolate Item',
+          timestamp: 'now',
+        );
+        const factory = StandardPipelineFactory();
 
-      await isolateSink.output(
-        Uint8List(2),
-        dummyEntry,
-        LogLevel.info,
-        factory,
-      );
+        await isolateSink.output(
+          Uint8List(2),
+          dummyEntry,
+          LogLevel.info,
+          factory,
+        );
 
-      await isolateSink.flush();
+        await isolateSink.flush();
 
-      expect(events, contains('byte-flushed'));
+        expect(events, contains('byte-flushed'));
 
-      await isolateSink.dispose();
-      receivePort.close();
-    });
+        await isolateSink.dispose();
+        receivePort.close();
+      },
+    );
 
     test('logger.flushHandlers() drains specific logger handlers', () async {
       final receivePort = ReceivePort();
@@ -164,10 +170,7 @@ void main() {
       });
 
       final sink = SlowTrackingSink(receivePort.sendPort);
-      final handler = Handler(
-        formatter: const PlainFormatter(),
-        sink: sink,
-      );
+      final handler = Handler(formatter: const PlainFormatter(), sink: sink);
 
       final logger = Logger.get('instance_flush_test');
       Logger.configure('instance_flush_test', handlers: [handler]);
@@ -181,10 +184,7 @@ void main() {
     test('Handler.dispose() disposes underlying sink', () async {
       final receivePort = ReceivePort();
       final sink = SlowTrackingSink(receivePort.sendPort);
-      final handler = Handler(
-        formatter: const PlainFormatter(),
-        sink: sink,
-      );
+      final handler = Handler(formatter: const PlainFormatter(), sink: sink);
 
       expect(sink.disposed, isFalse);
       await handler.dispose();
@@ -196,10 +196,7 @@ void main() {
     test('Logger.shutdown() disposes plain handler sinks', () async {
       final receivePort = ReceivePort();
       final sink = SlowTrackingSink(receivePort.sendPort);
-      final handler = Handler(
-        formatter: const PlainFormatter(),
-        sink: sink,
-      );
+      final handler = Handler(formatter: const PlainFormatter(), sink: sink);
 
       Logger.configure('shutdown_sink_test', handlers: [handler]);
       await Logger.shutdown();
@@ -209,91 +206,66 @@ void main() {
       receivePort.close();
     });
 
-    test(
-      'reconfiguring with a shared sink does not dispose sink and delivers '
-      'entries',
-      () async {
-        final receivePort = ReceivePort();
-        final s = SlowTrackingSink(receivePort.sendPort);
-        final handlerA = Handler(
-          formatter: const PlainFormatter(),
-          sink: s,
-        );
+    test('reconfiguring with a shared sink does not dispose sink and delivers '
+        'entries', () async {
+      final receivePort = ReceivePort();
+      final s = SlowTrackingSink(receivePort.sendPort);
+      final handlerA = Handler(formatter: const PlainFormatter(), sink: s);
 
-        Logger.configure('shared_sink_test', handlers: [handlerA]);
+      Logger.configure('shared_sink_test', handlers: [handlerA]);
 
-        final handlerB = Handler(
-          formatter: const StructuredFormatter(),
-          sink: s,
-        );
+      final handlerB = Handler(formatter: const StructuredFormatter(), sink: s);
 
-        // Reconfigure with Handler B sharing sink s
-        Logger.configure('shared_sink_test', handlers: [handlerB]);
+      // Reconfigure with Handler B sharing sink s
+      Logger.configure('shared_sink_test', handlers: [handlerB]);
 
-        await Future<void>.delayed(const Duration(milliseconds: 50));
-        expect(
-          s.disposed,
-          isFalse,
-          reason: 'shared sink must not be disposed',
-        );
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(s.disposed, isFalse, reason: 'shared sink must not be disposed');
 
-        Logger.get('shared_sink_test').info('entry via handler B');
+      Logger.get('shared_sink_test').info('entry via handler B');
 
-        await Future<void>.delayed(const Duration(milliseconds: 100));
-        await Logger.flush();
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await Logger.flush();
 
-        expect(s.disposed, isFalse);
-        expect(s.received, contains('entry via handler B'));
+      expect(s.disposed, isFalse);
+      expect(s.received, contains('entry via handler B'));
 
-        receivePort.close();
-      },
-    );
+      receivePort.close();
+    });
 
-    test(
-      'a displaced handler with an unshared sink IS disposed',
-      () async {
-        final receivePort = ReceivePort();
-        final sink1 = SlowTrackingSink(receivePort.sendPort);
-        final handler1 = Handler(
-          formatter: const PlainFormatter(),
-          sink: sink1,
-        );
+    test('a displaced handler with an unshared sink IS disposed', () async {
+      final receivePort = ReceivePort();
+      final sink1 = SlowTrackingSink(receivePort.sendPort);
+      final handler1 = Handler(formatter: const PlainFormatter(), sink: sink1);
 
-        Logger.configure('unshared_sink_test', handlers: [handler1]);
+      Logger.configure('unshared_sink_test', handlers: [handler1]);
 
-        final sink2 = SlowTrackingSink(receivePort.sendPort);
-        final handler2 = Handler(
-          formatter: const PlainFormatter(),
-          sink: sink2,
-        );
+      final sink2 = SlowTrackingSink(receivePort.sendPort);
+      final handler2 = Handler(formatter: const PlainFormatter(), sink: sink2);
 
-        // Reconfigure replaces handler1 with handler2 (unshared sink)
-        Logger.configure('unshared_sink_test', handlers: [handler2]);
+      // Reconfigure replaces handler1 with handler2 (unshared sink)
+      Logger.configure('unshared_sink_test', handlers: [handler2]);
 
-        await Future<void>.delayed(const Duration(milliseconds: 50));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
 
-        expect(
-          sink1.disposed,
-          isTrue,
-          reason: 'displaced handler with unshared sink must be disposed',
-        );
-        expect(
-          sink2.disposed,
-          isFalse,
-          reason: 'active handler sink must not be disposed',
-        );
+      expect(
+        sink1.disposed,
+        isTrue,
+        reason: 'displaced handler with unshared sink must be disposed',
+      );
+      expect(
+        sink2.disposed,
+        isFalse,
+        reason: 'active handler sink must not be disposed',
+      );
 
-        receivePort.close();
-      },
-    );
+      receivePort.close();
+    });
 
     test('Logger.reset() disposes registered handlers', () async {
       final receivePort = ReceivePort();
       final sink = SlowTrackingSink(receivePort.sendPort);
-      final handler = Handler(
-        formatter: const PlainFormatter(),
-        sink: sink,
-      );
+      final handler = Handler(formatter: const PlainFormatter(), sink: sink);
 
       Logger.configure('reset_dispose_test', handlers: [handler]);
       Logger.reset('reset_dispose_test');

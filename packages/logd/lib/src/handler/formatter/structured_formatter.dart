@@ -33,10 +33,7 @@ final class StructuredFormatter implements LogFormatter {
     if (metadata.contains(LogMetadata.timestamp)) {
       segments
         ..add(
-          StyledText(
-            entry.timestamp,
-            tags: LogTag.timestamp | LogTag.header,
-          ),
+          StyledText(entry.timestamp, tags: LogTag.timestamp | LogTag.header),
         )
         ..add(RenderTokens.styledSpace);
     }
@@ -48,10 +45,7 @@ final class StructuredFormatter implements LogFormatter {
         ..add(RenderTokens.styledSpace)
         ..add(RenderTokens.styledOpenBracket)
         ..add(
-          StyledText(
-            entry.loggerName,
-            tags: LogTag.loggerName | LogTag.header,
-          ),
+          StyledText(entry.loggerName, tags: LogTag.loggerName | LogTag.header),
         )
         ..add(RenderTokens.styledCloseBracket);
     }
@@ -61,12 +55,7 @@ final class StructuredFormatter implements LogFormatter {
       segments
         ..add(RenderTokens.styledSpace)
         ..add(RenderTokens.styledOpenBracket)
-        ..add(
-          StyledText(
-            entry.origin,
-            tags: LogTag.origin | LogTag.header,
-          ),
-        )
+        ..add(StyledText(entry.origin, tags: LogTag.origin | LogTag.header))
         ..add(RenderTokens.styledCloseBracket);
     }
 
@@ -77,9 +66,7 @@ final class StructuredFormatter implements LogFormatter {
     final msgNode = factory.checkoutMessage()
       ..segments.add(StyledText(entry.message));
     if (entry.context != null && entry.context!.isNotEmpty) {
-      msgNode.segments.add(
-        StyledText(' ${entry.context}', tags: LogTag.none),
-      );
+      msgNode.segments.add(StyledText(' ${entry.context}', tags: LogTag.none));
     }
     final msgPara = factory.checkoutParagraph()..children.add(msgNode);
     final msgDecorated = factory.checkoutDecorated()

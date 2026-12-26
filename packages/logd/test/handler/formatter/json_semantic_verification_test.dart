@@ -47,8 +47,9 @@ void main() {
         expect(output, contains('true'));
 
         // Verify tags on a specific line
-        final keyLine =
-            lines.firstWhere((final l) => l.toString().contains('"level1":'));
+        final keyLine = lines.firstWhere(
+          (final l) => l.toString().contains('"level1":'),
+        );
         expect(
           keyLine.segments.any((final s) => (s.tags & LogTag.key) != 0),
           isTrue,
@@ -59,7 +60,8 @@ void main() {
     });
 
     test('hanging indent for long values via DecoratedNode', () {
-      const longText = 'This is a very long text that should wrap and maintain '
+      const longText =
+          'This is a very long text that should wrap and maintain '
           'its indent relative to the key.';
       final data = {'longKey': longText};
 
@@ -88,10 +90,7 @@ void main() {
           if (line.contains('long text')) {
             // Continuation lines should be indented by '  "longKey": '.length
             // spaces
-            expect(
-              line.startsWith('           '),
-              isTrue,
-            );
+            expect(line.startsWith('           '), isTrue);
           }
         }
       } finally {

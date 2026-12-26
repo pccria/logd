@@ -134,8 +134,9 @@ class LogBuffer implements StringSink {
   static final List<LogBuffer> _pool = [];
 
   /// Finalizer for auto-sinking abandoned buffers.
-  static final Finalizer<_LogBuffer> _finalizer =
-      Finalizer<_LogBuffer>((final buffer) {
+  static final Finalizer<_LogBuffer> _finalizer = Finalizer<_LogBuffer>((
+    final buffer,
+  ) {
     LoggerMetrics.incrementBufferLeaks();
     if (buffer.isNotEmpty ||
         buffer.error != null ||

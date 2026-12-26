@@ -28,10 +28,7 @@ void main() {
       expect(LoggerMetrics.cacheHits, equals(1));
 
       // 3. Configure/Invalidate -> cache invalidation
-      Logger.configure(
-        'app.ui',
-        logLevel: LogLevel.warning,
-      );
+      Logger.configure('app.ui', logLevel: LogLevel.warning);
       expect(
         LoggerMetrics.cacheInvalidations,
         equals(1),
@@ -50,10 +47,7 @@ void main() {
       Logger.configure(
         'fail_logger',
         handlers: [
-          Handler(
-            formatter: const PlainFormatter(),
-            sink: FailingSink(),
-          ),
+          Handler(formatter: const PlainFormatter(), sink: FailingSink()),
         ],
       );
 
@@ -87,10 +81,7 @@ void main() {
         'drop_logger',
         logLevel: LogLevel.error,
         handlers: [
-          const Handler(
-            formatter: PlainFormatter(),
-            sink: ConsoleSink(),
-          ),
+          const Handler(formatter: PlainFormatter(), sink: ConsoleSink()),
         ],
       );
 
@@ -115,10 +106,7 @@ void main() {
         'disabled_logger',
         enabled: false,
         handlers: [
-          const Handler(
-            formatter: PlainFormatter(),
-            sink: ConsoleSink(),
-          ),
+          const Handler(formatter: PlainFormatter(), sink: ConsoleSink()),
         ],
       );
 
@@ -132,10 +120,7 @@ void main() {
         'json_test_logger',
         logLevel: LogLevel.error,
         handlers: [
-          Handler(
-            formatter: const PlainFormatter(),
-            sink: FailingSink(),
-          ),
+          Handler(formatter: const PlainFormatter(), sink: FailingSink()),
         ],
       );
 

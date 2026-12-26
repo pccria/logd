@@ -44,13 +44,11 @@ void main() {
       );
       final doc = formatDoc(formatter, longEntry);
       try {
-        final lines = renderLines(
-          doc,
-          width: 20,
-        );
+        final lines = renderLines(doc, width: 20);
 
-        final msgStartIndex =
-            lines.indexWhere((final l) => l.startsWith('----|'));
+        final msgStartIndex = lines.indexWhere(
+          (final l) => l.startsWith('----|'),
+        );
         final msgLines = lines.sublist(msgStartIndex);
 
         expect(msgLines.length, greaterThan(1));

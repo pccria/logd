@@ -31,9 +31,7 @@ void main() {
     });
 
     test('respects sharp border style', () {
-      const decorator = BoxDecorator(
-        borderStyle: BorderStyle.sharp,
-      );
+      const decorator = BoxDecorator(borderStyle: BorderStyle.sharp);
       final doc = createTestDocument(lines);
       try {
         decorateDoc(decorator, doc, entry);
@@ -47,9 +45,7 @@ void main() {
     });
 
     test('respects double border style', () {
-      const decorator = BoxDecorator(
-        borderStyle: BorderStyle.double,
-      );
+      const decorator = BoxDecorator(borderStyle: BorderStyle.double);
       final doc = createTestDocument(lines);
       try {
         decorateDoc(decorator, doc, entry);

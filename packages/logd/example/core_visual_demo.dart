@@ -8,10 +8,7 @@ Future<void> main() async {
       StyleDecorator(DarkTheme()),
       HierarchyDepthPrefixDecorator(indent: '  │ '),
     ],
-    sink: const ConsoleSink(
-      lineLength: 80,
-      encoder: AnsiEncoder(),
-    ),
+    sink: const ConsoleSink(lineLength: 80, encoder: AnsiEncoder()),
   );
 
   Logger.configure('pipeline', handlers: [hierHandler]);
@@ -23,17 +20,15 @@ Future<void> main() async {
 
   pipeline.info('Initiating distributed build pipeline...');
   authService.info('OAuth2 session validated for [pooria] (tenant: us-east-1)');
-  syncService
-      .info('Resolving remote dependencies (14 packages, 0 cache misses)');
+  syncService.info(
+    'Resolving remote dependencies (14 packages, 0 cache misses)',
+  );
   buildService.info('Bundling native assets and compiling Dart AOT snapshot');
 
   // 2. Table Example
   final tableHandler = Handler(
     formatter: const _HealthTableFormatter(),
-    sink: const ConsoleSink(
-      lineLength: 80,
-      encoder: AnsiEncoder(),
-    ),
+    sink: const ConsoleSink(lineLength: 80, encoder: AnsiEncoder()),
   );
 
   Logger.configure('metrics', handlers: [tableHandler]);
@@ -77,8 +72,10 @@ class _HealthTableFormatter implements LogFormatter {
     document.text('Authentication API');
     document.endCell();
     document.startCell();
-    document.text('ONLINE',
-        style: const LogStyle(color: LogColor.green, bold: true));
+    document.text(
+      'ONLINE',
+      style: const LogStyle(color: LogColor.green, bold: true),
+    );
     document.endCell();
     document.startCell();
     document.text('12ms');
@@ -90,8 +87,10 @@ class _HealthTableFormatter implements LogFormatter {
     document.text('SQLite WAL Engine');
     document.endCell();
     document.startCell();
-    document.text('ONLINE',
-        style: const LogStyle(color: LogColor.green, bold: true));
+    document.text(
+      'ONLINE',
+      style: const LogStyle(color: LogColor.green, bold: true),
+    );
     document.endCell();
     document.startCell();
     document.text('2ms');
@@ -103,8 +102,10 @@ class _HealthTableFormatter implements LogFormatter {
     document.text('Payment Gateway');
     document.endCell();
     document.startCell();
-    document.text('DEGRADED',
-        style: const LogStyle(color: LogColor.yellow, bold: true));
+    document.text(
+      'DEGRADED',
+      style: const LogStyle(color: LogColor.yellow, bold: true),
+    );
     document.endCell();
     document.startCell();
     document.text('185ms');

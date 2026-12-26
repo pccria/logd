@@ -29,9 +29,7 @@ void main() async {
   // automatically inside the rounded box.
   const wrappedHandler = Handler(
     formatter: PlainFormatter(metadata: {}),
-    decorators: [
-      BoxDecorator(borderStyle: BorderStyle.rounded),
-    ],
+    decorators: [BoxDecorator(borderStyle: BorderStyle.rounded)],
     sink: ConsoleSink(lineLength: 40),
   );
 
@@ -57,9 +55,9 @@ void main() async {
 
   Logger.configure('sidebar', handlers: [sidebarHandler]);
   print('--- 3. Wrapped + Sidebar Suffix ---');
-  Logger.get('sidebar').info(
-    'This message wraps, and the suffix aligns perfectly on every line.',
-  );
+  Logger.get(
+    'sidebar',
+  ).info('This message wraps, and the suffix aligns perfectly on every line.');
 
   print('\n=== Wrapping Showcase Complete ===');
 }

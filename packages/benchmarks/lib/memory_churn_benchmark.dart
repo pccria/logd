@@ -13,7 +13,8 @@ Future<void> runMemoryChurnBenchmark() async {
 
   if (uri == null) {
     print(
-        'Error: VM Service not enabled. Run with --observe or --enable-vm-service.');
+      'Error: VM Service not enabled. Run with --observe or --enable-vm-service.',
+    );
     return;
   }
 
@@ -33,14 +34,16 @@ Future<void> runMemoryChurnBenchmark() async {
     // 1. Heavy Warmup
     print('Warming up Arena (2,000 entries)...');
     for (int i = 0; i < 2000; i++) {
-      await handler.log(LogEntry(
-        loggerName: 'bench.warmup.depth',
-        origin: 'memory_churn_benchmark.dart:warmup',
-        level: LogLevel.info,
-        message:
-            'Warmup entry $i with some length to ensure buffers are sized.',
-        timestamp: '2026-02-24T00:00:00.000Z',
-      ));
+      await handler.log(
+        LogEntry(
+          loggerName: 'bench.warmup.depth',
+          origin: 'memory_churn_benchmark.dart:warmup',
+          level: LogLevel.info,
+          message:
+              'Warmup entry $i with some length to ensure buffers are sized.',
+          timestamp: '2026-02-24T00:00:00.000Z',
+        ),
+      );
     }
 
     // Stabilize
@@ -90,9 +93,7 @@ Future<void> runMemoryChurnBenchmark() async {
       'ListNode',
     ];
 
-    final otherClasses = [
-      'StyledText',
-    ];
+    final otherClasses = ['StyledText'];
 
     bool allGarbageFree = true;
     int totalArenaAllocations = 0;
@@ -107,7 +108,8 @@ Future<void> runMemoryChurnBenchmark() async {
         if (count == 0 && size == 0) continue;
 
         print(
-            '${className.padRight(15)}: ${count.toString().padLeft(6)} objects | ${size.toString().padLeft(8)} bytes');
+          '${className.padRight(15)}: ${count.toString().padLeft(6)} objects | ${size.toString().padLeft(8)} bytes',
+        );
 
         if (arenaClasses.contains(className)) {
           totalArenaAllocations += size;
@@ -123,13 +125,16 @@ Future<void> runMemoryChurnBenchmark() async {
       print('✅ VERIFIED: LogDocument & LogNodes are 100% Garbage-Free.');
     } else {
       print(
-          '⚠️ WARNING: Identified leak of $totalArenaAllocations bytes ($totalArenaAllocations total bytes) in Arena-managed classes.');
+        '⚠️ WARNING: Identified leak of $totalArenaAllocations bytes ($totalArenaAllocations total bytes) in Arena-managed classes.',
+      );
       print(
-          'This might be due to cold-start pool expansion or VM-internal allocations.');
+        'This might be due to cold-start pool expansion or VM-internal allocations.',
+      );
     }
 
     print(
-        'Bytes Allocated per log event (Structural): ${(totalArenaAllocations / 10000).toStringAsFixed(4)} bytes/log');
+      'Bytes Allocated per log event (Structural): ${(totalArenaAllocations / 10000).toStringAsFixed(4)} bytes/log',
+    );
   } finally {
     await vmService.dispose();
   }

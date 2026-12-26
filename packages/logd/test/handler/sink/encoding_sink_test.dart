@@ -38,30 +38,26 @@ void main() {
   group('EncodingSink strategy', () {
     test('uses encoder.wrappingStrategy when document', () {
       const encoder = CustomTestEncoder(WrappingStrategy.document);
-      final sink = EncodingSink(
-        encoder: encoder,
-        delegate: (final data) {},
-      );
+      final sink = EncodingSink(encoder: encoder, delegate: (final data) {});
       expect(sink.strategy, equals(WrappingStrategy.document));
     });
 
     test('uses encoder.wrappingStrategy when none', () {
       const encoder = CustomTestEncoder(WrappingStrategy.none);
-      final sink = EncodingSink(
-        encoder: encoder,
-        delegate: (final data) {},
-      );
+      final sink = EncodingSink(encoder: encoder, delegate: (final data) {});
       expect(sink.strategy, equals(WrappingStrategy.none));
     });
 
-    test('AutoConsoleEncoder wrappingStrategy is WrappingStrategy.document',
-        () {
-      final sink = EncodingSink(
-        encoder: const AutoConsoleEncoder(),
-        delegate: (final data) {},
-      );
-      expect(sink.strategy, equals(WrappingStrategy.document));
-    });
+    test(
+      'AutoConsoleEncoder wrappingStrategy is WrappingStrategy.document',
+      () {
+        final sink = EncodingSink(
+          encoder: const AutoConsoleEncoder(),
+          delegate: (final data) {},
+        );
+        expect(sink.strategy, equals(WrappingStrategy.document));
+      },
+    );
 
     test('EncodingSink asserts preferredWidth is positive', () {
       expect(
@@ -87,10 +83,7 @@ void main() {
         origin: 'test',
         timestamp: '2026-07-29T11:00:00Z',
       );
-      expect(
-        () => handler.log(entry),
-        throwsA(isA<AssertionError>()),
-      );
+      expect(() => handler.log(entry), throwsA(isA<AssertionError>()));
     });
   });
 }

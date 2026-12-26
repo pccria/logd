@@ -57,9 +57,7 @@ void main() {
         stackTrace: StackTrace.fromString('stack line 1'),
       );
 
-      const formatter = PlainFormatter(
-        metadata: {LogMetadata.logger},
-      );
+      const formatter = PlainFormatter(metadata: {LogMetadata.logger});
 
       final arena = Arena.instance;
       final doc = arena.checkoutDocument();

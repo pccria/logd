@@ -12,10 +12,7 @@ final class PlainFormatter implements LogFormatter {
   /// - [metadata]: Contextual metadata to include.
   ///   Crucial fields (level, message, etc.) are always included.
   const PlainFormatter({
-    this.metadata = const {
-      LogMetadata.timestamp,
-      LogMetadata.logger,
-    },
+    this.metadata = const {LogMetadata.timestamp, LogMetadata.logger},
   });
 
   /// The contextual metadata to include in the output.
@@ -31,10 +28,7 @@ final class PlainFormatter implements LogFormatter {
     // 1. Header Flow (Level + Metadata)
     final headerSegments = factory.checkoutDataList<StyledText>()
       ..add(
-        StyledText(
-          '[${entry.level.name.toUpperCase()}]',
-          tags: LogTag.level,
-        ),
+        StyledText('[${entry.level.name.toUpperCase()}]', tags: LogTag.level),
       );
 
     for (final meta in metadata) {
@@ -56,9 +50,7 @@ final class PlainFormatter implements LogFormatter {
     final msgNode = factory.checkoutMessage()
       ..segments.add(StyledText(entry.message, tags: LogTag.message));
     if (entry.context != null && entry.context!.isNotEmpty) {
-      msgNode.segments.add(
-        StyledText(' ${entry.context}', tags: LogTag.none),
-      );
+      msgNode.segments.add(StyledText(' ${entry.context}', tags: LogTag.none));
     }
     final msgPara = factory.checkoutParagraph()..children.add(msgNode);
     final decorated = factory.checkoutDecorated()

@@ -24,11 +24,7 @@ void main() {
       const decorator = HierarchyDepthPrefixDecorator();
       final doc = createTestDocument(lines);
       try {
-        decorator.decorate(
-          doc,
-          createEntry(0),
-          Arena.instance,
-        );
+        decorator.decorate(doc, createEntry(0), Arena.instance);
         final rendered = renderLines(doc);
         expect(rendered.first, equals('msg'));
       } finally {
@@ -40,11 +36,7 @@ void main() {
       const decorator = HierarchyDepthPrefixDecorator();
       final doc = createTestDocument(lines);
       try {
-        decorator.decorate(
-          doc,
-          createEntry(2),
-          Arena.instance,
-        );
+        decorator.decorate(doc, createEntry(2), Arena.instance);
         final rendered = renderLines(doc);
         // Default is '│ ' (2 chars) * 2 = '│ │ '
         expect(rendered.first, equals('│ │ msg'));
@@ -57,11 +49,7 @@ void main() {
       const decorator = HierarchyDepthPrefixDecorator(indent: '-');
       final doc = createTestDocument(lines);
       try {
-        decorator.decorate(
-          doc,
-          createEntry(3),
-          Arena.instance,
-        );
+        decorator.decorate(doc, createEntry(3), Arena.instance);
         final rendered = renderLines(doc);
         expect(rendered.first, equals('---msg'));
       } finally {
@@ -82,15 +70,17 @@ void main() {
         bool hasTag = false;
         for (final node in doc.nodes) {
           if (node is MessageNode) {
-            if (node.segments
-                .any((final s) => (s.tags & LogTag.message) != 0)) {
+            if (node.segments.any(
+              (final s) => (s.tags & LogTag.message) != 0,
+            )) {
               hasTag = true;
             }
           } else if (node is LayoutNode) {
             for (final child in node.children) {
               if (child is MessageNode) {
-                if (child.segments
-                    .any((final s) => (s.tags & LogTag.message) != 0)) {
+                if (child.segments.any(
+                  (final s) => (s.tags & LogTag.message) != 0,
+                )) {
                   hasTag = true;
                 }
               }

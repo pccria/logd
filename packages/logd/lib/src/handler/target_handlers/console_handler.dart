@@ -29,16 +29,11 @@ class ConsoleHandler extends Handler {
     super.engine = const StandardEngine(),
     super.timeout,
   }) : super(
-          formatter: formatter ?? const StructuredFormatter(),
-          sink: ConsoleSink(
-            lineLength: lineLength,
-            allowSgr: allowSgr,
-          ),
-          decorators: decorators ??
-              [
-                StyleDecorator(theme ?? const LogTheme.dark()),
-              ],
-        );
+         formatter: formatter ?? const StructuredFormatter(),
+         sink: ConsoleSink(lineLength: lineLength, allowSgr: allowSgr),
+         decorators:
+             decorators ?? [StyleDecorator(theme ?? const LogTheme.dark())],
+       );
 
   /// Creates an asynchronous [ConsoleHandler] offloaded to a background
   /// isolate.
@@ -54,19 +49,12 @@ class ConsoleHandler extends Handler {
     final List<LogFilter> filters = const [],
     final LogEngine engine = const StandardEngine(),
     final Duration? timeout,
-  }) =>
-      AsyncHandler(
-        formatter: formatter ?? const StructuredFormatter(),
-        sink: ConsoleSink(
-          lineLength: lineLength,
-          allowSgr: allowSgr,
-        ),
-        decorators: decorators ??
-            [
-              StyleDecorator(theme ?? const LogTheme.dark()),
-            ],
-        filters: filters,
-        engine: engine,
-        timeout: timeout,
-      );
+  }) => AsyncHandler(
+    formatter: formatter ?? const StructuredFormatter(),
+    sink: ConsoleSink(lineLength: lineLength, allowSgr: allowSgr),
+    decorators: decorators ?? [StyleDecorator(theme ?? const LogTheme.dark())],
+    filters: filters,
+    engine: engine,
+    timeout: timeout,
+  );
 }

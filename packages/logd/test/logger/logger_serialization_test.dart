@@ -16,10 +16,7 @@ void main() {
         logLevel: LogLevel.debug,
         includeFileLineInHeader: true,
         includeOrigin: false,
-        stackMethodCount: const {
-          LogLevel.debug: 3,
-          LogLevel.error: 10,
-        },
+        stackMethodCount: const {LogLevel.debug: 3, LogLevel.error: 10},
         timestamp: Timestamp(
           formatter: 'yyyy-MM-dd HH:mm:ss',
           timezone: Timezone.utc(),
@@ -88,10 +85,7 @@ void main() {
         deserialized.timestamp?.formatter.pattern,
         equals('yyyy-MM-dd HH:mm:ss'),
       );
-      expect(
-        deserialized.timestamp?.timezone?.name,
-        anyOf('UTC', 'Etc/UTC'),
-      );
+      expect(deserialized.timestamp?.timezone?.name, anyOf('UTC', 'Etc/UTC'));
       expect(
         deserialized.stackTraceParser?.ignorePackages,
         contains('test_api'),
@@ -153,8 +147,7 @@ void main() {
       expect(levelInIsolate, equals(LogLevel.error));
     });
 
-    test(
-        'should transfer full Handler pipeline across isolates and execute '
+    test('should transfer full Handler pipeline across isolates and execute '
         'logging', () async {
       final receivePort = ReceivePort();
       Logger.configure(
@@ -208,8 +201,7 @@ void main() {
       expect(deserializedTheme.brightness, equals(LogBrightness.light));
     });
 
-    test(
-        'should throw descriptive ArgumentError when serializing '
+    test('should throw descriptive ArgumentError when serializing '
         'unregistered component', () {
       expect(
         () => LoggerSerializationRegistry.serializeFormatter(
@@ -228,8 +220,7 @@ void main() {
       );
     });
 
-    test(
-        'should throw descriptive ArgumentError when deserializing '
+    test('should throw descriptive ArgumentError when deserializing '
         'unregistered component type', () {
       expect(
         () => LoggerSerializationRegistry.deserializeFormatter({
@@ -258,8 +249,10 @@ void main() {
 
     test('verifyFormatter throws StateError for an unregistered type', () {
       expect(
-        () => LoggerSerializationRegistry.verifyFormatter<
-            _UnregisteredFormatter>(),
+        () =>
+            LoggerSerializationRegistry.verifyFormatter<
+              _UnregisteredFormatter
+            >(),
         throwsA(
           isA<StateError>().having(
             (final e) => e.message,
@@ -287,10 +280,7 @@ void main() {
           isA<StateError>().having(
             (final e) => e.message,
             'message',
-            allOf(
-              contains('_UnregisteredSink'),
-              contains('registerSink'),
-            ),
+            allOf(contains('_UnregisteredSink'), contains('registerSink')),
           ),
         ),
       );

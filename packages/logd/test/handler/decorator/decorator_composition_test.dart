@@ -102,10 +102,7 @@ void main() {
 
         final middleLine = rendered[1]; // Use rendered string for check
 
-        expect(
-          middleLine.contains('abc'),
-          isTrue,
-        );
+        expect(middleLine.contains('abc'), isTrue);
         expect(middleLine, startsWith('│'));
         expect(middleLine, endsWith('│'));
 
@@ -162,18 +159,9 @@ void main() {
         expect(content, startsWith('>> '));
         expect(content, contains('│'));
         // Info level now defaults to blue (was green)
-        expect(
-          content,
-          contains('msg'),
-        );
-        expect(
-          content,
-          contains('line'),
-        );
-        expect(
-          content,
-          contains('1'),
-        );
+        expect(content, contains('msg'));
+        expect(content, contains('line'));
+        expect(content, contains('1'));
       } finally {
         doc.releaseRecursive(Arena.instance);
       }

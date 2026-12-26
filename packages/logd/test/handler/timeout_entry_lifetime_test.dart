@@ -90,75 +90,58 @@ void main() {
   });
 
   group('Timeout Entry Lifetime Guard', () {
-    test(
-      'passes original LogEntry directly when timeout is null '
-      '(zero-allocation fast path)',
-      () async {
-        final sink = _PassThroughSink();
-        final handler = Handler(
-          formatter: const PlainFormatter(),
-          sink: sink,
-          timeout: null,
-        );
+    test('passes original LogEntry directly when timeout is null '
+        '(zero-allocation fast path)', () async {
+      final sink = _PassThroughSink();
+      final handler = Handler(
+        formatter: const PlainFormatter(),
+        sink: sink,
+        timeout: null,
+      );
 
-        final entry = LogEntry(
-          loggerName: 'test.fastpath',
-          origin: 'test',
-          level: LogLevel.info,
-          message: 'direct pass',
-          timestamp: '2026-11-02T12:00:00Z',
-        );
+      final entry = LogEntry(
+        loggerName: 'test.fastpath',
+        origin: 'test',
+        level: LogLevel.info,
+        message: 'direct pass',
+        timestamp: '2026-11-02T12:00:00Z',
+      );
 
-        await handler.log(entry);
+      await handler.log(entry);
 
-        expect(identical(sink.receivedEntry, entry), isTrue);
-      },
-    );
+      expect(identical(sink.receivedEntry, entry), isTrue);
+    });
 
-    test(
-      'clones LogEntry on timed-out handler so background completion '
-      'does not observe pooled reset',
-      () async {
-        final sink = _SlowInspectingSink();
-        final handler = Handler(
-          formatter: const PlainFormatter(),
-          sink: sink,
-          timeout: const Duration(milliseconds: 15),
-        );
+    test('clones LogEntry on timed-out handler so background completion '
+        'does not observe pooled reset', () async {
+      final sink = _SlowInspectingSink();
+      final handler = Handler(
+        formatter: const PlainFormatter(),
+        sink: sink,
+        timeout: const Duration(milliseconds: 15),
+      );
 
-        final logger = Logger.get('test.timeout');
-        Logger.configure(
-          'test.timeout',
-          handlers: [handler],
-        );
+      final logger = Logger.get('test.timeout');
+      Logger.configure('test.timeout', handlers: [handler]);
 
-        // First log will time out after 15ms
-        logger.info(
-          'Initial message',
-          context: {'session': 's1'},
-        );
+      // First log will time out after 15ms
+      logger.info('Initial message', context: {'session': 's1'});
 
-        // Wait past the 15ms timeout so logInternal completes and releases
-        // entry to pool
-        await Future.delayed(const Duration(milliseconds: 25));
+      // Wait past the 15ms timeout so logInternal completes and releases
+      // entry to pool
+      await Future.delayed(const Duration(milliseconds: 25));
 
-        // Trigger second log to checkout and mutate the recycled entry
-        logger.info(
-          'Subsequent message',
-          context: {'session': 's2'},
-        );
+      // Trigger second log to checkout and mutate the recycled entry
+      logger.info('Subsequent message', context: {'session': 's2'});
 
-        // Wait for background sink from first log to finish its 50ms delay
-        await sink.completedCompleter.future.timeout(
-          const Duration(seconds: 2),
-        );
+      // Wait for background sink from first log to finish its 50ms delay
+      await sink.completedCompleter.future.timeout(const Duration(seconds: 2));
 
-        // The background sink from the first log should have captured
-        // 'Initial message' and context {'session': 's1'}, NOT
-        // 'Subsequent message' or an empty string from entry.reset()
-        expect(sink.capturedMessage, equals('Initial message'));
-        expect(sink.capturedContext, equals({'session': 's1'}));
-      },
-    );
+      // The background sink from the first log should have captured
+      // 'Initial message' and context {'session': 's1'}, NOT
+      // 'Subsequent message' or an empty string from entry.reset()
+      expect(sink.capturedMessage, equals('Initial message'));
+      expect(sink.capturedContext, equals({'session': 's1'}));
+    });
   });
 }

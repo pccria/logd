@@ -99,11 +99,9 @@ void main() {
       );
     });
 
-    test(
-      '(b1) when a second FileSink with a document-wrapping encoder writes '
-      'while another active FileSink with a wrapping encoder has also written, '
-      'a warning is logged',
-      () async {
+    test('(b1) when a second FileSink with a document-wrapping encoder writes '
+        'while another active FileSink with a wrapping encoder has also '
+        'written, a warning is logged', () async {
       final sink1 = FileSink(filePath, encoder: const _WrappingTestEncoder());
       final sink2 = FileSink(filePath, encoder: const _WrappingTestEncoder());
 

@@ -20,9 +20,7 @@ base class MultiSink extends LogSink<LogDocument> {
       throw ArgumentError('MultiSink must have at least one sink.');
     }
     if (sinks.any((final sink) => sink is MultiSink)) {
-      throw ArgumentError(
-        'Recursive MultiSink is not allowed.',
-      );
+      throw ArgumentError('Recursive MultiSink is not allowed.');
     }
   }
 
@@ -51,21 +49,19 @@ base class MultiSink extends LogSink<LogDocument> {
 
     final errors = <Object>[];
     await Future.wait(
-      activeSinks.map(
-        (final sink) async {
-          try {
-            await sink.output(document, entry, level, factory);
-          } catch (e, s) {
-            errors.add(e);
-            InternalLogger.log(
-              LogLevel.error,
-              'MultiSink child failure: ${sink.runtimeType}',
-              error: e,
-              stackTrace: s,
-            );
-          }
-        },
-      ),
+      activeSinks.map((final sink) async {
+        try {
+          await sink.output(document, entry, level, factory);
+        } catch (e, s) {
+          errors.add(e);
+          InternalLogger.log(
+            LogLevel.error,
+            'MultiSink child failure: ${sink.runtimeType}',
+            error: e,
+            stackTrace: s,
+          );
+        }
+      }),
     );
 
     if (errors.length == activeSinks.length) {

@@ -51,13 +51,17 @@ Future<void> main() async {
 
   final scenarios = [
     Scenario('1. Plain Text (Compact)', const PlainFormatter(), []),
-    Scenario('2. Modern Human (Structured + Box)', const StructuredFormatter(),
-        [const BoxDecorator()]),
     Scenario(
-        '3. Framing Squeeze (Prefix + Box @ 40)',
-        const StructuredFormatter(),
-        [const HierarchyDepthPrefixDecorator(), const BoxDecorator()],
-        40),
+      '2. Modern Human (Structured + Box)',
+      const StructuredFormatter(),
+      [const BoxDecorator()],
+    ),
+    Scenario(
+      '3. Framing Squeeze (Prefix + Box @ 40)',
+      const StructuredFormatter(),
+      [const HierarchyDepthPrefixDecorator(), const BoxDecorator()],
+      40,
+    ),
   ];
 
   final report = <String, List<Result>>{};
@@ -67,16 +71,31 @@ Future<void> main() async {
     final results = <Result>[];
 
     // Standard Engine
-    results.add(await profile(
-        vmService, isolateId, 'Standard', scenario, const StandardEngine()));
+    results.add(
+      await profile(
+        vmService,
+        isolateId,
+        'Standard',
+        scenario,
+        const StandardEngine(),
+      ),
+    );
 
     // Arena Engine
-    results.add(await profile(
-        vmService, isolateId, 'Arena', scenario, const ArenaEngine()));
+    results.add(
+      await profile(
+        vmService,
+        isolateId,
+        'Arena',
+        scenario,
+        const ArenaEngine(),
+      ),
+    );
 
     // Native Engine (B-IR)
-    results.add(await profile(
-        vmService, isolateId, 'Native', scenario, NativeEngine()));
+    results.add(
+      await profile(vmService, isolateId, 'Native', scenario, NativeEngine()),
+    );
 
     report[scenario.name] = results;
   }
@@ -88,11 +107,13 @@ Future<void> main() async {
   for (final entry in report.entries) {
     print('\n### Scenario: ${entry.key}');
     print(
-        '| Engine | Throughput (ops/sec) | p90 Latency (µs) | GC Pressure (KB/10k) |');
+      '| Engine | Throughput (ops/sec) | p90 Latency (µs) | GC Pressure (KB/10k) |',
+    );
     print('| :--- | :---: | :---: | :---: |');
     for (final res in entry.value) {
       print(
-          '| **${res.engine}** | ${res.opsPerSec.toStringAsFixed(0)} | ${res.p90.toStringAsFixed(1)} | ${res.gcPressureKb} |');
+        '| **${res.engine}** | ${res.opsPerSec.toStringAsFixed(0)} | ${res.p90.toStringAsFixed(1)} | ${res.gcPressureKb} |',
+      );
     }
   }
 
@@ -153,11 +174,11 @@ Future<Result> profile(
 
 base class BenchmarkEncodingSink extends EncodingSink {
   BenchmarkEncodingSink({required final int width})
-      : super(
-          encoder: const AnsiEncoder(),
-          delegate: _blackhole,
-          preferredWidth: width,
-        );
+    : super(
+        encoder: const AnsiEncoder(),
+        delegate: _blackhole,
+        preferredWidth: width,
+      );
 
   static void _blackhole(Uint8List data) {}
 }

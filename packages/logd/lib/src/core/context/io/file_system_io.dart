@@ -59,21 +59,19 @@ class _LocalFile implements File {
     final LogFileMode mode = LogFileMode.write,
     final Encoding encoding = utf8,
     final bool flush = false,
-  }) =>
-      _delegate.writeAsString(
-        contents,
-        mode: _toIoMode(mode),
-        encoding: encoding,
-        flush: flush,
-      );
+  }) => _delegate.writeAsString(
+    contents,
+    mode: _toIoMode(mode),
+    encoding: encoding,
+    flush: flush,
+  );
 
   @override
   Future<void> writeAsBytes(
     final List<int> bytes, {
     final LogFileMode mode = LogFileMode.write,
     final bool flush = false,
-  }) =>
-      _delegate.writeAsBytes(bytes, mode: _toIoMode(mode), flush: flush);
+  }) => _delegate.writeAsBytes(bytes, mode: _toIoMode(mode), flush: flush);
 
   @override
   RandomAccessFile openSync({final LogFileMode mode = LogFileMode.read}) =>
@@ -133,21 +131,23 @@ class _LocalDirectory implements Directory {
 
   @override
   Future<DateTime> lastModified() => throw UnimplementedError(
-        'Directory.lastModified not strictly needed yet',
-      );
+    'Directory.lastModified not strictly needed yet',
+  );
 
   @override
   DateTime lastModifiedSync() => throw UnimplementedError(
-        'Directory.lastModifiedSync not strictly needed yet',
-      );
+    'Directory.lastModifiedSync not strictly needed yet',
+  );
 
   @override
   Stream<FileSystemEntity> list({
     final bool recursive = false,
     final bool followLinks = true,
   }) async* {
-    await for (final entity
-        in _delegate.list(recursive: recursive, followLinks: followLinks)) {
+    await for (final entity in _delegate.list(
+      recursive: recursive,
+      followLinks: followLinks,
+    )) {
       if (entity is io.File) {
         yield _LocalFile(entity);
       } else if (entity is io.Directory) {

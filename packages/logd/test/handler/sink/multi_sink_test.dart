@@ -86,12 +86,7 @@ void main() {
         final sink2 = _SpySink();
         final multiSink = MultiSink([sink1, sink2]);
 
-        await multiSink.output(
-          testDocument,
-          testEntry,
-          LogLevel.info,
-          factory,
-        );
+        await multiSink.output(testDocument, testEntry, LogLevel.info, factory);
 
         expect(sink1.receivedEntries, hasLength(1));
         expect(sink1.receivedEntries.first.message, equals('hello multi-sink'));
@@ -104,12 +99,7 @@ void main() {
         final disabledSink = _SpySink(enabled: false);
         final multiSink = MultiSink([activeSink, disabledSink]);
 
-        await multiSink.output(
-          testDocument,
-          testEntry,
-          LogLevel.info,
-          factory,
-        );
+        await multiSink.output(testDocument, testEntry, LogLevel.info, factory);
 
         expect(activeSink.receivedEntries, hasLength(1));
         expect(disabledSink.receivedEntries, isEmpty);
@@ -120,12 +110,7 @@ void main() {
         final sink2 = _SpySink();
         final multiSink = MultiSink([sink1, sink2], enabled: false);
 
-        await multiSink.output(
-          testDocument,
-          testEntry,
-          LogLevel.info,
-          factory,
-        );
+        await multiSink.output(testDocument, testEntry, LogLevel.info, factory);
 
         expect(sink1.receivedEntries, isEmpty);
         expect(sink2.receivedEntries, isEmpty);
@@ -136,12 +121,7 @@ void main() {
         final multiSink = MultiSink([sink]);
         final emptyDoc = StandardDocument();
 
-        await multiSink.output(
-          emptyDoc,
-          testEntry,
-          LogLevel.info,
-          factory,
-        );
+        await multiSink.output(emptyDoc, testEntry, LogLevel.info, factory);
 
         expect(sink.receivedEntries, isEmpty);
       });
@@ -149,30 +129,26 @@ void main() {
 
     group('Error isolation', () {
       test(
-          'child failure does not prevent other children from receiving output',
-          () async {
-        final failingSink = _SpySink()..shouldThrow = true;
-        final healthySink = _SpySink();
-        final multiSink = MultiSink([failingSink, healthySink]);
+        'child failure does not prevent other children from receiving output',
+        () async {
+          final failingSink = _SpySink()..shouldThrow = true;
+          final healthySink = _SpySink();
+          final multiSink = MultiSink([failingSink, healthySink]);
 
-        // Must not rethrow unhandled
-        await expectLater(
-          multiSink.output(
-            testDocument,
-            testEntry,
-            LogLevel.info,
-            factory,
-          ),
-          completes,
-        );
+          // Must not rethrow unhandled
+          await expectLater(
+            multiSink.output(testDocument, testEntry, LogLevel.info, factory),
+            completes,
+          );
 
-        expect(failingSink.receivedEntries, isEmpty);
-        expect(healthySink.receivedEntries, hasLength(1));
-        expect(
-          healthySink.receivedEntries.first.message,
-          equals('hello multi-sink'),
-        );
-      });
+          expect(failingSink.receivedEntries, isEmpty);
+          expect(healthySink.receivedEntries, hasLength(1));
+          expect(
+            healthySink.receivedEntries.first.message,
+            equals('hello multi-sink'),
+          );
+        },
+      );
     });
 
     group('Lifecycle & disposal', () {
@@ -220,8 +196,9 @@ void main() {
         expect(config['sinks'], isA<List>());
         expect(config['sinks'] as List, hasLength(2));
 
-        final deserialized =
-            LoggerSerializationRegistry.deserializeSink(serialized);
+        final deserialized = LoggerSerializationRegistry.deserializeSink(
+          serialized,
+        );
         expect(deserialized, isA<MultiSink>());
         final deserializedMulti = deserialized as MultiSink;
         expect(deserializedMulti.sinks, hasLength(2));

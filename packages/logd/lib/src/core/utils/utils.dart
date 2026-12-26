@@ -1,7 +1,8 @@
 import 'package:characters/characters.dart';
 import 'package:meta/meta.dart';
 
-import 'path_helper_stub.dart' if (dart.library.io) 'path_helper_io.dart'
+import 'path_helper_stub.dart'
+    if (dart.library.io) 'path_helper_io.dart'
     as path_helper;
 
 /// Internal utility for list equality.
@@ -469,7 +470,6 @@ String sanitizeControlCharacters(
       // Neutralize dangerous escape sequence starter to visible notation
       buffer.write('^[');
     } else if (code == 0x0D) {
-
       // Carriage return: normalize to newline to prevent line overwrite forging
       if (i + 1 < input.length && input.codeUnitAt(i + 1) == 0x0A) {
         continue;

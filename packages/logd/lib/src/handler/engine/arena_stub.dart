@@ -30,18 +30,17 @@ class Arena implements LogPipelineFactory {
     final Object? error,
     final StackTrace? stackTrace,
     final Map<String, dynamic>? context,
-  }) =>
-      LogEntry(
-        loggerName: loggerName,
-        origin: origin,
-        level: level,
-        message: message,
-        timestamp: timestamp,
-        stackFrames: stackFrames,
-        error: error,
-        stackTrace: stackTrace,
-        context: context,
-      );
+  }) => LogEntry(
+    loggerName: loggerName,
+    origin: origin,
+    level: level,
+    message: message,
+    timestamp: timestamp,
+    stackFrames: stackFrames,
+    error: error,
+    stackTrace: stackTrace,
+    context: context,
+  );
 
   void releaseLogEntry(final LogEntry entry) {}
 

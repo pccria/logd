@@ -42,71 +42,94 @@ abstract final class RenderTokens {
   // Box Borders (Sharp)
   static final Uint8List borderSharpTopLeft = FastStringWriter.utf8Bytes('┌');
   static final Uint8List borderSharpTopRight = FastStringWriter.utf8Bytes('┐');
-  static final Uint8List borderSharpBottomLeft =
-      FastStringWriter.utf8Bytes('└');
-  static final Uint8List borderSharpBottomRight =
-      FastStringWriter.utf8Bytes('┘');
+  static final Uint8List borderSharpBottomLeft = FastStringWriter.utf8Bytes(
+    '└',
+  );
+  static final Uint8List borderSharpBottomRight = FastStringWriter.utf8Bytes(
+    '┘',
+  );
 
   // Box Borders (Double)
   static final Uint8List borderDoubleTopLeft = FastStringWriter.utf8Bytes('╔');
   static final Uint8List borderDoubleTopRight = FastStringWriter.utf8Bytes('╗');
-  static final Uint8List borderDoubleBottomLeft =
-      FastStringWriter.utf8Bytes('╚');
-  static final Uint8List borderDoubleBottomRight =
-      FastStringWriter.utf8Bytes('╝');
-  static final Uint8List borderDoubleHorizontal =
-      FastStringWriter.utf8Bytes('═');
+  static final Uint8List borderDoubleBottomLeft = FastStringWriter.utf8Bytes(
+    '╚',
+  );
+  static final Uint8List borderDoubleBottomRight = FastStringWriter.utf8Bytes(
+    '╝',
+  );
+  static final Uint8List borderDoubleHorizontal = FastStringWriter.utf8Bytes(
+    '═',
+  );
   static final Uint8List borderDoubleVertical = FastStringWriter.utf8Bytes('║');
   static final Uint8List borderDoubleMiddle = FastStringWriter.utf8Bytes('╠');
 
   /// `----|` (LogTag.header)
-  static const StyledText styledMessagePrefix =
-      StyledText('----|', tags: LogTag.header);
+  static const StyledText styledMessagePrefix = StyledText(
+    '----|',
+    tags: LogTag.header,
+  );
 
   /// `____` (LogTag.header)
-  static const StyledText styledHeaderPrefix =
-      StyledText('____', tags: LogTag.header);
+  static const StyledText styledHeaderPrefix = StyledText(
+    '____',
+    tags: LogTag.header,
+  );
 
   // --- Level Tokens (Full) ---
 
   /// Returns the pre-encoded level token for [level].
   static StyledText getLevelToken(final LogLevel level) => switch (level) {
-        LogLevel.trace => styledLevelTrace,
-        LogLevel.debug => styledLevelDebug,
-        LogLevel.info => styledLevelInfo,
-        LogLevel.warning => styledLevelWarning,
-        LogLevel.error => styledLevelError,
-      };
+    LogLevel.trace => styledLevelTrace,
+    LogLevel.debug => styledLevelDebug,
+    LogLevel.info => styledLevelInfo,
+    LogLevel.warning => styledLevelWarning,
+    LogLevel.error => styledLevelError,
+  };
 
   /// `[TRACE]`
-  static const StyledText styledLevelTrace =
-      StyledText('[TRACE]', tags: LogTag.level | LogTag.header);
+  static const StyledText styledLevelTrace = StyledText(
+    '[TRACE]',
+    tags: LogTag.level | LogTag.header,
+  );
 
   /// `[DEBUG]`
-  static const StyledText styledLevelDebug =
-      StyledText('[DEBUG]', tags: LogTag.level | LogTag.header);
+  static const StyledText styledLevelDebug = StyledText(
+    '[DEBUG]',
+    tags: LogTag.level | LogTag.header,
+  );
 
   /// `[INFO]`
-  static const StyledText styledLevelInfo =
-      StyledText('[INFO]', tags: LogTag.level | LogTag.header);
+  static const StyledText styledLevelInfo = StyledText(
+    '[INFO]',
+    tags: LogTag.level | LogTag.header,
+  );
 
   /// `[WARNING]`
-  static const StyledText styledLevelWarning =
-      StyledText('[WARNING]', tags: LogTag.level | LogTag.header);
+  static const StyledText styledLevelWarning = StyledText(
+    '[WARNING]',
+    tags: LogTag.level | LogTag.header,
+  );
 
   /// `[ERROR]`
-  static const StyledText styledLevelError =
-      StyledText('[ERROR]', tags: LogTag.level | LogTag.header);
+  static const StyledText styledLevelError = StyledText(
+    '[ERROR]',
+    tags: LogTag.level | LogTag.header,
+  );
 
   // --- Structural Fragments (StyledText) ---
 
   /// `[` (LogTag.header)
-  static const StyledText styledOpenBracket =
-      StyledText('[', tags: LogTag.header);
+  static const StyledText styledOpenBracket = StyledText(
+    '[',
+    tags: LogTag.header,
+  );
 
   /// `]` (LogTag.header)
-  static const StyledText styledCloseBracket =
-      StyledText(']', tags: LogTag.header);
+  static const StyledText styledCloseBracket = StyledText(
+    ']',
+    tags: LogTag.header,
+  );
 
   /// ` ` (LogTag.header)
   static const StyledText styledSpace = StyledText(' ', tags: LogTag.header);

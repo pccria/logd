@@ -21,9 +21,7 @@ void main() async {
   print('TEST 1: Standard Pastel Scheme');
   const standardHandler = Handler(
     formatter: StructuredFormatter(),
-    decorators: [
-      StyleDecorator(PastelTheme()),
-    ],
+    decorators: [StyleDecorator(PastelTheme())],
     sink: ConsoleSink(),
   );
 
@@ -41,9 +39,7 @@ void main() async {
   print('\nTEST 2: High-Contrast (Inverted Headers)');
   const adminHandler = Handler(
     formatter: StructuredFormatter(),
-    decorators: [
-      StyleDecorator(_HighContrastTheme()),
-    ],
+    decorators: [StyleDecorator(_HighContrastTheme())],
     sink: ConsoleSink(),
   );
 
@@ -63,15 +59,14 @@ void main() async {
     formatter: StructuredFormatter(
       metadata: {LogMetadata.timestamp, LogMetadata.logger, LogMetadata.origin},
     ),
-    decorators: [
-      StyleDecorator(_TagSpecialistTheme()),
-    ],
+    decorators: [StyleDecorator(_TagSpecialistTheme())],
     sink: ConsoleSink(),
   );
 
   Logger.configure('style.special', handlers: [specialistHandler]);
-  Logger.get('style.special')
-      .info('Note the distinct colors for Timestamp, Logger, and Origin.');
+  Logger.get(
+    'style.special',
+  ).info('Note the distinct colors for Timestamp, Logger, and Origin.');
 
   print('\n=== Styling Matrix Complete ===');
 }
@@ -84,11 +79,7 @@ class _HighContrastTheme extends LogTheme {
   LogStyle getStyle(final LogLevel level, final int tags) {
     final style = super.getStyle(level, tags);
     if (((tags & LogTag.header) != 0)) {
-      return LogStyle(
-        color: style.color,
-        bold: true,
-        inverse: true,
-      );
+      return LogStyle(color: style.color, bold: true, inverse: true);
     }
     return style;
   }

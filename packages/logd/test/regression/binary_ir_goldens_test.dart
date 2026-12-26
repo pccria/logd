@@ -67,7 +67,8 @@ void main() {
                       ? 'test/regression/goldens/binary'
                       : 'packages/logd/test/regression/goldens/binary';
 
-                  final fileName = 'binary_${formatterName.toLowerCase()}_'
+                  final fileName =
+                      'binary_${formatterName.toLowerCase()}_'
                       '${entryName.toLowerCase()}_$width.txt';
                   final file = File('$baseDir/$fileName');
 
@@ -82,13 +83,16 @@ void main() {
                       print('Generated Binary golden: ${file.path}');
                     }
                   } else {
-                    final expected =
-                        file.readAsStringSync().replaceAll('\r\n', '\n');
+                    final expected = file.readAsStringSync().replaceAll(
+                      '\r\n',
+                      '\n',
+                    );
                     final normalizedOutput = output.replaceAll('\r\n', '\n');
                     expect(
                       normalizedOutput,
                       expected,
-                      reason: 'Binary IR output mismatch for $formatterName | '
+                      reason:
+                          'Binary IR output mismatch for $formatterName | '
                           '$entryName | $width',
                     );
                   }

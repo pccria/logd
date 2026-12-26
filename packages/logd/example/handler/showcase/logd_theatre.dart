@@ -21,21 +21,13 @@ void main() async {
   const consoleHandler = Handler(
     formatter: StructuredFormatter(),
     decorators: [
-      StyleDecorator(
-        _HeaderBackgroundTheme(),
-      ),
-      BoxDecorator(
-        borderStyle: BorderStyle.rounded,
-      ),
+      StyleDecorator(_HeaderBackgroundTheme()),
+      BoxDecorator(borderStyle: BorderStyle.rounded),
     ],
-    sink: ConsoleSink(
-      lineLength: 80,
-    ),
+    sink: ConsoleSink(lineLength: 80),
   );
 
-  final plainFileHandler = PlainFileHandler(
-    path: '$basePath/app.log',
-  );
+  final plainFileHandler = PlainFileHandler(path: '$basePath/app.log');
 
   final memoryHandler = MemoryHandler(capacity: 50);
 
@@ -46,10 +38,7 @@ void main() async {
 
   final structuredHandler = Handler(
     formatter: const StructuredFormatter(),
-    sink: FileSink(
-      '$basePath/structured.log',
-      encoder: const JsonEncoder(),
-    ),
+    sink: FileSink('$basePath/structured.log', encoder: const JsonEncoder()),
   );
 
   // Configure everything
@@ -106,8 +95,9 @@ void main() async {
 
   // Scene 5: Hierarchy Isolation
   print('\n🎬 Scene 5: Hierarchy Isolation');
-  Logger.get('theatre.sub.deep')
-      .info('This prefix should not be colored even if level is colored.');
+  Logger.get(
+    'theatre.sub.deep',
+  ).info('This prefix should not be colored even if level is colored.');
 
   // Scene 6: Closing down
   print('\n🎬 Scene 6: Curtain Call');
@@ -129,7 +119,8 @@ void main() async {
   print('  🧬  JSON Telemetry: $basePath/telemetry.json');
   print('  🤖  Structured Log: $basePath/structured.log');
   print(
-      '  💾  In-Memory Log:  ${memoryHandler.entries.length} entries retained');
+    '  💾  In-Memory Log:  ${memoryHandler.entries.length} entries retained',
+  );
   print('-----------------------------------------');
 }
 
@@ -147,7 +138,7 @@ void _performInvalidDatabaseOperation() {
 
 class _HeaderBackgroundTheme extends LogTheme {
   const _HeaderBackgroundTheme()
-      : super(colorScheme: LogColorScheme.defaultScheme);
+    : super(colorScheme: LogColorScheme.defaultScheme);
 
   @override
   LogStyle getStyle(final LogLevel level, final int tags) {

@@ -45,15 +45,10 @@ void _configImporterWorker(final TestWorkerPayload payload) {
     Logger.configure(
       'worker_$i',
       logLevel: LogLevel.debug,
-      handlers: [
-        Handler(formatter: const PlainFormatter(), sink: sink),
-      ],
+      handlers: [Handler(formatter: const PlainFormatter(), sink: sink)],
     );
 
-    Logger.configurePattern(
-      'worker_*',
-      logLevel: LogLevel.warning,
-    );
+    Logger.configurePattern('worker_*', logLevel: LogLevel.warning);
 
     Logger.get('worker_$i').warning('msg_$i');
 
@@ -93,8 +88,9 @@ void main() {
             );
 
             // Get logger and log
-            Logger.get('services.db.$id.postgres')
-                .warning('warning from db $id');
+            Logger.get(
+              'services.db.$id.postgres',
+            ).warning('warning from db $id');
 
             // Configure individual
             Logger.configure(
@@ -109,8 +105,9 @@ void main() {
             // Configure multiple
             Logger.configureMultiple({
               'services.auth.$id': const LoggerConfig(logLevel: LogLevel.info),
-              'services.cache.$id':
-                  const LoggerConfig(logLevel: LogLevel.debug),
+              'services.cache.$id': const LoggerConfig(
+                logLevel: LogLevel.debug,
+              ),
             });
 
             // Invalidation verification

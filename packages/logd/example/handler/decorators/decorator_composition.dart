@@ -63,10 +63,9 @@ void main() async {
 
   Logger.configure('auth.service', handlers: [auditHandler]);
   print('--- Security Audit Trail (JSON) ---');
-  Logger.get('auth.service').warning(
-    'User authentication failed',
-    error: 'Invalid credentials',
-  );
+  Logger.get(
+    'auth.service',
+  ).warning('User authentication failed', error: 'Invalid credentials');
 
   print('\n${'=' * 60}\n');
 
@@ -78,9 +77,7 @@ void main() async {
   // ---------------------------------------------------------------------------
   const debugHandler = Handler(
     formatter: StructuredFormatter(),
-    decorators: [
-      PrefixDecorator('worker-01|'),
-    ],
+    decorators: [PrefixDecorator('worker-01|')],
     sink: ConsoleSink(),
   );
 

@@ -4,7 +4,7 @@ import 'package:logd/logd.dart';
 
 class InvalidationBenchmark extends BenchmarkBase {
   InvalidationBenchmark()
-      : super('Descendant Invalidation (10,000 Unrelated, 1 Descendant)');
+    : super('Descendant Invalidation (10,000 Unrelated, 1 Descendant)');
 
   @override
   void setup() {

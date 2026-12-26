@@ -44,13 +44,14 @@ Future<void> runNativeOffloadBenchmarks() async {
   watch.stop();
   final totalUs = watch.elapsedMicroseconds;
   print(
-      'NativeEngineOffload (Phase 1): ${(totalUs / 10000).toStringAsFixed(2)} us/op');
+    'NativeEngineOffload (Phase 1): ${(totalUs / 10000).toStringAsFixed(2)} us/op',
+  );
 
   await sink.dispose();
 }
 
 base class BlackholeEncodingSink extends EncodingSink {
   BlackholeEncodingSink()
-      : super(encoder: const PlainTextEncoder(), delegate: _blackhole);
+    : super(encoder: const PlainTextEncoder(), delegate: _blackhole);
   static Future<void> _blackhole(Uint8List data) async {}
 }

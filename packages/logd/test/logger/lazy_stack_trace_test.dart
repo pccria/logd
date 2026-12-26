@@ -9,96 +9,79 @@ void main() {
       Logger.reset();
     });
 
-    test('default configuration has includeOrigin == true and extracts origin',
-        () async {
-      final sink = CaptureSink();
-      Logger.configure(
-        'test.default_origin',
-        handlers: [
-          Handler(
-            formatter: const PlainFormatter(),
-            sink: sink,
-          ),
-        ],
-      );
+    test(
+      'default configuration has includeOrigin == true and extracts origin',
+      () async {
+        final sink = CaptureSink();
+        Logger.configure(
+          'test.default_origin',
+          handlers: [Handler(formatter: const PlainFormatter(), sink: sink)],
+        );
 
-      final logger = Logger.get('test.default_origin');
-      expect(logger.includeOrigin, isTrue);
+        final logger = Logger.get('test.default_origin');
+        expect(logger.includeOrigin, isTrue);
 
-      logger.info('Testing default origin');
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+        logger.info('Testing default origin');
+        await Future<void>.delayed(const Duration(milliseconds: 50));
 
-      expect(sink.logs, hasLength(1));
-      expect(sink.logs.first.origin, isNotEmpty);
-      expect(sink.logs.first.origin, contains('main'));
-    });
-
-    test('includeOrigin: false produces empty origin without dropping log',
-        () async {
-      final sink = CaptureSink();
-      Logger.configure(
-        'test.no_origin',
-        includeOrigin: false,
-        handlers: [
-          Handler(
-            formatter: const PlainFormatter(),
-            sink: sink,
-          ),
-        ],
-      );
-
-      final logger = Logger.get('test.no_origin');
-      expect(logger.includeOrigin, isFalse);
-
-      logger.info('Testing without origin');
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-
-      expect(sink.logs, hasLength(1));
-      expect(sink.logs.first.origin, isEmpty);
-      expect(sink.logs.first.message, equals('Testing without origin'));
-    });
-
-    test('includeOrigin: false with explicit stackTrace preserves stackTrace',
-        () async {
-      final sink = CaptureSink();
-      Logger.configure(
-        'test.explicit_stack',
-        includeOrigin: false,
-        handlers: [
-          Handler(
-            formatter: const PlainFormatter(),
-            sink: sink,
-          ),
-        ],
-      );
-
-      final logger = Logger.get('test.explicit_stack');
-      final stack = StackTrace.current;
-
-      logger.error('Error with stack', stackTrace: stack);
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-
-      expect(sink.logs, hasLength(1));
-      expect(sink.logs.first.origin, isEmpty);
-      expect(sink.logs.first.stackTrace, equals(stack));
-    });
+        expect(sink.logs, hasLength(1));
+        expect(sink.logs.first.origin, isNotEmpty);
+        expect(sink.logs.first.origin, contains('main'));
+      },
+    );
 
     test(
-        'includeOrigin: false with stackMethodCount > 0 '
+      'includeOrigin: false produces empty origin without dropping log',
+      () async {
+        final sink = CaptureSink();
+        Logger.configure(
+          'test.no_origin',
+          includeOrigin: false,
+          handlers: [Handler(formatter: const PlainFormatter(), sink: sink)],
+        );
+
+        final logger = Logger.get('test.no_origin');
+        expect(logger.includeOrigin, isFalse);
+
+        logger.info('Testing without origin');
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+
+        expect(sink.logs, hasLength(1));
+        expect(sink.logs.first.origin, isEmpty);
+        expect(sink.logs.first.message, equals('Testing without origin'));
+      },
+    );
+
+    test(
+      'includeOrigin: false with explicit stackTrace preserves stackTrace',
+      () async {
+        final sink = CaptureSink();
+        Logger.configure(
+          'test.explicit_stack',
+          includeOrigin: false,
+          handlers: [Handler(formatter: const PlainFormatter(), sink: sink)],
+        );
+
+        final logger = Logger.get('test.explicit_stack');
+        final stack = StackTrace.current;
+
+        logger.error('Error with stack', stackTrace: stack);
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+
+        expect(sink.logs, hasLength(1));
+        expect(sink.logs.first.origin, isEmpty);
+        expect(sink.logs.first.stackTrace, equals(stack));
+      },
+    );
+
+    test('includeOrigin: false with stackMethodCount > 0 '
         'collects frames without origin', () async {
       final sink = CaptureSink();
       Logger.configure(
         'test.frames_only',
         includeOrigin: false,
-        stackMethodCount: const {
-          LogLevel.warning: 3,
-        },
-        handlers: [
-          Handler(
-            formatter: const PlainFormatter(),
-            sink: sink,
-          ),
-        ],
+        stackMethodCount: const {LogLevel.warning: 3},
+        handlers: [Handler(formatter: const PlainFormatter(), sink: sink)],
       );
 
       final logger = Logger.get('test.frames_only');

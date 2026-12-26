@@ -18,20 +18,12 @@ void main() async {
   // Configure logger with ConsoleHandler and StructuredFormatter
   Logger.configure(
     'demo.context',
-    handlers: [
-      ConsoleHandler(
-        formatter: const StructuredFormatter(),
-      ),
-    ],
+    handlers: [ConsoleHandler(formatter: const StructuredFormatter())],
   );
 
   Logger.configure(
     'demo.json',
-    handlers: [
-      ConsoleHandler(
-        formatter: const JsonPrettyFormatter(),
-      ),
-    ],
+    handlers: [ConsoleHandler(formatter: const JsonPrettyFormatter())],
   );
 
   final logger = Logger.get('demo.context');
@@ -57,15 +49,17 @@ void main() async {
   print('\n--- 2. Asynchronous Propagation across Awaits & Microtasks ---');
 
   await LogContext.run(
-      {'traceId': 'trace-abc-123', 'environment': 'production'}, () async {
-    logger.info('Starting async background sync job');
+    {'traceId': 'trace-abc-123', 'environment': 'production'},
+    () async {
+      logger.info('Starting async background sync job');
 
-    await Future<void>.delayed(const Duration(milliseconds: 50));
-    logger.info('Step 1 complete: Database snapshot fetched');
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      logger.info('Step 1 complete: Database snapshot fetched');
 
-    await Future<void>.delayed(const Duration(milliseconds: 50));
-    logger.info('Step 2 complete: S3 replication finished');
-  });
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      logger.info('Step 2 complete: S3 replication finished');
+    },
+  );
 
   // ---------------------------------------------------------------------------
   // 3. Nested Scope Inheritance & Shadowing
@@ -144,12 +138,14 @@ Future<void> _simulateRequest(
   required String requestId,
   required String customer,
 }) async {
-  await LogContext.run({'requestId': requestId, 'customer': customer},
-      () async {
-    logger.info('Received incoming HTTP POST /checkout');
-    await Future<void>.delayed(const Duration(milliseconds: 30));
-    logger.info('Payment authorization succeeded');
-    await Future<void>.delayed(const Duration(milliseconds: 30));
-    logger.info('Order completed successfully');
-  });
+  await LogContext.run(
+    {'requestId': requestId, 'customer': customer},
+    () async {
+      logger.info('Received incoming HTTP POST /checkout');
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      logger.info('Payment authorization succeeded');
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      logger.info('Order completed successfully');
+    },
+  );
 }

@@ -43,12 +43,7 @@ void main() {
           expect(tz.offset, equals(Duration.zero));
         },
         zoneSpecification: ZoneSpecification(
-          print: (
-            final self,
-            final parent,
-            final zone,
-            final line,
-          ) =>
+          print: (final self, final parent, final zone, final line) =>
               printed.add(line),
         ),
       );
@@ -67,12 +62,7 @@ void main() {
           expect(tz.offset, equals(Duration.zero));
         },
         zoneSpecification: ZoneSpecification(
-          print: (
-            final self,
-            final parent,
-            final zone,
-            final line,
-          ) =>
+          print: (final self, final parent, final zone, final line) =>
               printed.add(line),
         ),
       );
@@ -80,30 +70,27 @@ void main() {
       expect(printed.any((final l) => l.contains('[ERROR]')), isFalse);
     });
 
-    test('Platform abbreviation (EDT) falls back cleanly without error logs',
-        () {
-      final printed = <String>[];
-      runZoned(
-        () {
-          Context.setClock(FastPathClock(fixedTime, 'EDT'));
-          final tz = Timezone.local();
+    test(
+      'Platform abbreviation (EDT) falls back cleanly without error logs',
+      () {
+        final printed = <String>[];
+        runZoned(
+          () {
+            Context.setClock(FastPathClock(fixedTime, 'EDT'));
+            final tz = Timezone.local();
 
-          expect(tz.name, equals('EDT'));
-          expect(tz.offset, equals(Duration.zero));
-        },
-        zoneSpecification: ZoneSpecification(
-          print: (
-            final self,
-            final parent,
-            final zone,
-            final line,
-          ) =>
-              printed.add(line),
-        ),
-      );
+            expect(tz.name, equals('EDT'));
+            expect(tz.offset, equals(Duration.zero));
+          },
+          zoneSpecification: ZoneSpecification(
+            print: (final self, final parent, final zone, final line) =>
+                printed.add(line),
+          ),
+        );
 
-      expect(printed.any((final l) => l.contains('[ERROR]')), isFalse);
-    });
+        expect(printed.any((final l) => l.contains('[ERROR]')), isFalse);
+      },
+    );
 
     test('Standard IANA timezone name still resolves full DST location', () {
       Context.setClock(FastPathClock(fixedTime, 'Europe/London'));

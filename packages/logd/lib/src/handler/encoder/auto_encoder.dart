@@ -39,12 +39,9 @@ abstract base class AutoEncoder implements LogEncoder {
     final LogPipelineFactory factory, {
     final LogDocument? document,
   }) {
-    resolveDelegate(document).preamble(
-      context,
-      level,
-      factory,
-      document: document,
-    );
+    resolveDelegate(
+      document,
+    ).preamble(context, level, factory, document: document);
   }
 
   @override
@@ -65,14 +62,9 @@ abstract base class AutoEncoder implements LogEncoder {
     final LogPipelineFactory factory, {
     final int? width,
   }) {
-    resolveDelegate(document).encode(
-      entry,
+    resolveDelegate(
       document,
-      level,
-      context,
-      factory,
-      width: width,
-    );
+    ).encode(entry, document, level, context, factory, width: width);
   }
 }
 

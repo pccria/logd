@@ -66,8 +66,9 @@ void main() {
 
         // Subsequent lines should contain message, but NOT indented by header
         // width.
-        final msgLineIndex = lines
-            .indexWhere((final l) => l.toString().contains('Message line 1'));
+        final msgLineIndex = lines.indexWhere(
+          (final l) => l.toString().contains('Message line 1'),
+        );
         expect(msgLineIndex, greaterThan(0));
 
         final msgLine = lines[msgLineIndex].toString();
@@ -87,9 +88,7 @@ void main() {
       // space),
       // the tab expansion accounts for the shift.
       const line = PhysicalLine(
-        segments: [
-          StyledText('\t', tags: LogTag.none),
-        ],
+        segments: [StyledText('\t', tags: LogTag.none)],
       );
 
       // Start 0: \t -> 8
@@ -138,8 +137,11 @@ void main() {
       // 0 + 7 <= 3 (remaining)? No.
       // So Seg 2 is empty.
       // Result: "[INFO] "
-      final truncated =
-          line2.truncate(const StandardPipelineFactory(), 10, startX: 2);
+      final truncated = line2.truncate(
+        const StandardPipelineFactory(),
+        10,
+        startX: 2,
+      );
       expect(truncated.segments.length, 1);
       expect(truncated.segments[0].text, '[INFO] ');
     });

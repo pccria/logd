@@ -13,8 +13,7 @@ void main() {
       expect(name, isNotEmpty);
     });
 
-    test(
-        'returns a result consistent with DateTime.now().timeZoneName '
+    test('returns a result consistent with DateTime.now().timeZoneName '
         'or a valid IANA name', () {
       final name = fetchNativeTimezoneName();
       // Should either be an IANA name (contains '/') or an offset like '+03:30'
@@ -29,16 +28,18 @@ void main() {
       expect(resolveTimezonePath('/this/path/does/not/exist'), isNull);
     });
 
-    test('returns null when path is a plain file (not a symlink to zoneinfo)',
-        () {
-      // Create a temporary non-symlink file
-      final tmp = File('${Directory.systemTemp.path}/logd_tz_test_plain')
-        ..writeAsStringSync('not_a_tz');
-      addTearDown(tmp.deleteSync);
+    test(
+      'returns null when path is a plain file (not a symlink to zoneinfo)',
+      () {
+        // Create a temporary non-symlink file
+        final tmp = File('${Directory.systemTemp.path}/logd_tz_test_plain')
+          ..writeAsStringSync('not_a_tz');
+        addTearDown(tmp.deleteSync);
 
-      // resolveTimezonePath requires a symlink, so a plain file → null
-      expect(resolveTimezonePath(tmp.path), isNull);
-    });
+        // resolveTimezonePath requires a symlink, so a plain file → null
+        expect(resolveTimezonePath(tmp.path), isNull);
+      },
+    );
 
     // On a standard Linux system, /etc/localtime is a symlink into
     // /usr/share/zoneinfo/, so this validates the production path.

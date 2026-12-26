@@ -36,10 +36,7 @@ void main() {
       final sink = FileSink(testLogPath);
       final handlers = List.generate(
         3,
-        (final i) => Handler(
-          formatter: const PlainFormatter(),
-          sink: sink,
-        ),
+        (final i) => Handler(formatter: const PlainFormatter(), sink: sink),
       );
 
       final futures = <Future>[];

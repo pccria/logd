@@ -24,9 +24,7 @@ void main() async {
   final nameFilter = Handler(
     formatter: const PlainFormatter(),
     sink: const ConsoleSink(),
-    filters: [
-      LoggerNameFilter(RegExp(r'^example\.(auth|user)')),
-    ],
+    filters: [LoggerNameFilter(RegExp(r'^example\.(auth|user)'))],
   );
 
   // Filter by message content and level

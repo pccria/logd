@@ -128,16 +128,8 @@ class Timezone {
       name.trim().isNotEmpty,
       'Fixed timezone name cannot be empty or blank.',
     );
-    final fixedLocation = tz.Location(name, [
-      tz.minTime,
-    ], [
-      0,
-    ], [
-      tz.TimeZone(
-        offset,
-        isDst: false,
-        abbreviation: 'FIX',
-      ),
+    final fixedLocation = tz.Location(name, [tz.minTime], [0], [
+      tz.TimeZone(offset, isDst: false, abbreviation: 'FIX'),
     ]);
     return Timezone._(fixedLocation);
   }

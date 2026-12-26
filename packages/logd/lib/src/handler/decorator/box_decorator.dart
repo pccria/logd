@@ -24,9 +24,7 @@ final class BoxDecorator extends StructuralDecorator {
   ///
   /// - [borderStyle]: The visual style of the box borders
   /// (rounded, sharp, double).
-  const BoxDecorator({
-    this.borderStyle = BorderStyle.rounded,
-  });
+  const BoxDecorator({this.borderStyle = BorderStyle.rounded});
 
   /// The visual style of the box borders.
   final BorderStyle borderStyle;

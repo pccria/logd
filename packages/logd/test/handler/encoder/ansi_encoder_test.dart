@@ -23,14 +23,16 @@ void main() {
       expect(encoder.wrappingStrategy, equals(WrappingStrategy.none));
     });
 
-    test('preamble and postamble execute cleanly without modifying context',
-        () {
-      final context = HandlerContext();
-      encoder
-        ..preamble(context, LogLevel.info, factory)
-        ..postamble(context, LogLevel.info, factory);
-      expect(context.length, equals(0));
-    });
+    test(
+      'preamble and postamble execute cleanly without modifying context',
+      () {
+        final context = HandlerContext();
+        encoder
+          ..preamble(context, LogLevel.info, factory)
+          ..postamble(context, LogLevel.info, factory);
+        expect(context.length, equals(0));
+      },
+    );
 
     test('does nothing when document has no nodes', () {
       final emptyDoc = factory.checkoutDocument();
@@ -58,10 +60,7 @@ void main() {
       final doc = factory.checkoutDocument();
       final msg = factory.checkoutMessage()
         ..segments.add(
-          const StyledText(
-            'red text',
-            style: LogStyle(color: LogColor.red),
-          ),
+          const StyledText('red text', style: LogStyle(color: LogColor.red)),
         );
       doc.writeNode(msg);
 
@@ -138,39 +137,40 @@ void main() {
       }
     });
 
-    test('encodes all style modifiers (bold, dim, italic, inverse, underline)',
-        () {
-      final doc = factory.checkoutDocument();
-      final msg = factory.checkoutMessage()
-        ..segments.add(
-          const StyledText(
-            'styled text',
-            style: LogStyle(
-              bold: true,
-              dim: true,
-              italic: true,
-              inverse: true,
-              underline: true,
-            ),
-          ),
-        );
-      doc.writeNode(msg);
-
-      final context = HandlerContext();
-      try {
-        encoder.encode(testEntry, doc, LogLevel.info, context, factory);
-        // codes: 1;2;3;7;4
-        expect(
-          context.toString(),
-          equals('\x1B[1;2;3;7;4mstyled text\x1B[0m'),
-        );
-      } finally {
-        doc.releaseRecursive(factory);
-      }
-    });
-
     test(
-        'coalesces identical styles across adjacent segments without redundant'
+      'encodes all style modifiers (bold, dim, italic, inverse, underline)',
+      () {
+        final doc = factory.checkoutDocument();
+        final msg = factory.checkoutMessage()
+          ..segments.add(
+            const StyledText(
+              'styled text',
+              style: LogStyle(
+                bold: true,
+                dim: true,
+                italic: true,
+                inverse: true,
+                underline: true,
+              ),
+            ),
+          );
+        doc.writeNode(msg);
+
+        final context = HandlerContext();
+        try {
+          encoder.encode(testEntry, doc, LogLevel.info, context, factory);
+          // codes: 1;2;3;7;4
+          expect(
+            context.toString(),
+            equals('\x1B[1;2;3;7;4mstyled text\x1B[0m'),
+          );
+        } finally {
+          doc.releaseRecursive(factory);
+        }
+      },
+    );
+
+    test('coalesces identical styles across adjacent segments without redundant'
         ' escapes', () {
       const sharedStyle = LogStyle(color: LogColor.yellow, bold: true);
       final doc = factory.checkoutDocument();

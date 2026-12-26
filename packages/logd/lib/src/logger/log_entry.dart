@@ -25,11 +25,11 @@ class LogEntry {
 
   @internal
   LogEntry.pooled()
-      : loggerName = '',
-        origin = '',
-        level = LogLevel.debug,
-        message = '',
-        timestamp = '';
+    : loggerName = '',
+      origin = '',
+      level = LogLevel.debug,
+      message = '',
+      timestamp = '';
 
   /// Name of the logger that created this entry.
   String loggerName;
@@ -102,17 +102,18 @@ class LogEntry {
   /// Creates an independent clone of this [LogEntry] detached from any object
   /// pool.
   LogEntry clone() => LogEntry(
-        loggerName: loggerName,
-        origin: origin,
-        level: level,
-        message: message,
-        timestamp: timestamp,
-        stackFrames:
-            stackFrames != null ? List<CallbackInfo>.of(stackFrames!) : null,
-        error: error,
-        stackTrace: stackTrace,
-        context: context != null ? Map<String, dynamic>.from(context!) : null,
-      ).._hierarchyDepthCache = _hierarchyDepthCache;
+    loggerName: loggerName,
+    origin: origin,
+    level: level,
+    message: message,
+    timestamp: timestamp,
+    stackFrames: stackFrames != null
+        ? List<CallbackInfo>.of(stackFrames!)
+        : null,
+    error: error,
+    stackTrace: stackTrace,
+    context: context != null ? Map<String, dynamic>.from(context!) : null,
+  ).._hierarchyDepthCache = _hierarchyDepthCache;
 
   /// Creates a copy of this entry with optional overrides.
   /// Note: copyWith does not preserve the cached hierarchy depth,
@@ -127,18 +128,17 @@ class LogEntry {
     final Object? error,
     final StackTrace? stackTrace,
     final Map<String, dynamic>? context,
-  }) =>
-      LogEntry(
-        loggerName: loggerName ?? this.loggerName,
-        origin: origin ?? this.origin,
-        level: level ?? this.level,
-        message: message ?? this.message,
-        timestamp: timestamp ?? this.timestamp,
-        stackFrames: stackFrames ?? this.stackFrames,
-        error: error ?? this.error,
-        stackTrace: stackTrace ?? this.stackTrace,
-        context: context ?? this.context,
-      );
+  }) => LogEntry(
+    loggerName: loggerName ?? this.loggerName,
+    origin: origin ?? this.origin,
+    level: level ?? this.level,
+    message: message ?? this.message,
+    timestamp: timestamp ?? this.timestamp,
+    stackFrames: stackFrames ?? this.stackFrames,
+    error: error ?? this.error,
+    stackTrace: stackTrace ?? this.stackTrace,
+    context: context ?? this.context,
+  );
 
   @override
   String toString() => '[$level] (depth $hierarchyDepth) $origin: $message';

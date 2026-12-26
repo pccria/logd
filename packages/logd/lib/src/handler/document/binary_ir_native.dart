@@ -303,11 +303,7 @@ final class BinaryIRWriter {
         }
         writeRowEnd();
       case final TableCellNode n:
-        writeCellStart(
-          columnSpan: n.colSpan,
-          rowSpan: n.rowSpan,
-          tags: n.tags,
-        );
+        writeCellStart(columnSpan: n.colSpan, rowSpan: n.rowSpan, tags: n.tags);
         for (final child in n.children) {
           _writeNode(child);
         }
@@ -317,11 +313,7 @@ final class BinaryIRWriter {
 
   void _writeContentNode(final ContentNode node) {
     for (final segment in node.segments) {
-      writeText(
-        segment.text,
-        style: segment.style,
-        tags: segment.tags,
-      );
+      writeText(segment.text, style: segment.style, tags: segment.tags);
     }
   }
 
@@ -908,8 +900,9 @@ final class BinaryAnsiEncoder {
               var fitLen = 0;
               var takeCount = 0;
               for (final char in remaining.characters) {
-                final clen =
-                    (char == '\t') ? 8 - (fitLen % 8) : (isWide(char) ? 2 : 1);
+                final clen = (char == '\t')
+                    ? 8 - (fitLen % 8)
+                    : (isWide(char) ? 2 : 1);
                 if (fitLen + clen > availableWidth && takeCount > 0) {
                   break;
                 }
@@ -979,7 +972,8 @@ final class BinaryAnsiEncoder {
             outerTrailingWidth += outerState.trailingWidth;
           }
           final boxCount = indentStack.whereType<_BoxIndent>().length;
-          final targetPos = terminalWidth -
+          final targetPos =
+              terminalWidth -
               (boxCount * 2) -
               outerTrailingWidth -
               state.trailingWidth;
@@ -990,10 +984,12 @@ final class BinaryAnsiEncoder {
               applyStyle(buffer, filler.style);
               buffer.write(filler.char * pad);
             } else {
-              final innermostBox =
-                  indentStack.reversed.whereType<_BoxIndent>().firstOrNull;
-              final LogStyle? style =
-                  (innermostBox != null) ? innermostBox.style : null;
+              final innermostBox = indentStack.reversed
+                  .whereType<_BoxIndent>()
+                  .firstOrNull;
+              final LogStyle? style = (innermostBox != null)
+                  ? innermostBox.style
+                  : null;
               applyStyle(buffer, style);
               buffer.write(' ' * pad);
             }
@@ -1035,8 +1031,9 @@ final class BinaryAnsiEncoder {
             applyStyle(buffer, filler.style);
             buffer.write(filler.char * paddingNeeded);
           } else {
-            final innermostBox =
-                indentStack.reversed.whereType<_BoxIndent>().firstOrNull;
+            final innermostBox = indentStack.reversed
+                .whereType<_BoxIndent>()
+                .firstOrNull;
             final style = (innermostBox != null) ? innermostBox.style : null;
             applyStyle(buffer, style);
             buffer.write(' ' * paddingNeeded);
@@ -1069,8 +1066,10 @@ final class BinaryAnsiEncoder {
         ensureIndent();
         applyStyle(buffer, style);
         buffer.write(jsonStr);
-        currentLineWidth +=
-            getVisualLength(_stripAnsi(jsonStr), currentLineWidth);
+        currentLineWidth += getVisualLength(
+          _stripAnsi(jsonStr),
+          currentLineWidth,
+        );
         closeLine();
         return;
       }
@@ -1084,8 +1083,11 @@ final class BinaryAnsiEncoder {
           if (trimmedText != last.text) {
             final diff = last.text.length - trimmedText.length;
             currentLineWidth -= diff;
-            contentSegments[contentSegments.length - 1] =
-                StyledText(trimmedText, style: last.style, tags: last.tags);
+            contentSegments[contentSegments.length - 1] = StyledText(
+              trimmedText,
+              style: last.style,
+              tags: last.tags,
+            );
           }
           for (final seg in contentSegments) {
             if (seg.text.isEmpty) {
@@ -1156,8 +1158,10 @@ final class BinaryAnsiEncoder {
                 var chunk = '';
                 var chunkWidth = 0;
                 for (final char in remaining.characters) {
-                  final charWidth =
-                      getVisualLength(char, currentLineWidth + chunkWidth);
+                  final charWidth = getVisualLength(
+                    char,
+                    currentLineWidth + chunkWidth,
+                  );
                   if (chunkWidth + charWidth <= currentAvail || chunk.isEmpty) {
                     chunk += char;
                     chunkWidth += charWidth;
@@ -1236,8 +1240,9 @@ final class BinaryAnsiEncoder {
 
           final rawText = convert.utf8.decode(dataPtr.asTypedList(len));
           final text = resolveFileUris(rawText);
-          final style =
-              styleBitmask != 0 ? logStyleFromBitmask(styleBitmask) : null;
+          final style = styleBitmask != 0
+              ? logStyleFromBitmask(styleBitmask)
+              : null;
 
           void openStyle() {
             applyStyle(buffer, style);
@@ -1294,8 +1299,10 @@ final class BinaryAnsiEncoder {
               ensureIndent();
               openStyle();
               writeContentText(wrapped.activeLine);
-              currentLineWidth +=
-                  getVisualLength(wrapped.activeLine, currentLineWidth);
+              currentLineWidth += getVisualLength(
+                wrapped.activeLine,
+                currentLineWidth,
+              );
             }
           }
 
@@ -1311,8 +1318,9 @@ final class BinaryAnsiEncoder {
           final type = opPtr[1];
           final styleBitmask = opPtr.cast<ffi.Uint32>()[2];
           final border = BoxBorderStyle.values[type];
-          final style =
-              styleBitmask != 0 ? logStyleFromBitmask(styleBitmask) : null;
+          final style = styleBitmask != 0
+              ? logStyleFromBitmask(styleBitmask)
+              : null;
 
           ensureIndent();
 
@@ -1349,16 +1357,20 @@ final class BinaryAnsiEncoder {
             applyStyle(buffer, ctx.style);
             buffer
               ..write(
-                ctx.border
-                    .getCorner(BoxBorderPosition.bottom, BoxBorderCorner.left),
+                ctx.border.getCorner(
+                  BoxBorderPosition.bottom,
+                  BoxBorderCorner.left,
+                ),
               )
               ..write(
                 ctx.border.getChar(BoxBorderPosition.horizontal) *
                     (terminalWidth - currentLineWidth - 2).clamp(0, 1000),
               )
               ..write(
-                ctx.border
-                    .getCorner(BoxBorderPosition.bottom, BoxBorderCorner.right),
+                ctx.border.getCorner(
+                  BoxBorderPosition.bottom,
+                  BoxBorderCorner.right,
+                ),
               );
             resetStyle(buffer);
             buffer.writeln();
@@ -1384,8 +1396,9 @@ final class BinaryAnsiEncoder {
           break;
 
         case BinaryIR.opIndentEnd:
-          final idx =
-              indentStack.lastIndexWhere((final e) => e is _StringIndent);
+          final idx = indentStack.lastIndexWhere(
+            (final e) => e is _StringIndent,
+          );
           if (idx != -1) {
             indentStack.removeAt(idx);
           }
@@ -1396,8 +1409,9 @@ final class BinaryAnsiEncoder {
           final char = String.fromCharCode(opPtr[1]);
           final styleBitmask = opPtr.cast<ffi.Uint32>()[2];
           final count = opPtr.cast<ffi.Uint32>()[3];
-          final style =
-              styleBitmask != 0 ? logStyleFromBitmask(styleBitmask) : null;
+          final style = styleBitmask != 0
+              ? logStyleFromBitmask(styleBitmask)
+              : null;
 
           ensureIndent();
           final boxCount = indentStack.whereType<_BoxIndent>().length;
@@ -1433,7 +1447,8 @@ final class BinaryAnsiEncoder {
           ensureIndent();
 
           final boxCount = indentStack.whereType<_BoxIndent>().length;
-          final maxContentWidth = terminalWidth -
+          final maxContentWidth =
+              terminalWidth -
               boxCount * 2 -
               activeTrailingWidth() -
               trailingWidth;
@@ -1459,14 +1474,16 @@ final class BinaryAnsiEncoder {
                 break;
               }
               final segDataPtr = segPtr + 16;
-              final segText =
-                  convert.utf8.decode(segDataPtr.asTypedList(segLen));
+              final segText = convert.utf8.decode(
+                segDataPtr.asTypedList(segLen),
+              );
               final segStyle = segStyleBitmask != 0
                   ? logStyleFromBitmask(segStyleBitmask)
                   : null;
 
-              leadingSegments
-                  .add(StyledText(segText, style: segStyle, tags: segTags));
+              leadingSegments.add(
+                StyledText(segText, style: segStyle, tags: segTags),
+              );
 
               if (!useFallback) {
                 applyStyle(buffer, segStyle);
@@ -1494,14 +1511,16 @@ final class BinaryAnsiEncoder {
                 break;
               }
               final segDataPtr = segPtr + 16;
-              final segText =
-                  convert.utf8.decode(segDataPtr.asTypedList(segLen));
+              final segText = convert.utf8.decode(
+                segDataPtr.asTypedList(segLen),
+              );
               final segStyle = segStyleBitmask != 0
                   ? logStyleFromBitmask(segStyleBitmask)
                   : null;
 
-              trailingSegments
-                  .add(StyledText(segText, style: segStyle, tags: segTags));
+              trailingSegments.add(
+                StyledText(segText, style: segStyle, tags: segTags),
+              );
               currentOffset += (16 + segLen + 7) & ~7;
             } else {
               currentOffset += 8;
@@ -1543,8 +1562,10 @@ final class BinaryAnsiEncoder {
                   var word = words[j];
 
                   // 1. Check if the current word (without space) wraps.
-                  final currentWordLen =
-                      getVisualLength(word, currentLineWidth);
+                  final currentWordLen = getVisualLength(
+                    word,
+                    currentLineWidth,
+                  );
 
                   if (currentLineWidth + currentWordLen >
                       dynamicMaxContentWidth) {
@@ -1563,8 +1584,10 @@ final class BinaryAnsiEncoder {
                   bool appendSpace = !isLastWord;
                   bool forceCloseAfter = false;
                   if (appendSpace) {
-                    final currentWordLenWithSpace =
-                        getVisualLength('$word ', wordStartLineWidth);
+                    final currentWordLenWithSpace = getVisualLength(
+                      '$word ',
+                      wordStartLineWidth,
+                    );
                     final nextWord = words[j + 1];
                     final nextWordLen = getVisualLength(
                       nextWord,
@@ -1590,10 +1613,14 @@ final class BinaryAnsiEncoder {
                       // Word is too long, we must chunk it
                       var remaining = word;
                       while (remaining.isNotEmpty) {
-                        final currentAvail =
-                            max(1, dynamicMaxContentWidth - currentLineWidth);
-                        final remLen =
-                            getVisualLength(remaining, currentLineWidth);
+                        final currentAvail = max(
+                          1,
+                          dynamicMaxContentWidth - currentLineWidth,
+                        );
+                        final remLen = getVisualLength(
+                          remaining,
+                          currentLineWidth,
+                        );
                         if (remLen <= currentAvail) {
                           applyStyle(buffer, style);
                           buffer.write(remaining);
@@ -1664,8 +1691,9 @@ final class BinaryAnsiEncoder {
                 rawDec = '│${' ' * (leadingWidth - 1)}';
               }
               const LogStyle? decStyle = null;
-              indentStack
-                  .add(_DecoratedIndent([StyledText(rawDec, style: decStyle)]));
+              indentStack.add(
+                _DecoratedIndent([StyledText(rawDec, style: decStyle)]),
+              );
             }
           }
           break;
@@ -1752,13 +1780,17 @@ final class BinaryAnsiEncoder {
           final alignIdx = opPtr[1];
           ensureIndent();
           if (alignIdx == BinaryIR.alignCenter) {
-            final pad = ((terminalWidth - currentLineWidth) ~/ 4)
-                .clamp(0, terminalWidth);
+            final pad = ((terminalWidth - currentLineWidth) ~/ 4).clamp(
+              0,
+              terminalWidth,
+            );
             buffer.write(' ' * pad);
             currentLineWidth += pad;
           } else if (alignIdx == BinaryIR.alignRight) {
-            final pad = ((terminalWidth - currentLineWidth) ~/ 2)
-                .clamp(0, terminalWidth);
+            final pad = ((terminalWidth - currentLineWidth) ~/ 2).clamp(
+              0,
+              terminalWidth,
+            );
             buffer.write(' ' * pad);
             currentLineWidth += pad;
           }
@@ -1791,8 +1823,9 @@ final class BinaryAnsiEncoder {
             }
 
             final key = convert.utf8.decode((entryPtr + 8).asTypedList(keyLen));
-            final val = convert.utf8
-                .decode((entryPtr + 8 + keyLen).asTypedList(valLen));
+            final val = convert.utf8.decode(
+              (entryPtr + 8 + keyLen).asTypedList(valLen),
+            );
             map[key] = val;
 
             currentOffset += advance;
@@ -1804,8 +1837,9 @@ final class BinaryAnsiEncoder {
         case BinaryIR.opRowStart:
           final char = String.fromCharCode(opPtr[1]);
           final styleBitmask = opPtr.cast<ffi.Uint32>()[2];
-          final style =
-              styleBitmask != 0 ? logStyleFromBitmask(styleBitmask) : null;
+          final style = styleBitmask != 0
+              ? logStyleFromBitmask(styleBitmask)
+              : null;
           rowFillerStack.add(_RowFiller(char, style));
           currentOffset += 16;
           break;
@@ -1991,10 +2025,7 @@ final class BinaryToonEncoder {
   const BinaryToonEncoder();
 
   /// Renders the [BinaryIR] buffer into TOON format.
-  String encode(
-    final ffi.Pointer<ffi.Uint8> irPtr, {
-    final int? length,
-  }) {
+  String encode(final ffi.Pointer<ffi.Uint8> irPtr, {final int? length}) {
     final buffer = StringBuffer();
 
     // 1. Read Header
@@ -2058,8 +2089,10 @@ final class BinaryToonEncoder {
                       .toList();
                 }
               } else {
-                globalMetadata[entry.key] =
-                    colStr.split(',').map((final e) => e.trim()).toList();
+                globalMetadata[entry.key] = colStr
+                    .split(',')
+                    .map((final e) => e.trim())
+                    .toList();
               }
             } else {
               globalMetadata[entry.key] = entry.value;
@@ -2158,10 +2191,12 @@ final class BinaryToonEncoder {
     // Rows
     for (int i = 0; i < rows.length; i++) {
       final rowMap = rows[i];
-      final row = columns.map((final col) {
-        final val = rowMap[col.toString()];
-        return _escape(val?.toString() ?? '', delimiter);
-      }).join(delimiter);
+      final row = columns
+          .map((final col) {
+            final val = rowMap[col.toString()];
+            return _escape(val?.toString() ?? '', delimiter);
+          })
+          .join(delimiter);
 
       buffer.write(row);
       if (i < rows.length - 1) {

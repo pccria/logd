@@ -25,9 +25,7 @@ void main() async {
       StyleDecorator(_EliteDashboardTheme()),
       BoxDecorator(borderStyle: BorderStyle.rounded),
     ],
-    sink: ConsoleSink(
-      lineLength: 80,
-    ),
+    sink: ConsoleSink(lineLength: 80),
   );
 
   // ---------------------------------------------------------------------------

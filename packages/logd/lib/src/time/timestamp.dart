@@ -163,7 +163,8 @@ class TimestampFormatter {
       _cachedDateYear = time.year;
       _cachedDateMonth = time.month;
       _cachedDateDay = time.day;
-      _cachedDateString = '${time.year.toString().padLeft(4, '0')}-'
+      _cachedDateString =
+          '${time.year.toString().padLeft(4, '0')}-'
           '${time.month.toString().padLeft(2, '0')}-'
           '${time.day.toString().padLeft(2, '0')}';
       return _cachedDateString;
@@ -380,9 +381,10 @@ class TimestampFormatter {
           segments.add(_FormatSegment(potentialToken, isToken: true));
         } else {
           throw FormatException(
-              'Unrecognized sequence of letters "$potentialToken" in timestamp'
-              ' format: "$format".'
-              ' Non-token words must be escaped with single quotes.');
+            'Unrecognized sequence of letters "$potentialToken" in timestamp'
+            ' format: "$format".'
+            ' Non-token words must be escaped with single quotes.',
+          );
         }
       } else {
         // Buffer literals (non-letters, non-quotes)
@@ -604,10 +606,8 @@ class Timestamp {
   /// Non-alphabetical characters (e.g., `/`, `:`, ` `, `\n`) are
   /// treated as literals.To include text that contains letters, escape it
   /// with single quotes (e.g., `'Time:'`).
-  Timestamp({
-    required final String formatter,
-    this.timezone,
-  }) : formatter = TimestampFormatterCache.get(formatter);
+  Timestamp({required final String formatter, this.timezone})
+    : formatter = TimestampFormatterCache.get(formatter);
 
   /// Creates a [Timestamp] that produces no output.
   ///
@@ -620,9 +620,9 @@ class Timestamp {
   ///
   /// Example output: `2025-12-18`
   factory Timestamp.dateOnly({final Timezone? timezone}) => Timestamp(
-        formatter: TimestampFormatter.dateOnlyPattern,
-        timezone: timezone,
-      );
+    formatter: TimestampFormatter.dateOnlyPattern,
+    timezone: timezone,
+  );
 
   /// Creates a [Timestamp] using ISO 8601 format (identical to RFC 3339).
   ///
@@ -630,9 +630,9 @@ class Timestamp {
   ///
   /// Example output: `2025-12-18T16:04:56.789+03:30`
   factory Timestamp.iso8601({final Timezone? timezone}) => Timestamp(
-        formatter: TimestampFormatter.iso8601Pattern,
-        timezone: timezone,
-      );
+    formatter: TimestampFormatter.iso8601Pattern,
+    timezone: timezone,
+  );
 
   /// Creates a [Timestamp] using RFC 3339 format (identical to ISO 8601).
   ///
@@ -640,18 +640,15 @@ class Timestamp {
   ///
   /// Example output: `2025-12-18T16:04:56.789+03:30`
   factory Timestamp.rfc3339({final Timezone? timezone}) => Timestamp(
-        formatter: TimestampFormatter.iso8601Pattern,
-        timezone: timezone,
-      );
+    formatter: TimestampFormatter.iso8601Pattern,
+    timezone: timezone,
+  );
 
   /// Creates a [Timestamp] that outputs milliseconds since Unix epoch.
   ///
   /// Example output: `1734530696789`
   factory Timestamp.millisecondsSinceEpoch({final Timezone? timezone}) =>
-      Timestamp(
-        formatter: TimestampFormatter.epochPattern,
-        timezone: timezone,
-      );
+      Timestamp(formatter: TimestampFormatter.epochPattern, timezone: timezone);
 
   /// Creates a [Timestamp] using RFC 2822 / HTTP Date format.
   ///
@@ -659,9 +656,9 @@ class Timestamp {
   ///
   /// Example output: `Thu, 18 Dec 2025 16:04:56 +0330`
   factory Timestamp.rfc2822({final Timezone? timezone}) => Timestamp(
-        formatter: TimestampFormatter.rfc2822Pattern,
-        timezone: timezone,
-      );
+    formatter: TimestampFormatter.rfc2822Pattern,
+    timezone: timezone,
+  );
 
   /// [TimestampFormatter] for formatting timestamps.
   final TimestampFormatter formatter;

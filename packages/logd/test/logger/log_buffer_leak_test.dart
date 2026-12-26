@@ -27,7 +27,6 @@ void main() {
     test('should sink normally when requested', () {
       final buf = logger.infoBuffer!
         ..write('Manual sink')
-
         // We can't easily capture the output here without mocking
         // InternalLogger or Logger's sink mechanism,
         // but we can verify state changes in LogBuffer.
@@ -37,8 +36,7 @@ void main() {
       expect(buf.isEmpty, isTrue);
     });
 
-    test(
-        'should allow reusing buffer after sink by checking out a'
+    test('should allow reusing buffer after sink by checking out a'
         ' new one (pooling)', () {
       final buf = logger.infoBuffer!
         ..write('First message')

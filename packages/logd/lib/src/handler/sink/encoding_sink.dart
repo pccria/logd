@@ -34,9 +34,9 @@ base class EncodingSink extends LogSink<LogDocument> {
     this.preferredWidth = 100,
     super.enabled,
   }) : assert(
-          preferredWidth == null || preferredWidth > 0,
-          'preferredWidth must be greater than zero',
-        );
+         preferredWidth == null || preferredWidth > 0,
+         'preferredWidth must be greater than zero',
+       );
 
   /// The encoder used to serialize logs.
   final LogEncoder encoder;
@@ -82,12 +82,7 @@ base class EncodingSink extends LogSink<LogDocument> {
       if (strategy == WrappingStrategy.document && !isPreambleWritten) {
         final preambleContext = factory.checkoutContext();
         try {
-          encoder.preamble(
-            preambleContext,
-            level,
-            factory,
-            document: document,
-          );
+          encoder.preamble(preambleContext, level, factory, document: document);
           final preambleBytes = preambleContext.takeBytes();
           rememberedPreamble = preambleBytes;
           if (preambleBytes.isNotEmpty) {
@@ -131,11 +126,7 @@ base class EncodingSink extends LogSink<LogDocument> {
       const factory = StandardPipelineFactory();
       final context = factory.checkoutContext();
       try {
-        encoder.postamble(
-          context,
-          LogLevel.info,
-          factory,
-        );
+        encoder.postamble(context, LogLevel.info, factory);
         final data = context.takeBytes();
         if (data.isNotEmpty) {
           await delegate(data);

@@ -67,8 +67,9 @@ class StackTraceParser {
   static final _vmRegex = RegExp(r'#\d+\s+(.+)\s+\((.+?):(\d+)(?::(\d+))?\)');
 
   // Chrome Format 1: at Class.method (http://localhost:8080/main.dart.js:123:45)
-  static final _chromeRegex1 =
-      RegExp(r'^\s*at\s+([^\s(]+)\s+\((.+?):(\d+):(\d+)\)');
+  static final _chromeRegex1 = RegExp(
+    r'^\s*at\s+([^\s(]+)\s+\((.+?):(\d+):(\d+)\)',
+  );
 
   // Chrome Format 2: at http://localhost:8080/main.dart.js:123:45
   static final _chromeRegex2 = RegExp(r'^\s*at\s+(.+?):(\d+):(\d+)');
@@ -158,7 +159,8 @@ class StackTraceParser {
     if (symbolResolver == null) {
       return resolved;
     }
-    final deobfuscated = symbolResolver!(resolved.fullMethod) ??
+    final deobfuscated =
+        symbolResolver!(resolved.fullMethod) ??
         symbolResolver!(resolved.methodName);
     if (deobfuscated == null) {
       return resolved;
@@ -167,8 +169,9 @@ class StackTraceParser {
     final className = dotIndex != -1
         ? deobfuscated.substring(0, dotIndex)
         : resolved.className;
-    final methodName =
-        dotIndex != -1 ? deobfuscated.substring(dotIndex + 1) : deobfuscated;
+    final methodName = dotIndex != -1
+        ? deobfuscated.substring(dotIndex + 1)
+        : deobfuscated;
     return CallbackInfo(
       className: className,
       methodName: methodName,
@@ -191,8 +194,9 @@ class StackTraceParser {
 
       final dotIndex = fullMethod.lastIndexOf('.');
       final className = dotIndex != -1 ? fullMethod.substring(0, dotIndex) : '';
-      final methodName =
-          dotIndex != -1 ? fullMethod.substring(dotIndex + 1) : fullMethod;
+      final methodName = dotIndex != -1
+          ? fullMethod.substring(dotIndex + 1)
+          : fullMethod;
 
       return CallbackInfo(
         className: className.replaceFirst(RegExp('^_'), ''),
@@ -214,8 +218,9 @@ class StackTraceParser {
 
       final dotIndex = fullMethod.lastIndexOf('.');
       final className = dotIndex != -1 ? fullMethod.substring(0, dotIndex) : '';
-      final methodName =
-          dotIndex != -1 ? fullMethod.substring(dotIndex + 1) : fullMethod;
+      final methodName = dotIndex != -1
+          ? fullMethod.substring(dotIndex + 1)
+          : fullMethod;
 
       return CallbackInfo(
         className: className.replaceFirst(RegExp('^_'), ''),
@@ -237,8 +242,9 @@ class StackTraceParser {
 
       final dotIndex = fullMethod.lastIndexOf('.');
       final className = dotIndex != -1 ? fullMethod.substring(0, dotIndex) : '';
-      final methodName =
-          dotIndex != -1 ? fullMethod.substring(dotIndex + 1) : fullMethod;
+      final methodName = dotIndex != -1
+          ? fullMethod.substring(dotIndex + 1)
+          : fullMethod;
 
       return CallbackInfo(
         className: className.replaceFirst(RegExp('^_'), ''),
@@ -293,8 +299,9 @@ class StackTraceParser {
 
       final dotIndex = fullMethod.lastIndexOf('.');
       final className = dotIndex != -1 ? fullMethod.substring(0, dotIndex) : '';
-      final methodName =
-          dotIndex != -1 ? fullMethod.substring(dotIndex + 1) : fullMethod;
+      final methodName = dotIndex != -1
+          ? fullMethod.substring(dotIndex + 1)
+          : fullMethod;
 
       return CallbackInfo(
         className: className.replaceFirst(RegExp('^_'), ''),
@@ -386,9 +393,9 @@ class StackTraceParser {
 
   @override
   int get hashCode => Object.hash(
-        Object.hashAll(ignorePackages),
-        customFilter,
-        includeAsyncOrigin,
-        symbolResolver,
-      );
+    Object.hashAll(ignorePackages),
+    customFilter,
+    includeAsyncOrigin,
+    symbolResolver,
+  );
 }

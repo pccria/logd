@@ -23,43 +23,41 @@ void main() {
       expect(lines[1], equals('🍏'));
     });
 
-    test('BoxDecorator handles emojis correctly in width calculation',
-        () async {
-      final logs = <String>[];
-      final sink = MemorySink(
-        (final line) => logs.add(line.toString()),
-        preferredWidth: 20,
-      );
+    test(
+      'BoxDecorator handles emojis correctly in width calculation',
+      () async {
+        final logs = <String>[];
+        final sink = MemorySink(
+          (final line) => logs.add(line.toString()),
+          preferredWidth: 20,
+        );
 
-      final handler = Handler(
-        formatter: const PlainFormatter(
-          metadata: {},
-        ),
-        decorators: const [
-          BoxDecorator(),
-        ],
-        sink: sink,
-      );
+        final handler = Handler(
+          formatter: const PlainFormatter(metadata: {}),
+          decorators: const [BoxDecorator()],
+          sink: sink,
+        );
 
-      final entry = LogEntry(
-        level: LogLevel.info,
-        message: 'Hello 🚀', // 8 visible chars
-        loggerName: 'test',
-        origin: 'main',
-        timestamp: '10:00:00',
-      );
+        final entry = LogEntry(
+          level: LogLevel.info,
+          message: 'Hello 🚀', // 8 visible chars
+          loggerName: 'test',
+          origin: 'main',
+          timestamp: '10:00:00',
+        );
 
-      await handler.log(entry);
+        await handler.log(entry);
 
-      // Width should be max(20, visibleLength('Hello 🚀') + 2)
-      // visibleLength('Hello 🚀') = 8. Box borders add 2. Total width = 10.
-      // But sink.preferredWidth is 20.
-      for (final line in logs) {
-        expect(line.visibleLength, equals(20));
-        // Use contains to be ANSI-insensitive or strip ANSI for match
-        expect(line.contains(RegExp('[╭│╰]')), isTrue);
-      }
-    });
+        // Width should be max(20, visibleLength('Hello 🚀') + 2)
+        // visibleLength('Hello 🚀') = 8. Box borders add 2. Total width = 10.
+        // But sink.preferredWidth is 20.
+        for (final line in logs) {
+          expect(line.visibleLength, equals(20));
+          // Use contains to be ANSI-insensitive or strip ANSI for match
+          expect(line.contains(RegExp('[╭│╰]')), isTrue);
+        }
+      },
+    );
   });
 }
 
